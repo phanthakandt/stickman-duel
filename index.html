@@ -1444,7 +1444,7 @@ function newMatch(){
   F=[mk(0,picks[0]),mk(1,picks[1])];G={f:G.f||0,round:1,phase:'ready',pt:0,timer:3600,hitstop:0,shake:0,slowT:0,msg:null,bet:null,locked:false,gt:!!GT};
   parts=[];pops=[];startRound();G.phase='ready';G.msg=null;renderCards();betLine();
   if(GT){addLog(`— ด่าน ${GT.idx+1}/${GT.queue.length}: <b style="color:${F[0].col}">${F[0].name}</b> ปะทะ <b style="color:${F[1].col}">${F[1].name}</b> —`);
-    setReady(GT.idx?`ด่าน ${GT.idx+1}/${GT.queue.length} · ${F[0].name} ปะทะ ${F[1].name}`:`ตัวเอก ${F[0].name} · ต้องล้มคู่ต่อสู้ ${GT.queue.length} ตัว ชนะ 2 ใน 3 ยก`,GT.idx?'เริ่มสู้!':'เริ่มไล่ล้ม!',false)}
+    setReady(GT.idx?`ด่าน ${GT.idx+1}/${GT.queue.length} · ${F[0].name} ปะทะ ${F[1].name}`:`ตัวเอก ${F[0].name} · ต้องล้มคู่ต่อสู้ ${GT.queue.length} ตัว ชนะ 2 ใน 3 ยก`,'เริ่มสู้!',false)}
   else{addLog(`— แมตช์ใหม่: <b style="color:${F[0].col}">${F[0].name}</b> ปะทะ <b style="color:${F[1].col}">${F[1].name}</b> —`);setReady('','เริ่มสู้!',false)}
 }
 /* ---------- gauntlet: one hero against every other sword in random order, one round each, until they fall ---------- */
@@ -1892,7 +1892,7 @@ let pcs=[];
 function renderRoster(){
   closeSk();
   const gt=MODE==='gauntlet';sel.classList.toggle('gt',gt);modeBtns.forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));
-  document.getElementById('start').textContent=gt?'เริ่มไล่ล้ม':'ขึ้นสังเวียน';document.getElementById('rnd').textContent=gt?'สุ่มตัวเอก':'สุ่มคู่ชก';
+  document.getElementById('start').textContent=gt?'เริ่มสู้':'ขึ้นสังเวียน';document.getElementById('rnd').textContent=gt?'สุ่มตัวเอก':'สุ่มคู่ชก';
   document.getElementById('s0l').textContent=gt?'ตัวเอก':'ฝั่งซ้าย';
   rosterEl.innerHTML=ROSTER.map((r,i)=>{
     const at=gt?(picks[0]===i?0:-1):picks.indexOf(i),both=!gt&&picks[0]===i&&picks[1]===i;
