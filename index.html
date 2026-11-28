@@ -210,7 +210,7 @@ const ROSTER=[
   {name:'อนันตดารา',ult:'void',stance:'sora',alt:['#ffd27a','#7a5a1a'],col:'#8f7bff',dark:'#2a1f6b',acc:'orbit',style:'สายต่างมิติ',desc:'ฟันอากาศแตกเป็นแก้ว พาศัตรูหายเข้ามิติ ฉีกห้วงอวกาศ',agg:.64,pb:.3,agi:.2,jumpy:.14,spd:2.8,pow:1},
   {name:'มายาพันร่าง',ult:'clone',stance:'kage',alt:['#ff8fd0','#7a2a5a'],col:'#b6ff5c',dark:'#4d7a12',acc:'ninja',style:'สายแยกร่าง',desc:'ล่องหนหายตัว แยกร่างเงาออกมาช่วยรุม',agg:.68,pb:.26,agi:.24,jumpy:.16,spd:3,pow:1},
   {name:'ภมรมฤตยู',ult:'swarm',stance:'mushi',alt:['#9ad1ff','#2a5f8a'],col:'#f2b705',dark:'#7a5400',acc:'antenna',style:'สายภมร',desc:'เรียกฝูงแมลงรุมกัด แทงเหล็กในให้ติดพิษ',agg:.66,pb:.3,agi:.22,jumpy:.14,spd:2.9,pow:1},
-  {name:'ม่านหมอกทมิฬ',ult:'mist',stance:'kiri',alt:['#c9b27a','#6a5526'],col:'#9fb6c8',dark:'#33475a',acc:'veil',style:'สายหมอกมายา',desc:'ซ่อนกายในหมอก ทำศัตรูสับสน ผนึกสกิล',agg:.66,pb:.3,agi:.2,jumpy:.12,spd:2.8,pow:1.05}
+  {name:'ม่านหมอกทมิฬ',ult:'mist',stance:'kiri',alt:['#c9b27a','#6a5526'],col:'#9fb6c8',dark:'#33475a',acc:'veil',style:'สายหมอกมายา',desc:'ซ่อนกายในหมอกพิษ ทำศัตรูสับสน ผนึกสกิล',agg:.66,pb:.3,agi:.2,jumpy:.12,spd:2.8,pow:.9}
 ];
 let fxsDummy=0,F=[],projs=[],parts=[],pops=[],G={f:0},logItems=[],picks=[0,1],slot=0,selecting=true;
 function mk(i,r){const o=Object.assign({id:i,wins:0,ultCd:0},ROSTER[r]);if(i===1&&picks[0]===picks[1]){o.col=o.alt[0];o.dark=o.alt[1];o.name+=' II'}return o}
@@ -486,7 +486,7 @@ function strike(f,o,A){
   const dx=(o.x-f.x)*f.s;
   if(dx<-10||dx>A.rg||Math.abs(o.y-f.y)>80)return;
   if(o.mist>0&&Math.random()<MIST_MISS){f.hit=true;sfx('whiff');pop(o.x,o.y-150,'พลาด!','#dfe6ec');for(let i=0;i<8;i++)parts.push({x:o.x+R(-30,30),y:o.y-R(40,130),vx:f.s*R(1,3),vy:R(-.5,.5),life:RI(16,26),col:'#e6edf2',r:R(2,4),fl:1});return}
-  f.hit=true;const dmg=Math.round(R(A.dmg[0],A.dmg[1])*f.pow*weak(f)*(f.iceBlade>0?1.15:1)*(f.mist>0?MIST_AMBUSH:1)); // cuts out of the fog land harder
+  f.hit=true;const dmg=Math.round(R(A.dmg[0],A.dmg[1])*f.pow*weak(f)*(f.iceBlade>0?1.15:1));
   // blades meet mid-swing
   const OA=ATK[o.st];if(OA&&OA.rg>0&&o.t>=OA.w-4&&o.t<OA.w+OA.sf+2&&!o.hit&&o.s===-f.s){
     o.hit=true;const cx=(f.x+o.x)/2,cy=Math.min(f.y,o.y)-100;
@@ -700,9 +700,9 @@ const ULT={
   mist(f,o,e){ // ม่านหมอกทมิฬ: fog drowns the arena, blades cut from inside it, and the foe is left slowed and sealed
     if(e===0){set(f,'ult');f.upose=RAISE;f.uk=.3;sfx('fogult')}
     if(e===6){props.push(fogField(f,o,f.x,FOG_T+90));G.shake=6}
-    if(e>=30&&e<80&&e%10===0){const a=R(-1.4,1.4);ufx.push(afterimages({...f,x:o.x-Math.sign(o.x-f.x||1)*R(60,110)},o.x+R(-120,120),o.x));cut(f,o,a,3)}
+    if(e>=30&&e<80&&e%10===0){const a=R(-1.4,1.4);ufx.push(afterimages({...f,x:o.x-Math.sign(o.x-f.x||1)*R(60,110)},o.x+R(-120,120),o.x));cut(f,o,a,2)}
     if(e===84){f.upose=ATK.men.B;f.uk=.8}
-    if(e===90){ultHit(f,o,10,1);if(o.st!=='ko'){o.fogSlow=Math.max(o.fogSlow||0,FOG_T);o.silence=Math.max(o.silence||0,FOG_T);props.push(sealMark(f,o));pop(o.x,o.y-215,'ผนึกสกิล! ช้าลงหนัก',f.col,1)}}
+    if(e===90){ultHit(f,o,6,1);if(o.st!=='ko'){o.fogSlow=Math.max(o.fogSlow||0,FOG_T);o.silence=Math.max(o.silence||0,FOG_T);props.push(sealMark(f,o));pop(o.x,o.y-215,'ผนึกสกิล! ช้าลงหนัก',f.col,1)}}
     if(e===100){f.upose=ST.kiri;f.uk=.3}
     return e>=124;
   },
@@ -1189,7 +1189,7 @@ function bug(f,o,life,dmg,gap,roam=0){let tg=o,ang=R(0,6.28);const r=R(38,70),sp
       ctx.beginPath();ctx.arc(6,0,2.6,0,7);ctx.fill();
       ctx.restore()}}}
 /* ---------- mist (ม่านหมอกทมิฬ): a veil of fog to hide in, a confusing wisp, and a fog that drowns the arena ---------- */
-const MIST_T=240,MIST_MISS=.55,MIST_AMBUSH=1.3,CONFUSE_T=210,FOG_T=360;
+const MIST_T=240,MIST_MISS=.55,CONFUSE_T=210,FOG_T=600,MIST_RAD=120,MIST_TICK=2;
 const PUFF={};
 function puffImg(col){ // a soft fog puff, pre-rendered once per colour so many can be drawn cheaply
   if(PUFF[col])return PUFF[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
@@ -1199,7 +1199,11 @@ const foeOf=f=>F[0]===f?F[1]:F[0];
 const hiddenFx=o=>o.vanish>0||o.banished>0||o.gone||o.st==='ko';
 function mistCloud(f){ // fog that clings to the caster: drawn over them, so they fade into it
   const P=Array.from({length:13},(_,i)=>({dx:R(-95,95),dy:-R(10,175),r:R(55,95),ph:R(0,6),sp:R(.015,.03)}));let cx=f.x;
-  return{t:0,upd(){this.t++;cx+=(f.x-cx)*.12;if(this.t%5===0&&f.mist>0&&!hiddenFx(f))parts.push({x:cx+R(-80,80),y:GY-R(0,10),vx:R(-.5,.5),vy:-R(.2,.6),life:RI(30,50),col:'#dfe6ec',r:R(2,3.5),fl:1});
+  return{t:0,acc:0,upd(){this.t++;cx+=(f.x-cx)*.12;
+      if(this.t%30===0&&f.mist>0&&!hiddenFx(f)&&!G.ult&&G.phase==='fight'){const o=foeOf(f); // the fog is poisonous: whoever stands in it chokes
+        if(o&&!hiddenFx(o)&&Math.abs(o.x-cx)<MIST_RAD&&o.y>GY-160){const d=MIST_TICK*f.pow;hurtHp(o,d);o.fl=Math.max(o.fl,2);afflict(f,o,0,35);this.acc+=d;
+          for(let i=0;i<6;i++)parts.push({x:o.x+R(-14,14),y:o.y-R(30,120),vx:R(-.4,.4),vy:-R(.5,1.2),life:RI(18,28),col:Math.random()<.5?POISON:'#e6edf2',r:R(2,3.5),fl:1});
+          if(this.acc>=4){pop(o.x+R(-10,10),o.y-130,''+Math.round(this.acc),POISON);this.acc=0}if(o.hp<=0)ko(f,o)}}if(this.t%5===0&&f.mist>0&&!hiddenFx(f))parts.push({x:cx+R(-80,80),y:GY-R(0,10),vx:R(-.5,.5),vy:-R(.2,.6),life:RI(30,50),col:'#dfe6ec',r:R(2,3.5),fl:1});
       if((f.mist<=0||f.st==='ko')&&!this.end)this.end=this.t;if(this.end&&this.t-this.end>30)this.dead=1},
     draw(){},top(){if(f.banished>0||f.vanish>0)return;const a=Math.min(1,this.t/14)*(this.end?Math.max(0,1-(this.t-this.end)/30):1);if(a<=0)return;
       ctx.save();P.forEach(p=>puff(f.col,cx+p.dx+Math.sin(G.f*p.sp+p.ph)*16,f.y+p.dy+Math.cos(G.f*p.sp*1.3+p.ph)*8,p.r*(.85+.15*Math.sin(G.f*.02+p.ph)),a*.55));ctx.restore()}}}
@@ -1214,7 +1218,7 @@ function mistOrb(f,o,x,y){ // a drifting knot of fog that homes in on the foe's 
       const tx=o.x,ty=o.y-130,dx=tx-this.x,dy=ty-this.y,d=Math.hypot(dx,dy)||1;vx+=dx/d*1.1;vy+=dy/d*1.1;const sp=Math.hypot(vx,vy);if(sp>10){vx*=10/sp;vy*=10/sp}this.x+=vx;this.y+=vy;
       if(this.t%2)parts.push({x:this.x+R(-8,8),y:this.y+R(-8,8),vx:-vx*.1+R(-.4,.4),vy:-vy*.1+R(-.4,.4),life:RI(16,26),col:Math.random()<.5?'#e6edf2':f.col,r:R(2,4),fl:1});
       if(d<26||this.t>70){this.dead=1;sfx('poof');for(let i=0;i<18;i++){const an=R(0,6.28),v=R(1,3);parts.push({x:this.x,y:this.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.6,life:RI(20,34),col:Math.random()<.5?'#e6edf2':f.col,r:R(2.5,4.5),fl:1})}
-        if(d<60&&skillHit(f,o,9,o.x,o.y-120,2,this.x-Math.sign(vx||1)*30)==='hit'){sfx('confuse');confuse(f,o,CONFUSE_T)}}},
+        if(d<60&&skillHit(f,o,6,o.x,o.y-120,2,this.x-Math.sign(vx||1)*30)==='hit'){sfx('confuse');confuse(f,o,CONFUSE_T);afflict(f,o,0,90)}}},
     draw(){ctx.save();for(let k=0;k<5;k++){const an=this.t*.25+k*1.26;puff(f.col,this.x+Math.cos(an)*9,this.y+Math.sin(an)*6,20+k*2,.75)}
       ctx.globalAlpha=.9;ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffffff';ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(this.x,this.y,4,0,7);ctx.fill();ctx.restore()}}}
 function fogField(f,o,x0,life){ // the ultimate's fog: rolls out from the caster over the whole arena and lingers
@@ -1867,7 +1871,7 @@ const SKTXT={
   void:[['ฟันมิติ','ฟันจนอากาศตรงหน้าแตกร้าวเหมือนกระจก ศัตรูที่อยู่ในระยะโดนดาเมจและกระเด็น'],['ประตูมิติ','เปิดประตูมิติกลางระหว่างสองฝ่าย ดึงทั้งตัวเองและศัตรูหายไปจากสนามราว 1.5 วินาที ตอนกลับออกมาทั้งคู่กระเด็นไปคนละทาง แล้วสุ่ม 1 ใน 2 อย่าง: ฟื้นเลือดให้ตัวเอง หรือศัตรูโดนแรงบีบมิติเสียเลือด'],['ฉีกห้วงมิติ','ฟันมิติอย่างรุนแรงจนฉีกขาดเป็นช่องโหว่ของอวกาศ ศัตรูโดนกระหน่ำจากในรอยแยกหลายครั้งก่อนปิดท้ายด้วยแรงระเบิด']],
   clone:[['ล่องหน','หายตัวไปครู่หนึ่ง ระหว่างนั้นโดนโจมตีไม่ได้ แล้วโผล่ออกมาข้างหลังศัตรูพร้อมฟันสวนทันที'],['แยกเงา','หายตัวแล้วกลับมาพร้อมร่างแยก 1 ร่างที่อีกฝั่งของศัตรู ร่างแยกฟันได้เบากว่าร่างจริง (40%) โดนอะไรนิดเดียวก็สลาย อยู่ได้นานสุด 8 วินาที และศัตรูจะหันไปสู้กับร่างที่อยู่ใกล้ที่สุด'],['พันเงามายา','หายตัวแล้วกลับมาพร้อมร่างแยก 3 ร่างล้อมศัตรู ร่างแยกพุ่งฟันผ่านทีละร่าง ปิดท้ายด้วยร่างจริง จากนั้นร่างแยกอยู่ช่วยสู้ต่อ']],
   swarm:[['ภมรรุม','เรียกแมลง 3 ตัวออกมาบินวนรอบสังเวียน 2–4 วินาที แล้วค่อยบินไปรุมกัดศัตรูอีกราว 5 วินาที ใช้ซ้ำเพื่อเพิ่มแมลงได้เรื่อยๆ (กด 3 ครั้ง = 9 ตัว) ศัตรูที่ตั้งการ์ดหันหน้ารับจะปัดได้'],['เหล็กในพิฆาต','ง้างดาบแล้วพุ่งแทงเหมือนเหล็กในข้ามไปสุดสังเวียน ทะลุผ่านตัวศัตรู ทิ้งเงาตามหลังเป็นทาง ถ้าโดนศัตรูจะติดพิษ (ช้าลงหนัก ตีเบาลง 30% และเสียเลือดทีละน้อย) 3 วินาที'],['มหาฝูงภมร','ปล่อยแมลงอีก 10 ตัวขึ้นไปบินวนรอบสังเวียน รวมกับแมลงจากสกิล 1 ที่บินอยู่แล้ว จากนั้นฟันดาบสั่งการ แมลงทุกตัวพุ่งเข้ารุมกัดศัตรูพร้อมกัน']],
-  mist:[['ม่านหมอกพราง','ปล่อยหมอกหนาห่อหุ้มตัวเองราว 4 วินาที ตัวจางหายเข้าไปในหมอก ศัตรูมองไม่ค่อยเห็น ตั้งการ์ดรับไม่ทัน ฟันหรือใช้สกิลใส่พลาดราวครึ่งหนึ่ง ส่วนดาบที่ฟันออกมาจากหมอกจะแรงขึ้น 30%'],['หมอกมายาสับสน','ปล่อยก้อนหมอกลอยไล่ไปครอบหัวศัตรู ถ้าโดน ศัตรูจะสับสนราว 3.5 วินาที เดินผิดทาง หันฟันผิดด้าน และตั้งการ์ดพลาดบ่อย'],['ทมิฬหมอกครอบพิภพ','หมอกทมิฬท่วมทั้งสังเวียน เงาดาบพุ่งออกจากหมอกเฉือนศัตรูหลายครั้ง จากนั้นหมอกยังปกคลุมอยู่ราว 6 วินาที ศัตรูช้าลงอย่างมาก และถูกผนึก ใช้สกิลและท่าไม้ตายไม่ได้']],
+  mist:[['ม่านหมอกพราง','ปล่อยหมอกพิษหนาห่อหุ้มตัวเองราว 4 วินาที ตัวจางหายเข้าไปในหมอก ศัตรูที่อยู่ใกล้จะสำลักพิษเสียเลือดต่อเนื่องและติดพิษ ศัตรูมองไม่ค่อยเห็น ตั้งการ์ดรับไม่ทัน และฟันหรือใช้สกิลใส่พลาดราวครึ่งหนึ่ง'],['หมอกมายาสับสน','ปล่อยก้อนหมอกลอยไล่ไปครอบหัวศัตรู ถ้าโดน ศัตรูจะติดพิษ 1.5 วินาที (ช้าลงหนัก ตีเบาลง 30% เสียเลือดทีละน้อย) และสับสนราว 3.5 วินาที เดินผิดทาง หันฟันผิดด้าน และตั้งการ์ดพลาดบ่อย'],['ทมิฬหมอกครอบพิภพ','หมอกทมิฬท่วมทั้งสังเวียน เงาดาบพุ่งออกจากหมอกเฉือนศัตรูหลายครั้ง จากนั้นหมอกยังปกคลุมอยู่ราว 10 วินาที ศัตรูช้าลงอย่างมาก และถูกผนึก ใช้สกิลและท่าไม้ตายไม่ได้']],
   mimic:[['เงาสะท้อน','สุ่มยืมสกิล 1 ของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ'],['เงาสะท้อนคู่','สุ่มยืมสกิล 2 ของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ'],['จันทร์สะท้อนพลัง','สุ่มยืมท่าไม้ตายของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ']]
 };
 const skIcons=r=>`<span class="sks">${[0,1,2].map(k=>`<span class="sk${k===2?' u':''}" role="button" tabindex="0" data-sk="${r.ult}:${k}" style="--c:${r.col}" aria-label="${SKTXT[r.ult][k][0]}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[r.ult]}</svg></i>${k===2?'ไม้ตาย':'สกิล '+(k+1)}</span>`).join('')}</span>`;
