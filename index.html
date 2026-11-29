@@ -220,7 +220,8 @@ const ROSTER=[
   {name:'อนันตดารา',ult:'void',stance:'sora',alt:['#ffd27a','#7a5a1a'],col:'#8f7bff',dark:'#2a1f6b',acc:'orbit',style:'สายต่างมิติ',desc:'ฟันอากาศแตกเป็นแก้ว พาศัตรูหายเข้ามิติ ฉีกห้วงอวกาศ',agg:.64,pb:.3,agi:.2,jumpy:.14,spd:2.8,pow:1},
   {name:'มายาพันร่าง',ult:'clone',stance:'kage',alt:['#ff8fd0','#7a2a5a'],col:'#b6ff5c',dark:'#4d7a12',acc:'ninja',style:'สายแยกร่าง',desc:'ล่องหนหายตัว แยกร่างเงาออกมาช่วยรุม',agg:.68,pb:.26,agi:.24,jumpy:.16,spd:3,pow:1},
   {name:'ภมรมฤตยู',ult:'swarm',stance:'mushi',alt:['#9ad1ff','#2a5f8a'],col:'#f2b705',dark:'#7a5400',acc:'antenna',style:'สายภมร',desc:'เรียกฝูงแมลงรุมกัด แทงเหล็กในให้ติดพิษ',agg:.66,pb:.3,agi:.22,jumpy:.14,spd:2.9,pow:1},
-  {name:'ม่านหมอกทมิฬ',ult:'mist',stance:'kiri',alt:['#c9b27a','#6a5526'],col:'#9fb6c8',dark:'#33475a',acc:'veil',style:'สายหมอกมายา',desc:'ซ่อนกายในหมอกพิษ ทำศัตรูสับสน ผนึกสกิล',agg:.66,pb:.3,agi:.2,jumpy:.12,spd:2.8,pow:.9}
+  {name:'ม่านหมอกทมิฬ',ult:'mist',stance:'kiri',alt:['#c9b27a','#6a5526'],col:'#9fb6c8',dark:'#33475a',acc:'veil',style:'สายหมอกมายา',desc:'ซ่อนกายในหมอกพิษ ทำศัตรูสับสน ผนึกสกิล',agg:.66,pb:.3,agi:.2,jumpy:.12,spd:2.8,pow:.9},
+  {name:'วัชระไร้เวท',ult:'pure',stance:'muso',alt:['#7fa8d8','#2c4a70'],col:'#b5a55a',dark:'#4f4520',acc:'hachigane',style:'สายดาบบริสุทธิ์',desc:'ใช้เวทไม่ได้เลย แต่ฝีมือดาบสุดทุกด้าน กายต้านเวท',agg:.82,pb:.52,agi:.3,jumpy:.2,spd:3.2,pow:1.22}
 ];
 let fxsDummy=0,F=[],projs=[],parts=[],pops=[],G={f:0},logItems=[],picks=[0,1],slot=0,selecting=true;
 function mk(i,r){const o=Object.assign({id:i,wins:0,ultCd:0},ROSTER[r]);if(i===1&&picks[0]===picks[1]){o.col=o.alt[0];o.dark=o.alt[1];o.name+=' II'}return o}
@@ -251,7 +252,8 @@ const ST={
   sora:[.15,-10,10,2.0,.6,.15,-.45,-.65],
   kage:[.3,4,26,-1.4,.8,.15,-.6,-.9],
   mushi:[.2,30,0,1.57,.6,.15,-.45,-.65],
-  kiri:[.14,-6,22,-2.2,.6,.14,-.45,-.7]
+  kiri:[.14,-6,22,-2.2,.6,.14,-.45,-.7],
+  muso:[.1,24,-4,1.95,.62,.16,-.48,-.68]
 };
 const ATK={
   // four normal cuts, light to heavy
@@ -518,7 +520,7 @@ function strike(f,o,A){
     if(o.st==='block'&&o.t<=7&&!heavy){
       deflect(o,cx,cy);set(f,'recoil');f.dur=28;f.vx=-f.s*6;return;
     }
-    const d=Math.max(1,Math.round(dmg*(heavy?.4:.15)));hurtHp(o,d);o.vx=f.s*A.kb*(heavy?1.8:.9);
+    const d=Math.max(1,Math.round(dmg*(heavy?.4:.15)));hurtHp(o,d,1);o.vx=f.s*A.kb*(heavy?1.8:.9);
     if(heavy){sfx('clash');sparks(cx,cy,40,9);flashFx(cx,cy,80);pop(cx,cy-22,'ทะลวง!',f.col,1);set(o,'recoil');o.dur=20;G.shake=8}
     else{sfx('block');sparks(cx,cy,24,6);pop(cx,cy-18,'ปัด','#fff3c2')}
     f.en=Math.min(100,f.en+dmg*2);o.en=Math.min(100,o.en+dmg*2);G.hitstop=5;G.shake=3;
@@ -526,7 +528,7 @@ function strike(f,o,A){
   }
   const hx=o.x-f.s*10,hy=o.y-88;
   const crit=f.critNext||f.rage>0||Math.random()<.12,dd=crit?Math.round(dmg*R(2,3)):dmg;f.critNext=false;
-  sfx(crit?'crit':'hit',A.hv);hurtHp(o,dd);set(o,'hurt');o.vx=f.s*A.kb*(crit?1.6:1);if(A.hv||crit||o.y<GY)o.vy=crit?-7:-5;
+  sfx(crit?'crit':'hit',A.hv);hurtHp(o,dd,1);set(o,'hurt');o.vx=f.s*A.kb*(crit?1.6:1);if(A.hv||crit||o.y<GY)o.vy=crit?-7:-5;
   burst(hx,hy,'#fff',10,5);burst(hx,hy,f.col,14,4);
   if(crit){const hl=Math.max(3,Math.round(dd*.3));healHp(f,hl);f.gh=Math.max(f.gh,f.hp);pop(f.x,f.y-150,'+'+hl,'#7dffa0',1);pop(hx,hy-30,(o.fireBody>0?Math.round(dd*ARMOR):dd)+'!','#ff2a2a',2);flashFx(hx,hy,110);burst(hx,hy,'#ff2a2a',26,7);G.hitstop=16;G.shake=16}
   else pop(hx,hy-14,'-'+(o.fireBody>0?Math.max(1,Math.round(dd*ARMOR))+' เกราะ':dd),'#fff');
@@ -552,7 +554,7 @@ function jump(f,dir){set(f,'air');f.vy=-13;f.vx=dir*4.6*[1,.75,.6][drag(f)];f.us
 let ufx=[];
 let HPM=2;try{HPM=+localStorage.getItem('sd-hpm2')||2}catch(e){}
 const AURA=175,ARMOR=.75;
-const hurtHp=(o,d)=>{if(o.clone){if(d>0)killClone(o);return}if(o.fireBody>0)d*=ARMOR;if(o.shield>0){const a=Math.min(o.shield,d);o.shield-=a;d-=a;if(o.shield<=0){o.shield=0;o.shieldT=0;shatter(o)}}o.hp=Math.max(0,o.hp-d/HPM)},healHp=(o,h)=>{o.hp=Math.min(100,o.hp+h/HPM)};
+const hurtHp=(o,d,m)=>{if(o.clone){if(d>0)killClone(o);return}if(o.ult==='pure'){if(!m)d*=PURE_RES;d/=PURE_HP}if(o.fireBody>0)d*=ARMOR;if(o.shield>0){const a=Math.min(o.shield,d);o.shield-=a;d-=a;if(o.shield<=0){o.shield=0;o.shieldT=0;shatter(o)}}o.hp=Math.max(0,o.hp-d/HPM)},healHp=(o,h)=>{o.hp=Math.min(100,o.hp+h/HPM)};
 const clampX=x=>Math.max(40,Math.min(W-40,x));
 const RAISE=[0,2,-52,Math.PI,.3,.1,-.3,-.4],IAI=[.35,0,32,-1.65,.9,.15,-.7,-1.1];
 const ULT_CD=2400; // 40 s between ultimates, carried across rounds
@@ -579,8 +581,12 @@ function runUlt(){
   const e=t-110;
   if(monoRun(f.ult==='mimic',()=>ULT[kitOf(f)](f,o,e))&&!ufx.length)endUlt();
 }
+const PURE_RES=.5,PURE_HP=.87; // a body with no magic in it: half damage from magic, but only 87% of the usual life
+function resist(o,d,x,y){ // วัชระไร้เวท: magic slides off him at half strength; a pale ring flares where it lands
+  if(o.ult!=='pure'||o.clone)return d;d=Math.max(1,Math.round(d*PURE_RES));
+  fxs.push({ty:'ring',x,y,col:'#f6eadb',t:0,life:16});if(!(o.resPop>G.f)){o.resPop=G.f+70;pop(o.x,o.y-185,'ต้านเวท',o.col,1)}return d}
 function ultHit(f,o,d,fin,x,y){sfx(fin?'boom':'hit',0);
-  x=x??o.x;y=y??o.y-90;d=Math.max(1,Math.round(d*1.6*weak(f)));hurtHp(o,d);o.fl=5;
+  x=x??o.x;y=y??o.y-90;d=Math.max(1,Math.round(d*1.6*weak(f)));d=resist(o,d,x,y);hurtHp(o,d,1);o.fl=5;
   sparks(x,y,fin?60:14,fin?12:6);burst(x,y,f.col,fin?34:10,fin?8:4);
   pop(x+R(-22,22),y-24+R(-16,16),''+d,f.col,fin?2:1);
   G.shake=Math.max(G.shake,fin?20:6);G.hitstop=fin?16:2;
@@ -908,7 +914,7 @@ const ULT={
 
 /* ---------- skills: one small move per sword, echoing its ultimate ---------- */
 const MANA=100/3;
-const KIT=()=>ROSTER.map(r=>r.ult).filter(k=>k!=='mimic');
+const KIT=()=>ROSTER.map(r=>r.ult).filter(k=>k!=='mimic'&&k!=='pure');
 const kitOf=f=>f.ult==='mimic'?(f.borrow||'dash'):f.ult;
 const nameOfKit=k=>(ROSTER.find(r=>r.ult===k)||{}).name||'';
 const pickKit=()=>{const ks=KIT();return ks[Math.floor(Math.random()*ks.length)]};
@@ -930,7 +936,7 @@ function skillHit(f,o,d,x,y,kb,from){
     const c=Math.max(1,Math.round(d*.15));hurtHp(o,c);o.vx=dir*3;
     sfx('block');sparks(x,y,24,6);pop(x,y-18,'ปัด','#fff3c2');G.hitstop=5;if(o.hp<=0)ko(f,o);return 'block';
   }
-  d=Math.max(1,Math.round(d*(f.ult==='mimic'&&f.borrowPow?Math.max(f.pow,f.borrowPow):f.pow)*weak(f)));hurtHp(o,d);set(o,'hurt');o.vx=dir*(kb||6);o.vy=-4;
+  d=Math.max(1,Math.round(d*(f.ult==='mimic'&&f.borrowPow?Math.max(f.pow,f.borrowPow):f.pow)*weak(f)));d=resist(o,d,x,y);hurtHp(o,d,1);set(o,'hurt');o.vx=dir*(kb||6);o.vy=-4;
   burst(x,y,'#fff',10,5);burst(x,y,f.col,14,4);pop(x+R(-10,10),y-16,'-'+d,'#fff');
   sfx('hit',0);G.hitstop=6;G.shake=6;o.en=Math.min(100,o.en+d*2);
   if(o.hp<=0)ko(f,o);return 'hit';
@@ -1384,7 +1390,7 @@ function brain(f,o){
     if(!f.used&&d<150&&f.vy>-7&&Math.sign(f.vx)===dir){set(f,'airslash');f.used=true;f.aid++}
     return;
   }
-  if(f.en>=100&&f.hp<40&&f.ultCd<=0&&!(f.silence>0)&&o.st!=='ko'&&!(o.banished>0)&&!o.clone&&f.y>=GY){startUlt(f,o);return}
+  if(f.ult!=='pure'&&f.en>=100&&f.hp<40&&f.ultCd<=0&&!(f.silence>0)&&o.st!=='ko'&&!(o.banished>0)&&!o.clone&&f.y>=GY){startUlt(f,o);return}
   const A=ATK[o.st],melee=(A&&A.rg>0&&d<210&&o.t<A.w)||(o.st==='skill'&&o.t<10&&(o.big?SKILL2:SKILL)[kitOf(o)].lead<90);
   const pr=projs.find(p=>p.o!==f&&Math.sign(f.x-p.x)===Math.sign(p.vx)&&Math.abs(f.x-p.x)<260);
   if((melee||pr)&&f.seen!==o.aid){
@@ -1403,7 +1409,7 @@ function brain(f,o){
   if(f.counter){f.counter=false;if(d<150){atk(Math.random()<.5?'flick':'kesa');return}}
   if(f.cd>0){const dg=drag(f);if(!(dg&&G.f%(dg>1?2:4)===0))f.cd--;if(f.st==='walk'&&f.wd===dir&&d<125)idle(f);return}
   const r=Math.random();
-  const spend=(f.hp>=50||f.ultCd>240)&&!(f.silence>0); // sealed by the fog: no skills at all
+  const spend=(f.hp>=50||f.ultCd>240)&&!(f.silence>0)&&f.ult!=='pure'; // sealed by the fog: no skills at all
   if(f.en>=2*MANA&&spend&&Math.random()<SKILL2[f.ult==='mimic'?mimicKit(f,1):f.ult].want(d,f)*.8){castSkill(f,o,1);return}
   if(f.en>=MANA&&f.en<2*MANA&&spend&&r<SKILL[f.ult==='mimic'?mimicKit(f,0):f.ult].want(d,f)*.35){castSkill(f,o);return}
   if(d>135){
@@ -1721,6 +1727,11 @@ function drawFighter(f){
     ctx.fillStyle=flash?'#fff':f.col;ctx.fillRect(hx-s*12-2,hy-8,4,4)}
   if(f.acc==='antenna'){ctx.strokeStyle=rim;ctx.lineWidth=2;[[-1,0],[1,1]].forEach(([k,i])=>{const sw=Math.sin(G.f*.15+i)*2;ctx.beginPath();ctx.moveTo(hx+s*(2+k*4),hy-11);ctx.quadraticCurveTo(hx+s*(6+k*6),hy-26,hx+s*(12+k*7)+sw,hy-30);ctx.stroke();ctx.fillStyle=flash?'#fff':f.col;ctx.beginPath();ctx.arc(hx+s*(12+k*7)+sw,hy-30,2.6,0,7);ctx.fill()})}
   if(f.acc==='ninja'){ctx.strokeStyle='#1c1515';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(hx-12,hy-5);ctx.lineTo(hx+12,hy-5);ctx.stroke();ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx-s*11,hy-5);ctx.bezierCurveTo(hx-s*26,hy-8+wv,hx-s*38,hy+2-wv,hx-s*50,hy-2+wv*2);ctx.moveTo(hx-s*11,hy-4);ctx.bezierCurveTo(hx-s*24,hy+2+wv,hx-s*34,hy+12-wv,hx-s*44,hy+10+wv*1.6);ctx.stroke();ctx.fillStyle=flash?'#fff':f.col;ctx.fillRect(hx-s*12-2.5,hy-7.5,5,5)}
+  if(f.acc==='hachigane'){ctx.save();ctx.lineCap='round';ctx.strokeStyle='#2a2620';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(hx-s*12,hy-6);ctx.quadraticCurveTo(hx-s*26,hy-10+wv,hx-s*36,hy-2+wv*1.6);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(hx-s*12,hy-6);ctx.quadraticCurveTo(hx-s*22,hy-2-wv*.6,hx-s*30,hy+8+wv);ctx.stroke();
+    const pg=ctx.createLinearGradient(hx,hy-12,hx,hy-2);pg.addColorStop(0,flash?'#fff':'#e8e2cf');pg.addColorStop(1,flash?'#fff':'#8d8670');ctx.fillStyle=pg;ctx.strokeStyle='#2a2620';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(hx-s*9,hy-12);ctx.lineTo(hx+s*13,hy-12);ctx.lineTo(hx+s*14,hy-3);ctx.lineTo(hx-s*9,hy-3);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(hx+s*3,hy-7.5,1.8,0,7);ctx.fill();ctx.restore()}
   if(f.acc==='veil'){ctx.save();ctx.fillStyle='#22262e';ctx.strokeStyle=rim;ctx.lineWidth=2; // a cloth veil over the lower face, its tail streaming back, and a wisp of fog curling off the crown
     ctx.beginPath();ctx.moveTo(hx-s*13,hy+1);ctx.lineTo(hx+s*14,hy+1);ctx.lineTo(hx+s*11,hy+9);ctx.lineTo(hx+s*4,hy+22);ctx.lineTo(hx-s*4,hy+12);ctx.lineTo(hx-s*12,hy+7);ctx.closePath();ctx.stroke();ctx.fill();
     ctx.lineCap='round';ctx.strokeStyle='#22262e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(hx-s*11,hy+2);ctx.bezierCurveTo(hx-s*24,hy+wv,hx-s*32,hy+14-wv,hx-s*44,hy+10+wv*1.6);ctx.stroke();
@@ -1791,19 +1802,21 @@ function hud(){
     if(f.shield>0){const sw=w*Math.min(100-f.hp,f.shield/HPM)/100,sx=i?x+w-w*f.hp/100-sw:x+w*f.hp/100;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(sx,y,sw,22);ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(i?x+w-w*f.hp/100-2:x+w*f.hp/100,y,2,22)}
     ctx.strokeStyle='#f6eadb55';ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,22);
     // energy
-    const ew=w*.6,ex=i?x+w-ew:x;ctx.fillStyle='#120a07cc';ctx.fillRect(ex,y+32,ew,8);
-    const full=f.en>=100;ctx.fillStyle=full?(G.f%16<8?'#ffc94a':'#fff3c2'):'#ffc94a99';
+    const ew=w*.6,ex=i?x+w-ew:x,pure=f.ult==='pure',full=!pure&&f.en>=100;
+    if(pure){ctx.font='600 13px Kanit, sans-serif';ctx.textAlign=i?'right':'left';ctx.textBaseline='middle';ctx.fillStyle='#120a07';ctx.fillText('ไร้เวท · ต้านเวท 50%',(i?x+w:x)+1,y+37);ctx.fillStyle=f.col;ctx.fillText('ไร้เวท · ต้านเวท 50%',i?x+w:x,y+36)}
+    else{ctx.fillStyle='#120a07cc';ctx.fillRect(ex,y+32,ew,8);
+    ctx.fillStyle=full?(G.f%16<8?'#ffc94a':'#fff3c2'):'#ffc94a99';
     ctx.fillRect(i?ex+ew-ew*f.en/100:ex,y+32,ew*f.en/100,8);
-    ctx.fillStyle='#120a07';for(const q of [1/3,2/3])ctx.fillRect(ex+ew*q-1,y+31,2,10);
+    ctx.fillStyle='#120a07';for(const q of [1/3,2/3])ctx.fillRect(ex+ew*q-1,y+31,2,10);}
     ctx.font='600 20px Kanit, sans-serif';ctx.textAlign=i?'right':'left';ctx.textBaseline='top';
     ctx.fillStyle='#120a07';ctx.fillText(f.name,(i?x+w:x)+2,y+46);ctx.fillStyle='#f6eadb';ctx.fillText(f.name,i?x+w:x,y+44);const nw=ctx.measureText(f.name).width;
-    {// ult gauge: fills as the cooldown runs out; a full, glowing bar means the ultimate is ready
+    if(!pure){// ult gauge: fills as the cooldown runs out; a full, glowing bar means the ultimate is ready
       const gw=120,gx=i?x:x+w-gw,gy=y+50,fill=1-Math.max(0,f.ultCd)/ULT_CD,rdy=fill>=1;
       ctx.fillStyle='#120a07cc';ctx.fillRect(gx-1,gy-1,gw+2,8);
       ctx.save();if(rdy){ctx.shadowColor=f.col;ctx.shadowBlur=10+6*Math.sin(G.f*.15)}ctx.globalAlpha=rdy?1:.55;ctx.fillStyle=f.col;
       ctx.fillRect(i?gx+gw*(1-fill):gx,gy,gw*fill,6);ctx.restore();
       if(rdy){ctx.fillStyle='rgba(255,255,255,'+(.35+.25*Math.sin(G.f*.15))+')';ctx.fillRect(gx,gy,gw,2)}}
-    if(full){ctx.font='600 13px Kanit, sans-serif';ctx.fillStyle='#ffc94a';ctx.fillText('มานาเต็ม',i?ex-8:ex+ew+8,y+29);}
+    if(full&&!pure){ctx.font='600 13px Kanit, sans-serif';ctx.fillStyle='#ffc94a';ctx.fillText('มานาเต็ม',i?ex-8:ex+ew+8,y+29);}
     for(let r=0;r<need();r++){const px=i?x+w-nw-22-r*20:x+nw+22+r*20;
       ctx.beginPath();ctx.arc(px,y+57,7,0,7);ctx.fillStyle=f.wins>r?'#ffc94a':'#120a07aa';ctx.fill();ctx.strokeStyle='#ffc94a';ctx.lineWidth=1.5;ctx.stroke()}
   });
@@ -1901,7 +1914,7 @@ function render(){
 
 /* ---------- page UI ---------- */
 const LABELS=[['agg','ความดุดัน','บุก',.4,.85],['pb','การป้องกัน','กัน',.15,.55],['agi','การหลบหลีก','หลบ',.05,.3],['spd','ความเร็ว','เร็ว',2.1,3.2],['pow','พลังโจมตี','แรง',.9,1.2]];
-const pct=(f,k,a,b)=>Math.round(15+80*(f[k]-a)/(b-a));
+const pct=(f,k,a,b)=>Math.min(100,Math.round(15+80*(f[k]-a)/(b-a)));
 function renderCards(){
   document.getElementById('cards').innerHTML=F.map((f,i)=>`<button data-bet="${i}" class="${G.bet===i?'on':''}" ${G.locked?'disabled':''}>ทายว่า <span style="color:${G.bet===i?'inherit':f.col}">${f.name}</span> ชนะ</button>`).join('');
 }
@@ -1946,6 +1959,7 @@ const ICON={
   void:'<path d="M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6z"/><path d="M3 21l4-4M17 17l4 4M4 4l3 3"/>',
   clone:'<circle cx="8" cy="6" r="2.5"/><path d="M8 9v6M5 21l3-6l3 6M5 12h6"/><g stroke-dasharray="2 2"><circle cx="16" cy="6" r="2.5"/><path d="M16 9v6M13 21l3-6l3 6M13 12h6"/></g>',
   swarm:'<ellipse cx="12" cy="14" rx="4" ry="6"/><path d="M8 12.5h8M8 15.5h8M11 8L9 4M13 8l2-4"/><path d="M8 11C4 8 2 11 5 13M16 11c4-3 6 0 3 2"/>',
+  pure:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8M9 16l7-9"/>',
   mist:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h17M5 16h12a3 3 0 1 1-3 3M2 20h6"/>',
   mimic:'<path d="M14 3a9 9 0 1 0 7 13a7 7 0 0 1-7-13z"/><path d="M16 8l2 2M18 6l1 1"/>'
 };
@@ -1967,17 +1981,18 @@ const SKTXT={
   void:[['ฟันมิติ','ฟันจนอากาศตรงหน้าแตกร้าวเหมือนกระจก ศัตรูที่อยู่ในระยะโดนดาเมจและกระเด็น'],['ประตูมิติ','เปิดประตูมิติกลางระหว่างสองฝ่าย ดึงทั้งตัวเองและศัตรูหายไปจากสนามราว 1.5 วินาที ตอนกลับออกมาทั้งคู่กระเด็นไปคนละทาง แล้วสุ่ม 1 ใน 2 อย่าง: ฟื้นเลือดให้ตัวเอง หรือศัตรูโดนแรงบีบมิติเสียเลือด'],['ฉีกห้วงมิติ','ฟันมิติอย่างรุนแรงจนฉีกขาดเป็นช่องโหว่ของอวกาศ ศัตรูโดนกระหน่ำจากในรอยแยกหลายครั้งก่อนปิดท้ายด้วยแรงระเบิด']],
   clone:[['ล่องหน','หายตัวไปครู่หนึ่ง ระหว่างนั้นโดนโจมตีไม่ได้ แล้วโผล่ออกมาข้างหลังศัตรูพร้อมฟันสวนทันที'],['แยกเงา','หายตัวแล้วกลับมาพร้อมร่างแยก 1 ร่างที่อีกฝั่งของศัตรู ร่างแยกฟันได้เบากว่าร่างจริง (40%) โดนอะไรนิดเดียวก็สลาย อยู่ได้นานสุด 8 วินาที และศัตรูจะหันไปสู้กับร่างที่อยู่ใกล้ที่สุด'],['พันเงามายา','หายตัวแล้วกลับมาพร้อมร่างแยก 3 ร่างล้อมศัตรู ร่างแยกพุ่งฟันผ่านทีละร่าง ปิดท้ายด้วยร่างจริง จากนั้นร่างแยกอยู่ช่วยสู้ต่อ']],
   swarm:[['ภมรรุม','เรียกแมลง 3 ตัวออกมาบินวนรอบสังเวียน 2–4 วินาที แล้วค่อยบินไปรุมกัดศัตรูอีกราว 5 วินาที ใช้ซ้ำเพื่อเพิ่มแมลงได้เรื่อยๆ (กด 3 ครั้ง = 9 ตัว) ศัตรูที่ตั้งการ์ดหันหน้ารับจะปัดได้'],['เหล็กในพิฆาต','ง้างดาบแล้วพุ่งแทงเหมือนเหล็กในข้ามไปสุดสังเวียน ทะลุผ่านตัวศัตรู ทิ้งเงาตามหลังเป็นทาง ถ้าโดนศัตรูจะติดพิษ (ช้าลงหนัก ตีเบาลง 30% และเสียเลือดทีละน้อย) 3 วินาที'],['มหาฝูงภมร','ปล่อยแมลงอีก 10 ตัวขึ้นไปบินวนรอบสังเวียน รวมกับแมลงจากสกิล 1 ที่บินอยู่แล้ว จากนั้นฟันดาบสั่งการ แมลงทุกตัวพุ่งเข้ารุมกัดศัตรูพร้อมกัน']],
+  pure:[['ไร้เวท (ติดตัว)','ใช้สกิลและท่าไม้ตายไม่ได้เลยแม้แต่ท่าเดียว ไม่มีแถบมานา สู้ด้วยดาบล้วนๆ ตั้งแต่ต้นจนจบ จันทราสะท้อนก็ยืมอะไรจากเขาไม่ได้ ข้อเสียคือเป็นร่างมนุษย์ธรรมดา พลังชีวิตน้อยกว่าคนอื่นราว 13%'],['กายต้านเวท (ติดตัว)','ดาเมจที่ไม่ได้มาจากคมดาบ ทั้งสกิล ท่าไม้ตาย ไฟ พิษ หมอก และแมลง ลดลงเหลือครึ่งเดียว เกิดวงแสงซีดตรงจุดที่โดน'],['สุดยอดฝีมือ (ติดตัว)','ความดุดัน การป้องกัน การหลบหลีก ความเร็ว และพลังโจมตี สูงสุดทุกด้านในบรรดานักดาบทั้งหมด']],
   mist:[['ม่านหมอกพราง','ปล่อยหมอกพิษหนาห่อหุ้มตัวเองราว 3 วินาที ตัวจางหายเข้าไปในหมอก ศัตรูที่อยู่ใกล้จะสำลักพิษเสียเลือดต่อเนื่องและติดพิษ ส่วนเลือดที่หมอกดูดมาจะฟื้นเลือดให้ตัวเอง ศัตรูมองไม่ค่อยเห็น ตั้งการ์ดรับไม่ทัน และฟันหรือใช้สกิลใส่พลาดราวครึ่งหนึ่ง'],['หมอกมายาสับสน','ปล่อยก้อนหมอกลอยไล่ไปครอบหัวศัตรู ถ้าโดน ศัตรูจะติดพิษ 1.5 วินาที (ช้าลงหนัก ตีเบาลง 30% เสียเลือดทีละน้อย) และสับสนราว 3.5 วินาที เดินผิดทาง หันฟันผิดด้าน และตั้งการ์ดพลาดบ่อย'],['ทมิฬหมอกครอบพิภพ','หมอกทมิฬท่วมทั้งสังเวียน เงาดาบพุ่งออกจากหมอกเฉือนศัตรูหลายครั้ง จากนั้นหมอกยังปกคลุมอยู่ราว 10 วินาที ศัตรูช้าลงอย่างมาก และถูกผนึก ใช้สกิลและท่าไม้ตายไม่ได้']],
   mimic:[['เงาสะท้อน','สุ่มยืมสกิล 1 ของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ'],['เงาสะท้อนคู่','สุ่มยืมสกิล 2 ของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ'],['จันทร์สะท้อนพลัง','สุ่มยืมท่าไม้ตายของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ']]
 };
-const skIcons=r=>`<span class="sks">${[0,1,2].map(k=>`<span class="sk${k===2?' u':''}" role="button" tabindex="0" data-sk="${r.ult}:${k}" style="--c:${r.col}" aria-label="${SKTXT[r.ult][k][0]}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[r.ult]}</svg></i>${k===2?'ไม้ตาย':'สกิล '+(k+1)}</span>`).join('')}</span>`;
+const skIcons=r=>`<span class="sks">${[0,1,2].map(k=>`<span class="sk${k===2?' u':''}" role="button" tabindex="0" data-sk="${r.ult}:${k}" style="--c:${r.col}" aria-label="${SKTXT[r.ult][k][0]}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[r.ult]}</svg></i>${r.ult==='pure'?['ไร้เวท','ต้านเวท','สุดฝีมือ'][k]:k===2?'ไม้ตาย':'สกิล '+(k+1)}</span>`).join('')}</span>`;
 const skpop=document.createElement('div');skpop.id='skpop';skpop.hidden=true;skpop.setAttribute('role','dialog');
 let skOpen=null;
 function closeSk(){skpop.hidden=true;if(skOpen)skOpen.classList.remove('open');skOpen=null}
 function openSk(el){
   if(skOpen===el){closeSk();return}closeSk();if(!skpop.parentNode)document.body.appendChild(skpop); // on the page itself, so the arena's rounded edge can't clip it
   const [kit,k]=el.dataset.sk.split(':'),r=ROSTER.find(x=>x.ult===kit),[nm,tx]=SKTXT[kit][+k];
-  skpop.style.setProperty('--c',r.col);skpop.innerHTML=`<b>${nm}</b><small>${r.name} · ${MANA_TXT[+k]}</small><p>${tx}</p>`;
+  skpop.style.setProperty('--c',r.col);skpop.innerHTML=`<b>${nm}</b><small>${r.name} · ${r.ult==='pure'?'ความสามารถติดตัว · ทำงานตลอดเวลา':MANA_TXT[+k]}</small><p>${tx}</p>`;
   skpop.hidden=false;skOpen=el;el.classList.add('open');
   const eb=el.getBoundingClientRect(),pw=skpop.offsetWidth,ph=skpop.offsetHeight,vw=innerWidth,vh=innerHeight;
   let top=eb.bottom+8;if(top+ph>vh-8)top=Math.max(8,eb.top-ph-8); // no room below: open above the icon
