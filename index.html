@@ -78,7 +78,7 @@ body:not(.picking) .bar{max-width:max(560px,calc((100dvh - 96px)*16/9));margin-i
 .go .big{background:var(--gold);color:#1a120c;border-color:var(--gold);font-size:18px;padding:0 32px}
 body.picking .bar,body.picking .cards,body.picking #bet{display:none}
 .mode{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.mode button{min-width:0;flex:1 1 0;max-width:190px;padding:0 10px}
-.tnbar{display:none;gap:12px}#sel.tn .tnbar{display:grid}#sel.tn .vs{display:none}#tnRnd{display:none}#sel.tn #tnRnd{display:inline-block}
+.tnbar{display:none;gap:12px}#sel.tn .tnbar{display:grid}.ctrl{display:flex;gap:10px 24px;justify-content:center;flex-wrap:wrap}.ctrl .tns{display:none}#sel.tn .ctrl .tns{display:flex}#sel.tn .vs{display:none}#tnRnd{display:none}#sel.tn #tnRnd{display:inline-block}
 .bracket{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#0006;border:2px solid var(--line);border-radius:12px;padding:10px}
 .bracket svg{display:block;height:auto;margin-inline:auto}
 @media(max-width:520px){.mode button{font-size:14px;padding:0 6px;white-space:nowrap}}
@@ -127,16 +127,19 @@ h2{font:600 20px Kanit,sans-serif;margin:26px 0 8px}
 <div id="ready" hidden><p id="readyMsg">ทายผู้ชนะด้านล่างก่อนได้เลย</p><button id="go">เริ่มสู้!</button></div>
 <div id="sel">
   <div class="mode" role="group" aria-label="โหมด"><button data-mode="duel">ดวล 1 ต่อ 1</button><button data-mode="gauntlet">ไล่ล้มทุกตัว</button><button data-mode="tourney">ทัวร์นาเมนต์</button></div>
-  <div class="tnbar"><div class="hpm" role="group" aria-label="จำนวนผู้เข้าแข่ง"><span>ผู้เข้าแข่ง</span><button data-tns="8">8 คน</button><button data-tns="16">16 คน</button></div><div class="bracket" id="tnPrev"></div></div>
+  <div class="ctrl">
+    <div class="hpm tns" role="group" aria-label="จำนวนผู้เข้าแข่ง"><span>ผู้เข้าแข่ง</span><button data-tns="8">8 คน</button><button data-tns="16">16 คน</button></div>
+    <div class="hpm" role="group" aria-label="พลังชีวิต"><span>พลังชีวิต</span><button data-hpm="1">×1</button><button data-hpm="1.5">×1.5</button><button data-hpm="2">×2</button></div>
+  </div>
+  <div class="go"><button id="tnRnd">สุ่มผู้เข้าแข่ง</button><button id="rnd">สุ่มคู่ชก</button><button id="start" class="big">ขึ้นสังเวียน</button></div>
   <div class="vs">
     <button class="slot act" data-slot="0"><small id="s0l">ฝั่งซ้าย</small><b id="s0">—</b></button>
     <div class="vsx">VS</div>
     <button class="slot r" data-slot="1"><small>ฝั่งขวา</small><b id="s1">—</b></button>
   </div>
+  <div class="tnbar"><div class="bracket" id="tnPrev"></div></div>
   <p class="hint" id="hint"></p>
   <div class="roster" id="roster"></div>
-  <div class="hpm" role="group" aria-label="พลังชีวิต"><span>พลังชีวิต</span><button data-hpm="1">×1</button><button data-hpm="1.5">×1.5</button><button data-hpm="2">×2</button></div>
-  <div class="go"><button id="tnRnd">สุ่มผู้เข้าแข่ง</button><button id="rnd">สุ่มคู่ชก</button><button id="start" class="big">ขึ้นสังเวียน</button></div>
 </div></div>
 <div class="bar">
   <button id="pause">หยุดชั่วคราว</button>
