@@ -288,9 +288,9 @@ function target(f){
 
 /* ---------- sound: synthesized with Web Audio, no files ---------- */
 const SND={on:true,music:true};try{const v=JSON.parse(localStorage.getItem('sd-snd')||'{}');Object.assign(SND,v)}catch(e){}
-let AC=null,OUT,SFXG,MUSG,REV,NOISE;const lastPlay={};
+let AC=null,OUT,SFXG,MUSG,REV,NOISE,musIv=0,audHid=false;const lastPlay={};
 function initAudio(){
-  if(AC){if(AC.state==='suspended')AC.resume();return}
+  if(AC){if(AC.state!=='running')wakeAudio(true);return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   OUT=AC.createDynamicsCompressor();OUT.connect(AC.destination);
   const master=AC.createGain();master.gain.value=.8;master.connect(OUT);
@@ -300,9 +300,18 @@ function initAudio(){
   REV=AC.createConvolver();const L=AC.sampleRate*1.8,ir=AC.createBuffer(2,L,AC.sampleRate);
   for(let c=0;c<2;c++){const ch=ir.getChannelData(c);for(let i=0;i<L;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
   REV.buffer=ir;const rg=AC.createGain();rg.gain.value=.35;REV.connect(rg);rg.connect(master);
-  setInterval(musicTick,40);
+  musIv=setInterval(musicTick,40);
 }
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,initAudio,{passive:true}));
+/* iPhone: switching apps leaves the audio 'interrupted' (or silently dead). Pause it on the way out, wake it on the way back,
+   and if it still won't play after the next tap, rebuild the whole sound engine */
+function rebuildAudio(){if(REC&&REC.mr)return;try{AC.close()}catch(e){}AC=null;clearInterval(musIv);mNext=0;initAudio()}
+function wakeAudio(tap){if(!AC||AC.state==='closed'){if(tap){AC=null;clearInterval(musIv);initAudio()}return}
+  const was=audHid;if(tap)audHid=false;
+  if(AC.state!=='running'){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}
+  if(tap&&was)setTimeout(()=>{if(AC&&AC.state!=='running'&&!document.hidden)rebuildAudio()},500)}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){audHid=true;if(!(REC&&REC.mr))AC.suspend().catch(()=>{})}else wakeAudio(false)});
+addEventListener('pageshow',()=>{if(AC)wakeAudio(false)});addEventListener('focus',()=>{if(AC)wakeAudio(false)});
+['pointerdown','keydown','touchstart','touchend','click'].forEach(ev=>addEventListener(ev,initAudio,{passive:true,capture:true}));
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
 function noise(t,dur,type,f0,f1,peak,q=1,dest=SFXG,rev=0){
   const src=AC.createBufferSource();src.buffer=NOISE;src.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.Q.value=q;
