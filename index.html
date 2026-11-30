@@ -76,6 +76,10 @@ body:not(.picking) .bar{max-width:max(560px,calc((100dvh - 96px)*16/9));margin-i
 .snd{display:flex;gap:8px;margin:-6px 0 16px;flex-wrap:wrap}.snd button{min-height:40px;font-size:15px;padding:0 14px}
 .hpm{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}.hpm span{color:var(--mute);margin-right:4px}.hpm button{min-width:64px}
 .go .big{background:var(--gold);color:#1a120c;border-color:var(--gold);font-size:18px;padding:0 32px}
+#startFab{display:none;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:50;min-height:56px;padding:0 26px;border-radius:999px;
+  background:var(--gold);color:#1a120c;border:2px solid #1a120c;font:700 18px Kanit,sans-serif;box-shadow:0 6px 22px #000a,0 0 0 4px #ffc94a33}
+body.picking #startFab{display:block}#startFab:disabled{opacity:.45;filter:grayscale(.6)}
+body.picking .roster{padding-bottom:84px} /* room so the floating button never sits on the last row */
 body.picking .bar,body.picking .cards,body.picking #bet{display:none}
 .mode{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.mode button{min-width:0;flex:1 1 0;max-width:190px;padding:0 10px}
 .tnbar{display:none;gap:12px}#sel.tn .tnbar{display:grid}.ctrl{display:flex;gap:10px 24px;justify-content:center;flex-wrap:wrap}.ctrl .tns{display:none}#sel.tn .ctrl .tns{display:flex}#sel.tn .vs{display:none}#tnRnd{display:none}#sel.tn #tnRnd{display:inline-block}
@@ -140,6 +144,7 @@ h2{font:600 20px Kanit,sans-serif;margin:26px 0 8px}
   <div class="tnbar"><div class="bracket" id="tnPrev"></div><button class="bksave" id="tnSave">บันทึกรูปตารางแข่งขัน</button></div>
   <p class="hint" id="hint"></p>
   <div class="roster" id="roster"></div>
+  <button id="startFab" type="button">เริ่มสู้</button>
 </div></div>
 <div class="bar">
   <button id="pause">หยุดชั่วคราว</button>
@@ -2077,6 +2082,7 @@ function renderTourneySel(){ // pick who enters, draw who meets whom, and previe
   document.getElementById('tnPrev').innerHTML=bracketSVG(tnRounds(order),null);
   document.getElementById('hint').textContent=(tnHint||`เลือกผู้เข้าแข่งแล้ว ${TNP.length}/${TNS} คน · แตะตัวละครเพื่อเพิ่มหรือเอาออก · กด "สุ่มจับคู่" เพื่อสุ่มว่าใครเจอใคร`);tnHint='';
 }
+function syncFab(){const st=document.getElementById('start'),fb=document.getElementById('startFab');if(fb){fb.textContent=st.textContent;fb.disabled=st.disabled}} // the floating copy of the start button
 function renderRoster(){
   closeSk();
   if(MODE==='tourney'){renderTourneySel();return}sel.classList.remove('tn');
@@ -2137,6 +2143,8 @@ document.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',(
 document.getElementById('tnSave').addEventListener('click',e=>{const o=TNP.slice();while(o.length<TNS)o.push(null);saveBracket(tnRounds(o),`ทัวร์นาเมนต์ ${TNS} คน`,'สายการแข่งขัน รอบแรก',e.currentTarget)});
 document.getElementById('bkSave').addEventListener('click',e=>{if(!TN)return;const done=TN.r>=TN.rounds.length;
   saveBracket(TN.rounds,`ทัวร์นาเมนต์ ${TN.size} คน`,done?`แชมป์: ${ROSTER[TN.champ].name}`:`คู่ต่อไป: ${tnLabel()}`,e.currentTarget,done?null:{r:TN.r,m:TN.m})});
+document.getElementById('startFab').addEventListener('click',()=>document.getElementById('start').click());
+new MutationObserver(syncFab).observe(document.getElementById('start'),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled']});
 document.getElementById('tnRnd').addEventListener('click',()=>{TNP=[];tnFill();renderRoster()});
 document.querySelectorAll('[data-tns]').forEach(b=>b.addEventListener('click',()=>{TNS=+b.dataset.tns;try{localStorage.setItem('sd-tns',TNS)}catch(e){}tnFill();renderRoster()}));
 document.getElementById('rnd').addEventListener('click',()=>{if(MODE==='tourney'){shuffle(TNP);renderRoster();return}
