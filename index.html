@@ -228,11 +228,12 @@ const ROSTER=[
   {name:'ม่านหมอกทมิฬ',ult:'mist',stance:'kiri',alt:['#c9b27a','#6a5526'],col:'#9fb6c8',dark:'#33475a',acc:'veil',style:'สายหมอกมายา',desc:'ซ่อนกายในหมอกพิษ ทำศัตรูสับสน ผนึกสกิล',agg:.66,pb:.3,agi:.2,jumpy:.12,spd:2.8,pow:.9},
   {name:'วัชระไร้เวท',ult:'pure',stance:'muso',alt:['#7fa8d8','#2c4a70'],col:'#b5a55a',dark:'#4f4520',acc:'hachigane',style:'สายดาบบริสุทธิ์',desc:'ใช้เวทไม่ได้เลย แต่ฝีมือดาบสุดทุกด้าน กายต้านเวท',agg:.82,pb:.52,agi:.3,jumpy:.2,spd:3.2,pow:1.22},
   {name:'อัสนีพยัคฆ์',ult:'volt',stance:'raiko',alt:['#ffb02e','#6a3f00'],col:'#29e8ff',dark:'#0a4a5a',acc:'spark',style:'สายอัสนีพุ่ง',desc:'พุ่งเร็วจนเห็นแค่สายฟ้า ทะลวงผ่านศัตรู กวาดทั้งสนาม',agg:.7,pb:.25,agi:.3,jumpy:.14,spd:3.2,pow:.95},
-  {name:'เทวาพิพากษ์',ult:'holy',stance:'seiken',alt:['#a8c8ff','#2a4a80'],col:'#ffe7a3',dark:'#7a5c18',acc:'halo',style:'สายเทวะศักดิ์สิทธิ์',desc:'พลีเลือดแลกพร ดาบยักษ์แห่งแสง พันธสัญญาที่เก็บทุกบาดแผล',agg:.62,pb:.38,agi:.18,jumpy:.1,spd:2.7,pow:1}
+  {name:'เทวาพิพากษ์',ult:'holy',stance:'seiken',alt:['#a8c8ff','#2a4a80'],col:'#ffe7a3',dark:'#7a5c18',acc:'halo',style:'สายเทวะศักดิ์สิทธิ์',desc:'พลีเลือดแลกพร ดาบยักษ์แห่งแสง พันธสัญญาที่เก็บทุกบาดแผล',agg:.62,pb:.38,agi:.18,jumpy:.1,spd:2.7,pow:1},
+  {name:'กาลานุภาพ',ult:'chrono',stance:'toki',alt:['#7affd1','#1f6a55'],col:'#b04dff',dark:'#4a1680',acc:'hourglass',style:'สายกาลเวลา',desc:'ย้อนเวลาลบบาดแผล เงาจากวินาทีก่อนตามฟัน หยุดโลกให้ช้าจนเกือบนิ่ง',agg:.64,pb:.28,agi:.16,jumpy:.12,spd:2.7,pow:.95}
 ];
 let fxsDummy=0,F=[],projs=[],parts=[],pops=[],G={f:0},logItems=[],picks=[0,1],slot=0,selecting=true;
 function mk(i,r){const o=Object.assign({id:i,wins:0,ultCd:0},ROSTER[r]);if(i===1&&picks[0]===picks[1]){o.col=o.alt[0];o.dark=o.alt[1];o.name+=' II'}return o}
-function resetF(f){Object.assign(f,{regens:[],regenAcc:0,holyRes:0,covenant:0,covDmg:0,covHeal:0,mist:0,confuse:0,silence:0,fogSlow:0,rage:0,slow:0,banished:0,vanish:0,frost:0,frostT:0,frostSrc:null,iceBlade:0,frozen:0,frozenSrc:null,poison:0,poisonSrc:null,shield:0,shieldT:0,critNext:false,rooted:0,fireBlade:0,fireBody:0,burn:0,burnSrc:null,ultUsed:false,fl:0,upose:null,blockAt:0,counter:false,trail:[],x:f.id?660:300,y:GY,vx:0,vy:0,s:f.id?-1:1,hp:100,gh:100,en:0,st:'idle',t:0,cd:RI(20,40),hit:false,p:null,ph:0,wd:1,aid:0,seen:-1,used:false,dur:0})}
+function resetF(f){Object.assign(f,{hh:[],echo:0,echoBusy:0,chrono:0,tslow:false,regens:[],regenAcc:0,holyRes:0,covenant:0,covDmg:0,covHeal:0,mist:0,confuse:0,silence:0,fogSlow:0,rage:0,slow:0,banished:0,vanish:0,frost:0,frostT:0,frostSrc:null,iceBlade:0,frozen:0,frozenSrc:null,poison:0,poisonSrc:null,shield:0,shieldT:0,critNext:false,rooted:0,fireBlade:0,fireBody:0,burn:0,burnSrc:null,ultUsed:false,fl:0,upose:null,blockAt:0,counter:false,trail:[],x:f.id?660:300,y:GY,vx:0,vy:0,s:f.id?-1:1,hp:100,gh:100,en:0,st:'idle',t:0,cd:RI(20,40),hit:false,p:null,ph:0,wd:1,aid:0,seen:-1,used:false,dur:0})}
 const set=(f,st)=>{f.st=st;f.t=0;f.hit=false;f.hd=0};
 const idle=f=>set(f,'idle');
 
@@ -262,6 +263,7 @@ const ST={
   kiri:[.14,-6,22,-2.2,.6,.14,-.45,-.7],
   seiken:[.02,12,-22,3.14,.55,.1,-.4,-.6],
   raiko:[.32,30,4,1.35,.95,.25,-.6,-.95],
+  toki:[.1,24,-16,2.55,.55,.12,-.42,-.62], // the blade held up and forward like a clock hand at two o'clock
   muso:[.04,14,12,-.78,.45,.05,-.3,-.5] // relaxed and upright, sword held reversed: the pommel toward the foe, the blade trailing down behind him
 };
 const ATK={
@@ -541,6 +543,15 @@ const SFX={
     nz(t,{type:'bandpass',f:[[0,1500],[.3,5000]],q:4,a:.2,d:.12,peak:.18})},
   smack(h){const t=AC.currentTime;thump(t,120,.2,.95);nz(t,{type:'lowpass',f:[[0,1800],[.12,300]],q:.8,d:.14,peak:.55});nz(t,{f:[[0,3000],[.05,1500]],q:1,d:.05,peak:.25});if(h)thump(t,60,.35,.7)},
   whiff(){const t=AC.currentTime;nz(t,{f:[[0,900],[.18,2200]],q:1.2,a:.04,d:.16,peak:.22})},
+  tick(){const t=AC.currentTime;nz(t,{type:'bandpass',f:[[0,4200]],q:7,a:.001,d:.03,peak:.55});tone(t,'square',2600,2100,.025,.05);thump(t,320,.05,.3)}, // a clock tick
+  tock(){const t=AC.currentTime;nz(t,{type:'bandpass',f:[[0,700]],q:6,a:.002,d:.12,peak:.55,rev:1});thump(t,90,.35,.6);tone(t,'sine',196,190,.9,.06,SFXG,1,.004)}, // slowed time: a deep, drawn-out tock
+  rewind(){const t=AC.currentTime;for(let k=0;k<10;k++){const dt=.22*Math.sqrt(k/10);nz(t+dt,{type:'bandpass',f:[[0,R(3000,5200)]],q:7,a:.001,d:.025,peak:.4})} // ticks racing backwards, a tape-rewind warble and a reversed swell
+    tone(t,'sawtooth',1400,160,.32,.05,SFXG,1,.01);nz(t,{f:[[0,700],[.4,4800]],q:2.5,a:.4,d:.05,peak:.32,rev:1});tone(t+.38,'sine',880,1320,.25,.08,SFXG,1,.005)},
+  echo(){const t=AC.currentTime;[0,.07,.14].forEach((dt,k)=>{nz(t+dt,{f:[[0,900],[.12,3400],[.2,1200]],q:2,a:.03,d:.12,peak:.28/(k+1),rev:1});tone(t+dt,'sine',1568,1560,.35,.06/(k+1),SFXG,1,.003)})}, // a cut with its own echoes ringing after it
+  chronobell(){const t=AC.currentTime;steel(t,98,3.4,.5,1,.5);steel(t+.02,196,2.6,.22,1,.4);thump(t,55,1.4,.8);for(let k=0;k<8;k++)nz(t+.4+k*.11,{type:'bandpass',f:[[0,R(1800,3200)]],q:8,a:.001,d:.03,peak:.3})}, // a tower clock's bell and its gears turning
+  timestop(){const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(38,t+1.2);env(g,t,.01,.2,1.2);o.connect(g);g.connect(SFXG);g.connect(REV);o.start(t);o.stop(t+1.3); // everything winds down like a stopping record
+    nz(t,{type:'lowpass',f:[[0,3000],[1.2,90]],q:.8,a:.005,d:1.2,peak:.6,rev:1});thump(t,60,1,.9);nz(t,{type:'highpass',f:[[0,5000]],d:.06,peak:.5})},
+  timeresume(){const t=AC.currentTime;tone(t,'sawtooth',60,520,.5,.08,SFXG,1,.35);nz(t,{f:[[0,300],[.5,3600]],q:2,a:.45,d:.08,peak:.3,rev:1});nz(t+.5,{type:'bandpass',f:[[0,4200]],q:7,a:.001,d:.03,peak:.5})}, // and winds back up
   rustle(){const t=AC.currentTime;for(let k=0;k<5;k++)nz(t+k*.05,{type:'bandpass',f:[[0,R(2500,5000)]],q:1.5,a:.02,d:.12,peak:.22})}
 };
 function sfx(n,...a){if(!AC||!SND.on||document.hidden)return;const now=AC.currentTime;if(lastPlay[n]&&now>=lastPlay[n]&&now-lastPlay[n]<.035)return;lastPlay[n]=now;try{SFX[n](...a)}catch(e){}}
@@ -624,6 +635,7 @@ function strike(f,o,A){
   else slashFx(hx,hy,(A.B[3]>2?-.9:A.B[3]<.8?-1:.7)*f.s,f.col);
   if(f.fireBlade>0)ignite(f,o,180);
   if(f.iceBlade>0)addFrost(f,o,1);
+  if(f.echo>0&&!f.clone)echoChain(f,o); // กาลานุภาพ: his self from a second ago steps in and cuts again
   if(!crit){G.hitstop=Math.round(4+4*(A.aw||1));G.shake=3+6*(A.aw||1)}
   f.en=Math.min(100,f.en+dd*3);o.en=Math.min(100,o.en+dd*2);
   if(o.hp<=0)ko(f,o);
@@ -719,7 +731,7 @@ function monoLayer(draw){ // draws in greyscale: canvas filter where supported, 
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=ga;ctx.globalCompositeOperation='source-over';ctx.drawImage(MB,0,0);ctx.restore();
 }
 function drawSplit(list,fn){const m=[];list.forEach(u=>u.mono?m.push(u):fn(u));return m}
-const monoBuffed=f=>f.ult==='mimic'&&(f.holyRes>0||f.covenant>0||f.rage>0||f.fireBody>0||f.fireBlade>0||f.shield>0||f.critNext||f.st==='skill'||f.st==='ult');
+const monoBuffed=f=>f.ult==='mimic'&&(f.holyRes>0||f.covenant>0||f.rage>0||f.fireBody>0||f.fireBlade>0||f.shield>0||f.critNext||f.echo>0||f.chrono>0||f.st==='skill'||f.st==='ult');
 function flame(f,x,y,vx,vy,r,life){const p={x,y,vx,vy,r,life,max:life,fire:1,fl:1,pal:['#fff4c8',f.col,f.dark],col:f.col};if(f.ult==='mimic')monoPart(p);parts.push(p)}
 function ignite(f,o,dur){if(o.st==='ko')return;sfx('fire');if(!(o.burn>0))pop(o.x,o.y-150,'ติดไฟ!',f.col,1);o.burn=Math.max(o.burn||0,dur);o.burnSrc=f}
 function fireTick(f,o){
@@ -823,6 +835,14 @@ function geyser(f,o,x,delay){let juggle=false;return{t:0,upd(){this.t++;const e=
     if(e>=70)return;const a=Math.min(1,(70-e)/16)*(.8+.2*Math.random());ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;
     const g=ctx.createRadialGradient(x,GY-10,4,x,GY-10,90);g.addColorStop(0,'#cfefffaa');g.addColorStop(.35,'#62c6ff66');g.addColorStop(1,'#62c6ff00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,GY-10,90,40,0,0,7);ctx.fill();ctx.restore()}}}
 const ULT={
+  chrono(f,o,e){ // กาลานุภาพ: กาลหยุดนิ่ง. A vast clock fills the sky, its hands race and then all but stop: the foe moves at a fifth of the speed, he at twice
+    if(e===0){set(f,'ult');f.upose=[0,4,-44,Math.PI,...LB];f.uk=.3;sfx('chronobell');props.push(chronoField(f))}
+    if(e===26){f.upose=[.3,40,10,1.2,...LL];f.uk=.9}
+    if(e===30){f.chrono=CHRONO_T;o.blockAt=0;sfx('timestop');G.white=.55;G.shake=10;flashFx(f.x,f.y-90,160);fxs.push({ty:'ring',x:f.x,y:GY,col:f.col,t:0,life:40,big:1});
+      if(!hiddenFx(o))fxs.push({ty:'ring',x:o.x,y:o.y-90,col:'#bfe6ff',t:0,life:30});pop(f.x,f.y-215,'กาลหยุดนิ่ง!',f.col,3)}
+    if(e===44){f.upose=ST.toki;f.uk=.3}
+    return e>=52;
+  },
   holy(f,o,e){ // เทวาพิพากษ์: คำลวงแห่งพันธสัญญา. For six seconds every wound and every healing is held in another plane; then the heals return doubled and the wounds return as they were
     if(e===0){set(f,'ult');f.upose=[.0,8,-30,3.14,.55,.1,-.4,-.6];f.uk=.35;sfx('holychoir')}
     if(e===24){f.covenant=COV_T;f.covDmg=0;f.covHeal=0;props.push(covBarrier(f));sfx('covrelease');G.white=.7;G.shake=8;flashFx(f.x,f.y-90,180);
@@ -1078,6 +1098,16 @@ function dropSword(f,o,x,delay,dmg,sc=1){return{x,y:-80-delay,t:0,upd(){if(!this
 function marker(x,col,life,rad=46){return{t:0,upd(){if(++this.t>life)this.dead=1},draw(){const a=.35+.35*Math.sin(this.t*.5);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;
   ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,GY+2,rad,rad*.22,0,0,7);ctx.stroke();ctx.restore()}}}
 const SKILL={
+  chrono:{name:'ก้าวข้ามกาล',lead:12,eager:1,want:(d,f)=>{const g=rewindGain(f);return g>=14?.9:g>=7?.45:d>80&&d<300?.12:0},run(f,o,t){ // a backwards clock where he stands, then he skips straight through the foe and his body is as it was three seconds ago
+    if(t===1){f.upose=[.42,-6,26,-1.45,.95,.22,-.72,-1.05];f.uk=.45;sfx('rewind');ufx.push(rewindDial(f,f.x,f.y-90))}
+    if(t>1&&t<12&&t%3===0)rewindStream(f,f.x,f.y-80);
+    if(t===12){const x0=f.x,x1=clampX(o.x+f.s*95),reach=(o.x-x0)*f.s>-10&&(x1-o.x)*f.s>=0&&!hiddenFx(o);f.ifr=8;
+      ufx.push(streak(x0,x1,f.y-82,f.col));ufx.push(afterimages(f,x0,x1));f.x=x1;f.vx=0;f.upose=[.4,40,16,.6,...LL];f.uk=1;
+      const g=rewindGain(f);sfx('tick');fxs.push({ty:'ring',x:x1,y:f.y-90,col:f.col,t:0,life:22});flashFx(x1,f.y-90,90);
+      if(g>=1){healHp(f,g);f.gh=Math.max(f.gh,f.hp);pop(f.x,f.y-180,'ย้อนเวลา +'+Math.round(g),'#8dffa8',1);for(let i=0;i<18;i++)parts.push({x:f.x+R(-20,20),y:f.y-R(20,130),vx:R(-.4,.4),vy:-R(.8,2),life:RI(18,30),col:Math.random()<.5?'#8dffa8':f.col,r:R(1.5,3),fl:1})}
+      if(reach){const r=skillHit(f,o,REWIND_D,o.x,o.y-90,6,x0);if(r==='hit')slashFx(o.x,o.y-90,-.6*f.s,f.col);if(r==='deflect'){set(f,'recoil');f.dur=24}}}
+    if(t===22){f.s=o.x>f.x?1:-1;f.upose=ST.toki;f.uk=.3}
+    return t>=30}},
   holy:{name:'พรโลหิตเทวา',lead:99,eager:1,want:(d,f)=>f.covenant>0?.9:f.holyRes>0?0:(f.hp<70?.5:.12),run(f,o,t){ // kneels and lets a shaft of light run him through, then the light heals far more than it took and wards off magic
     if(t===1){f.upose=[.25,10,14,.1,1.35,.05,-.35,-1.5];f.uk=.4;sfx('holychoir')}
     if(t===10)holySacrifice(f);
@@ -1311,7 +1341,7 @@ let CL=[];
 const CLONE_POW=.4,CLONE_LIFE=480;
 function poof(x,y,col){sfx('poof');for(let i=0;i<22;i++){const a=R(0,6.28),v=R(.8,3.5);parts.push({x:x+R(-14,14),y:y+R(-60,40),vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,life:RI(18,32),col:Math.random()<.35?col:'#cfcfd8',r:R(2.5,5),fl:1})}}
 function spawnClone(f,x){const c=Object.assign({},f,{clone:1,owner:f,x:clampX(x),y:GY,vx:0,vy:0,st:'idle',t:0,cd:RI(4,14),p:f.p?{...f.p}:null,trail:[],en:0,ultCd:1e9,pow:f.pow*CLONE_POW,hp:100,gh:100,life:CLONE_LIFE,
-    regens:[],regenAcc:0,holyRes:0,covenant:0,covDmg:0,covHeal:0,mist:0,confuse:0,silence:0,fogSlow:0,vanish:0,banished:0,frozen:0,burn:0,poison:0,slow:0,rooted:0,fireBlade:0,fireBody:0,rage:0,shield:0,shieldT:0,critNext:false,iceBlade:0,frost:0,aid:0,seen:-1,blockAt:0,counter:false,hit:false,fl:0,wins:0});
+    hh:[],echo:0,echoBusy:0,chrono:0,tslow:false,regens:[],regenAcc:0,holyRes:0,covenant:0,covDmg:0,covHeal:0,mist:0,confuse:0,silence:0,fogSlow:0,vanish:0,banished:0,frozen:0,burn:0,poison:0,slow:0,rooted:0,fireBlade:0,fireBody:0,rage:0,shield:0,shieldT:0,critNext:false,iceBlade:0,frost:0,aid:0,seen:-1,blockAt:0,counter:false,hit:false,fl:0,wins:0});
   CL.push(c);poof(c.x,GY-80,f.col);return c}
 function killClone(c,quiet){if(c.gone)return;c.gone=1;c.st='ko';c.hp=0;poof(c.x,c.y-80,c.col);if(!quiet)pop(c.x,c.y-150,'ร่างแยกสลาย','#cfcfd8')}
 const myClones=f=>CL.filter(c=>c.owner===f&&!c.gone);
@@ -1450,6 +1480,76 @@ function giantSword(f,o){ // a blade of light five times his height swings down 
       ctx.globalAlpha=fade*.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,40);ctx.lineTo(0,L-20);ctx.stroke();ctx.restore();
       if(this.t>=8&&this.t<=20){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35*(1-(this.t-8)/12);ctx.strokeStyle=f.col;ctx.lineWidth=26;ctx.beginPath();
         const s0=f.s>0?-Math.PI/2-a0:-Math.PI/2+a0;ctx.arc(px,py,L*.85,f.s>0?Math.PI/2-a:Math.PI/2+a,f.s>0?Math.PI/2-a0:Math.PI/2+a0,f.s>0);ctx.stroke();ctx.restore()}}}}
+/* ---------- chrono (กาลานุภาพ): his own wounds rewound, echoes of himself from a second ago, and a world slowed almost to a stop ---------- */
+const REWIND_T=180,REWIND_MAX=18,REWIND_D=9,ECHO_T=300,ECHO_D=3,ECHO_STAG=16,ECHO_LAG=60,CHRONO_T=180,CHRONO_DIV=5,HIST_N=200;
+function chronoRec(f){if(f.clone)return;const h=f.hh||(f.hh=[]);h.push({hp:f.hp,x:f.x,y:f.y,s:f.s,p:f.p?{...f.p}:null});if(h.length>HIST_N)h.shift()} // the last few seconds of him: life, place and pose
+const pastOf=(f,n)=>{const h=f.hh||[];return h.length?h[Math.max(0,h.length-1-n)]:null};
+const rewindGain=f=>{const p=pastOf(f,REWIND_T);return p?Math.min(REWIND_MAX,Math.max(0,p.hp-f.hp)*HPM):0}; // the life he had three seconds ago, less what he has now
+const GHOST={trail:[],fl:0,rage:0,fireBody:0,fireBlade:0,shield:0,frozen:0,frost:0,iceBlade:0,critNext:false,poison:0,mist:0,echo:0,chrono:0,st:'skill',uk:1};
+function ghostDraw(f,g,a){ // a see-through copy of him with a soft glow of his colour behind it
+  if(a<=.01)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.55;const gr=ctx.createRadialGradient(g.x,g.y-80,6,g.x,g.y-80,80);
+  gr.addColorStop(0,f.col+'88');gr.addColorStop(1,f.col+'00');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(g.x,g.y-80,60,95,0,0,7);ctx.fill();ctx.restore();
+  ctx.save();ctx.globalAlpha=a;drawFighter(g);ctx.restore()}
+function clockFace(x,y,r,col,a,h1,h2,ticks=12){ // a ring of hour marks with two hands
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=12;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=a*.5;ctx.beginPath();ctx.arc(x,y,r*.84,0,TAU);ctx.stroke();ctx.globalAlpha=a;
+  for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;ctx.lineWidth=k%(ticks/4)===0?3:1.6;ctx.beginPath();ctx.moveTo(x+Math.sin(an)*r*(1-l),y-Math.cos(an)*r*(1-l));ctx.lineTo(x+Math.sin(an)*r*.97,y-Math.cos(an)*r*.97);ctx.stroke()}
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(h1)*r*.5,y-Math.cos(h1)*r*.5);ctx.stroke();
+  ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x-Math.sin(h2)*r*.12,y+Math.cos(h2)*r*.12);ctx.lineTo(x+Math.sin(h2)*r*.8,y-Math.cos(h2)*r*.8);ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fill();ctx.restore()}
+function rewindDial(f,x,y){ // skill 1: a clock spinning backwards where he stood, the hands racing anticlockwise
+  return{t:0,upd(){if(++this.t>34)this.dead=1},draw(){const u=this.t/34,a=Math.min(1,this.t/5)*(1-Math.max(0,u-.6)/.4),r=44+u*26;clockFace(x,y,r,f.col,a,-this.t*.35,-this.t*1.1)}}}
+function rewindStream(f,x0,y0){ // threads of light running back from where he was into where he is
+  const pts=[];for(let n=REWIND_T;n>=0;n-=12){const p=pastOf(f,n);if(p)pts.push([p.x,p.y-80+R(-30,30)])}
+  for(const [x,y] of pts)for(let i=0;i<2;i++)parts.push({x:x+R(-10,10),y:y+R(-20,20),vx:(x0-x)/R(14,22),vy:(y0-y)/R(14,22),life:RI(12,20),col:Math.random()<.5?'#ffffff':f.col,r:R(1.5,2.6),fl:1})}
+function echoAura(f){ // skill 2 is running: two faint copies of him lag behind him, and a clock ring turns at his feet
+  return{t:0,upd(){this.t++;if(!(f.echo>0)||f.st==='ko')this.dead=1},
+    draw(){if(hiddenFx(f))return;const a=Math.min(1,this.t/10,f.echo/20);
+      [[16,.22],[8,.32]].forEach(([n,al])=>{const p=pastOf(f,n);if(p&&p.p&&Math.hypot(p.x-f.x,p.y-f.y)>6)ghostDraw(f,{...f,...GHOST,x:p.x,y:p.y,s:p.s,upose:K.map(k=>p.p[k]),p:{...p.p}},al*a)});
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.75;ctx.strokeStyle=f.col;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,GY+2,42,9,0,0,TAU);ctx.stroke();
+      for(let k=0;k<12;k++){const an=k/12*TAU;ctx.beginPath();ctx.moveTo(f.x+Math.cos(an)*35,GY+2+Math.sin(an)*7.5);ctx.lineTo(f.x+Math.cos(an)*42,GY+2+Math.sin(an)*9);ctx.stroke()}
+      const an=-Math.PI/2+G.f*.1;ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(f.x,GY+2);ctx.lineTo(f.x+Math.cos(an)*36,GY+2+Math.sin(an)*7.8);ctx.stroke();ctx.restore()}}}
+function echoChain(f,o){ // a cut lands: two or three of him from a second ago blink in round the foe, one after another, each cutting once
+  if(f.echoBusy>0||hiddenFx(o))return;const n=RI(2,3);f.echoBusy=n*11+18;
+  monoRun(f.ult==='mimic',()=>{for(let k=0;k<n;k++)ufx.push(echoGhost(f,o,k,4+k*11,n))})}
+function echoGhost(f,o,k,delay,n){let g=null;
+  return{t:0,upd(){this.t++;const e=this.t-delay;
+      if(hiddenFx(o)){this.dead=1;return} // the foe is gone (banished, vanished, a popped clone, down): the echoes go with them
+      if(e===0){const p=pastOf(f,ECHO_LAG),side=(o.x>f.x?1:-1)*(k%2?-1:1),gx=clampX(o.x+side*72),s=Math.sign(o.x-gx)||1;
+        g={...f,...GHOST,x:gx,y:GY,s,upose:ATK.kesa.A,uk:.6,p:p&&p.p?{...p.p}:f.p?{...f.p}:null};sfx('tick');
+        for(let i=0;i<14;i++){const an=R(0,TAU),v=R(1,3.5);parts.push({x:gx+Math.cos(an)*24,y:GY-90+Math.sin(an)*60,vx:-Math.cos(an)*v,vy:-Math.sin(an)*v,life:RI(10,16),col:Math.random()<.5?'#fff':f.col,r:R(1.5,2.5),fl:1})}}
+      if(e===6&&g){g.upose=k===2?ATK.men.B:ATK.kesa.B;g.uk=1;sfx('echo');
+        fxs.push({ty:'arc',x:g.x+g.s*40,y:GY-120,s:g.s,a0:k===2?4.1:3.7,a1:k===2?1.25:.55,r:BLADE+12,col:f.col,sf:3,aw:1,t:0,life:14});
+        const r=skillHit(f,o,ECHO_D,o.x,o.y-90,3,g.x);
+        if(r==='hit'){o.hd=ECHO_STAG;slashFx(o.x,o.y-90,R(-1,1),f.col);slashFx(o.x,o.y-90,R(-1,1),'#fff');if(k===0)pop(o.x,o.y-178,'ชะงัก!',f.col,1)}}
+      if(e>26)this.dead=1},
+    draw(){const e=this.t-delay;if(e<0||!g)return;const a=Math.min(1,e/4)*Math.min(1,(26-e)/8)*.62;ghostDraw(f,g,a);
+      if(e<10)clockFace(g.x,GY-90,30+e*3,f.col,(1-e/10)*.8,-e*.6,e*.9)}}}
+function chronoEnd(f){sfx('timeresume');pop(f.x,f.y-180,'เวลาเดินต่อ',f.col,1);fxs.push({ty:'ring',x:f.x,y:GY,col:f.col,t:0,life:30,big:1})}
+function gearPath(x,y,r,n,rot){ctx.beginPath();for(let i=0;i<n*2;i++){const a0=rot+i/(n*2)*TAU,a1=rot+(i+1)/(n*2)*TAU,rr=i%2?r*.82:r;ctx.lineTo(x+Math.cos(a0)*rr,y+Math.sin(a0)*rr);ctx.lineTo(x+Math.cos(a1)*rr,y+Math.sin(a1)*rr)}ctx.closePath()}
+function chronoField(f){ // the ultimate: a vast clock fills the sky, its hands race and then all but stop; the foe drifts in slow motion inside it
+  let h1=0,h2=0,sec=0,a=0;const motes=Array.from({length:46},()=>({x:R(0,W),y:R(40,GY-6),r:R(1,2.4),ph:R(0,TAU)}));
+  return{t:0,upd(){this.t++;const o=foeOf(f),on=(f.chrono>0||(G.ult&&G.ult.f===f))&&f.st!=='ko'&&o&&o.st!=='ko'&&(G.phase==='fight');
+      a+=on?(1-a)*.12:-.07;if(!on&&a<=0)this.dead=1;
+      if(f.chrono>0){h1+=.0008;h2+=.006;if(f.chrono%30===0){sec+=TAU/60;sfx('tock')}}else{const sp=Math.max(0,1-this.t/40);h1+=.05*sp;h2+=.42*sp;sec+=.6*sp}},
+    draw(){if(a<=.01)return;const cx=W/2,cy=225,r=200;
+      ctx.save();ctx.globalAlpha=a*.28;ctx.fillStyle='#160a30';ctx.fillRect(-W,-H,W*3,H*3); // the light itself turns cold and still
+      const g=ctx.createRadialGradient(cx,cy,10,cx,cy,r*1.3);g.addColorStop(0,f.col+'44');g.addColorStop(1,f.col+'00');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(cx-r*1.4,cy-r*1.4,r*2.8,r*2.8);ctx.restore();
+      ctx.save();ctx.globalAlpha=a*.35;ctx.strokeStyle=f.col;ctx.lineWidth=2;gearPath(110,120,62,12,G.f*.002);ctx.stroke();gearPath(W-120,150,48,10,-G.f*.0026);ctx.stroke();gearPath(W-60,330,36,8,G.f*.0035);ctx.stroke();ctx.restore();
+      clockFace(cx,cy,r,f.col,a*.7,h1,h2,60);
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.55;ctx.font='600 22px Kanit, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=f.col;
+      ['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].forEach((tx,k)=>{const an=k/12*TAU;ctx.fillText(tx,cx+Math.sin(an)*r*.7,cy-Math.cos(an)*r*.7)});
+      ctx.globalAlpha=a*.9;ctx.strokeStyle='#ffd27a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(cx-Math.sin(sec)*r*.15,cy+Math.cos(sec)*r*.15);ctx.lineTo(cx+Math.sin(sec)*r*.92,cy-Math.cos(sec)*r*.92);ctx.stroke(); // the second hand, one tick every half second
+      for(const m of motes){ctx.globalAlpha=a*(.35+.3*Math.sin(m.ph+G.f*.01));ctx.fillStyle=Math.random()<.02?'#fff':f.col;ctx.beginPath();ctx.arc(m.x+Math.sin(G.f*.004+m.ph)*3,m.y+Math.cos(G.f*.003+m.ph)*2,m.r,0,TAU);ctx.fill()} // dust hanging still in the air
+      ctx.restore()},
+    top(){if(a<=.01)return;const o=foeOf(f);
+      ctx.save();const v=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);v.addColorStop(0,f.col+'00');v.addColorStop(1,f.col+'55');ctx.globalAlpha=a;ctx.fillStyle=v;ctx.fillRect(0,0,W,H);ctx.restore();
+      if(f.chrono>0&&o&&!hiddenFx(o)){const cy=o.y-90,u=(G.f%90)/90; // the foe: wrapped in a slow ripple of time, a dial over them barely moving
+        ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.25;const g=ctx.createRadialGradient(o.x,cy,8,o.x,cy,90);g.addColorStop(0,'#9ad8ff55');g.addColorStop(1,'#9ad8ff00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(o.x,cy,62,100,0,0,TAU);ctx.fill();
+        ctx.globalAlpha=a*.5*(1-u);ctx.strokeStyle='#bfe6ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(o.x,cy,40+u*40,64+u*60,0,0,TAU);ctx.stroke();ctx.restore();
+        clockFace(o.x,o.y-200,16,f.col,a*.85,h1*4,sec,12)}
+      if(f.chrono>0&&!hiddenFx(f)){ctx.save();ctx.globalAlpha=a;ctx.font='700 16px Kanit, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='#120a07';const s1=Math.ceil(f.chrono/60)+'';
+        ctx.strokeText(s1,f.x,f.y-200);ctx.fillStyle=f.col;ctx.fillText(s1,f.x,f.y-200);ctx.restore()}}}}
 /* ---------- big skills: two thirds of mana, one per sword ---------- */
 function ember(f,o,x0,x1){return{t:0,x:x0,y:GY-40,upd(){this.t++;const u=Math.min(1,this.t/26);this.x=x0+(x1-x0)*u;this.y=GY-40-Math.sin(u*Math.PI)*110+u*40;
     if(this.t%2)parts.push({x:this.x,y:this.y,vx:R(-.4,.4),vy:-R(.5,1.5),life:14,col:f.col,r:R(1.5,3),fl:1});
@@ -1463,6 +1563,12 @@ function blinkCut(f,o,side,dmg){
   if(r==='hit')slashFx(o.x,o.y-90,R(-1.2,1.2),f.col);if(r==='deflect'){set(f,'recoil');f.dur=26}return r;
 }
 const SKILL2={
+  chrono:{name:'เงาวินาทีก่อน',lead:99,want:(d,f)=>f.echo>0?0:d<260?.5:.2,run(f,o,t){ // for five seconds every cut that lands is followed by two or three of him from a second ago
+    if(t===1){f.upose=[0,6,-40,Math.PI,...LB];f.uk=.4}
+    if(t===12){f.echo=ECHO_T;f.echoBusy=0;props.push(echoAura(f));sfx('echo');sfx('tick');fxs.push({ty:'ring',x:f.x,y:GY,col:f.col,t:0,life:34,big:1});flashFx(f.x,f.y-110,100);G.shake=Math.max(G.shake,5);
+      ufx.push(rewindDial(f,f.x,f.y-100));pop(f.x,f.y-205,'เงาจากอดีตตามฟัน',f.col,1)}
+    if(t===20){f.upose=ST.toki;f.uk=.3}
+    return t>=28}},
   holy:{name:'ดาบเทวะพิพากษ์',lead:16,want:d=>d<340?.4:.1,run(f,o,t){ // raises his sword and a giant blade of light swings down from the sky behind him
     if(t===1){f.upose=RAISE;f.uk=.4;sfx('cast',1)}
     if(t===6)ufx.push(giantSword(f,o));
@@ -1586,11 +1692,11 @@ const SKILL2={
 
 /* ---------- AI ---------- */
 /* ---------- dodging by dashing: fighters whose kit can dash or vanish use it to get out of the way of anything flying at them ---------- */
-const DODGE={dash:{wind:8,skip:6,mana:1},iai:{wind:10,skip:6,mana:1},volt:{wind:10,mana:1},clone:{wind:6,mana:1},pure:{wind:9,form:'m_blink'}}; // frames before the move takes them out of the path
+const DODGE={dash:{wind:8,skip:6,mana:1},iai:{wind:10,skip:6,mana:1},volt:{wind:10,mana:1},clone:{wind:6,mana:1},pure:{wind:9,form:'m_blink'},chrono:{wind:9,skip:4,mana:1}}; // frames before the move takes them out of the path
 function incoming(f){let best=null,eta=1e9; // the soonest projectile heading this way
   const see=(x,y,vx,ref)=>{if(Math.abs(vx)<3||Math.sign(f.x-x)!==Math.sign(vx)||Math.abs(f.x-x)>300||Math.abs(y-(f.y-90))>95)return;const e=(Math.abs(f.x-x)-50)/Math.abs(vx);if(e<eta){eta=e;best=ref}};
   projs.forEach(p=>{if(p.o!==f)see(p.x,p.y,p.vx,p)});ufx.forEach(u=>{if(typeof u._vx==='number'&&u.bugOf!==f)see(u.x,u.y,u._vx,u)});return best?{p:best,eta}:null}
-function tryDodge(f,o){const D=DODGE[f.ult];if(!D||f.silence>0||f.y<GY)return false;const th=incoming(f);if(!th||th.p._dodge===f.id)return false;
+function tryDodge(f,o){const D=DODGE[f.ult];if(!D||f.silence>0||f.y<GY||f.tslow)return false;const th=incoming(f);if(!th||th.p._dodge===f.id)return false;
   if(th.eta<D.wind-1){th.p._dodge=f.id;return false} // too late to dash: guard or jump as usual
   if(th.eta>D.wind+10)return false; // not yet, wait for the right moment
   th.p._dodge=f.id;if(Math.random()>.75)return false;
@@ -1609,7 +1715,8 @@ function brain(f,o){
   if(f.y>=GY&&tryDodge(f,o))return;
   const A=ATK[o.st]||mstA(o),melee=(A&&A.rg>0&&d<210&&o.t<A.w)||(o.st==='skill'&&o.t<10&&(o.big?SKILL2:SKILL)[kitOf(o)].lead<90);
   const pr=projs.find(p=>p.o!==f&&Math.sign(f.x-p.x)===Math.sign(p.vx)&&Math.abs(f.x-p.x)<260);
-  if((melee||pr)&&f.seen!==o.aid){
+  if(f.tslow)f.blockAt=0; // caught in slowed time: far too slow to see anything coming
+  if((melee||pr)&&f.seen!==o.aid&&!f.tslow){
     f.seen=o.aid;const r=Math.random();
     if(o.mist>0&&Math.random()<.6)return; // can't make out the cut coming through the fog
     if(r<f.pb*(f.confuse>0?.45:1)){
@@ -1645,7 +1752,7 @@ function brain(f,o){
   f.st='idle';f.cd=RI(6,18);
 }
 
-function update(f,o,think){
+function update(f,o,think,fast){
   const dg=drag(f),held=dg&&!!(ATK[f.st]||MST[f.st])&&G.f%(dg>1?2:4)===0;if(!held)f.t++; // slowed: swings at 3/4 speed, poisoned: at half speed
   if(think&&f.ult==='pure')pureChase(f);
   if(think)brain(f,o);
@@ -1671,6 +1778,7 @@ function update(f,o,think){
   if(f.y>=GY&&f.st!=='walk')f.vx*=f.st==='ko'?.9:.8;
   f.x=Math.max(30,Math.min(W-30,f.x));
   if(f.y>=GY&&['idle','walk','block'].includes(f.st)){const tw=o.x>f.x?1:-1;f.s=f.confuse>0&&(G.f+f.id*37)%90<34?-tw:tw} // confused: keeps turning the wrong way
+  if(fast)return; // กาลานุภาพ's extra beat while time is slowed: he moves and swings again, but nothing else ticks twice
   if(f.gh>f.hp)f.gh=Math.max(f.hp,f.gh-.5);
   if(G.phase==='fight')f.en=Math.min(100,f.en+.05);
   const pl=parts.length;
@@ -1682,6 +1790,7 @@ function update(f,o,think){
     healHp(f,h);f.gh=Math.max(f.gh||0,f.hp);f.regenAcc=(f.regenAcc||0)+h;
     for(let i=0;i<4;i++)parts.push({x:f.x+R(-16,16),y:f.y-R(20,120),vx:R(-.3,.3),vy:-R(.6,1.4),life:RI(18,28),col:Math.random()<.5?'#8dffa8':f.col,r:R(1.5,2.5),fl:1});
     if(f.regenAcc>=4.5||!f.regens.length){pop(f.x+R(-12,12),f.y-150,(f.covenant>0?'เก็บ +':'+')+Math.round(f.regenAcc),'#8dffa8');f.regenAcc=0}}
+  if(f.st==='ko'){f.echo=0;f.chrono=0}if(f.echo>0)f.echo--;if(f.echoBusy>0)f.echoBusy--;if(f.chrono>0&&G.phase==='fight'&&!G.ult&&--f.chrono===0)chronoEnd(f);
   if(f.ifr>0)f.ifr--;if(f.holyRes>0)f.holyRes--;if(f.covenant>0&&--f.covenant===0)covRelease(f);if(f.mist>0)f.mist--;if(f.confuse>0)f.confuse--;if(f.silence>0)f.silence--;if(f.fogSlow>0)f.fogSlow--;
   if(f.dashing&&f.st!=='skill'&&!(f.st==='m_blink'&&f.t>=9&&f.t<=12)&&!(f.st==='m_chase'&&f.t<=10))f.dashing=0;
   if(f.rooted>0){f.rooted--;f.vx=0}
@@ -1812,10 +1921,14 @@ function step(){
   if(G.msg)G.msg.t++;
   G.shake*=.85;
   if(G.hitstop>0){G.hitstop--;return}
-  props.forEach(u=>monoRun(u.mono,()=>u.upd()));props=props.filter(u=>!u.dead);
-  ufx.forEach(u=>monoRun(u.mono,()=>u.upd()));ufx=ufx.filter(u=>!u.dead);
+  // กาลานุภาพ's slowed time: his foe (with everything they made) moves one frame in CHRONO_DIV, he moves twice a frame
+  const fight0=G.phase==='fight'&&!G.ult,cs=fight0?F.find(f=>f.chrono>0&&f.st!=='ko'):null,slowF=cs?foeOf(cs):null,still=!!slowF&&G.f%CHRONO_DIV!==0;
+  F.forEach(f=>f.tslow=f===slowF);
+  const own=(f,u0,p0)=>{for(let i=u0;i<ufx.length;i++)if(!ufx[i].own)ufx[i].own=f;for(let i=p0;i<props.length;i++)if(!props[i].own)props[i].own=f};
+  props.forEach(u=>{if(still&&u.own===slowF)return;monoRun(u.mono,()=>u.upd())});props=props.filter(u=>!u.dead);
+  ufx.forEach(u=>{if(still&&u.own===slowF)return;monoRun(u.mono,()=>u.upd())});ufx=ufx.filter(u=>!u.dead);
   ufx.forEach(u=>{if(typeof u.x==='number'){u._vx=u._px==null?0:u.x-u._px;u._px=u.x}}); // how fast each flying thing moves, so fighters can see it coming
-  if(G.ult)runUlt();
+  if(G.ult){const uf=G.ult.f,u0=ufx.length,p0=props.length;runUlt();own(uf,u0,p0)}
   G.pt++;
   const [a,b]=F,fight=G.phase==='fight'&&!G.ult;
   if(G.phase==='intro'){
@@ -1826,11 +1939,15 @@ function step(){
     if(G.pt===195)msg('Duel!',45);
     if(G.pt>=200)G.phase='fight';
   }
-  update(a,pickTarget(a,b),fight);update(b,pickTarget(b,a),fight);
-  CL.forEach(c=>{if(c.gone)return;const foe=c.owner===a?b:a;c.life--;update(c,foe,fight);c.en=0;if(c.life<=0||c.owner.st==='ko'||G.phase==='ko')killClone(c,1)});CL=CL.filter(c=>!c.gone);
+  const run=(f,foe)=>{if(still&&f===slowF)return;let u0=ufx.length,p0=props.length;update(f,foe,fight);own(f,u0,p0);
+    if(f===cs&&fight&&f.st!=='ko'&&f.st!=='stun'&&!(f.rooted>0)&&!(f.frozen>0)&&!(f.banished>0)){u0=ufx.length;p0=props.length;update(f,pickTarget(f,foeOf(f)),fight,1);own(f,u0,p0)}};
+  run(a,pickTarget(a,b));run(b,pickTarget(b,a));
+  F.forEach(f=>{if(f.ult==='chrono'||f.ult==='mimic')chronoRec(f)});
+  CL.forEach(c=>{if(c.gone||still&&c.owner===slowF)return;const foe=c.owner===a?b:a;c.life--;update(c,foe,fight);c.en=0;if(c.life<=0||c.owner.st==='ko'||G.phase==='ko')killClone(c,1)});CL=CL.filter(c=>!c.gone);
   const dx=b.x-a.x;
   if(Math.abs(dx)<34&&a.st!=='ko'&&b.st!=='ko'&&!(a.banished>0)&&!(b.banished>0)&&!(a.vanish>0)&&!(b.vanish>0)&&!a.dashing&&!b.dashing&&Math.abs(a.y-b.y)<60){const push=(34-Math.abs(dx))/2*(Math.sign(dx)||1);a.x-=push;b.x+=push}
   projs.forEach(p=>{
+    if(still&&p.o===slowF)return;
     p.x+=p.vx;p.t++;
     if(p.t%2)parts.push({x:p.x,y:p.y+R(-6,6),vx:-p.vx*.1,vy:R(-1,1),life:16,col:p.o.col,r:R(2,4)});
     const o=p.o===a?b:a;
@@ -1974,6 +2091,14 @@ function drawFighter(f){
       ctx.beginPath();ctx.moveTo(hx-s*4,hy-12);ctx.bezierCurveTo(hx-s*(10+sw),hy-20-u*10,hx+s*(6-sw),hy-28-u*18,hx-s*(8+sw*.5),hy-34-u*26);ctx.stroke()}ctx.restore()}
   if(f.acc==='orbit'){ctx.strokeStyle=f.col+'77';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(hx,hy-4,19,6,-.15*s,0,7);ctx.stroke();for(let k=0;k<2;k++){const a=G.f*.06+k*Math.PI;ctx.fillStyle=flash?'#fff':k?'#ffffff':f.col;ctx.beginPath();ctx.arc(hx+Math.cos(a)*19,hy-4+Math.sin(a)*6-Math.cos(a)*2*s,2.4,0,7);ctx.fill()}}
   if(f.acc==='icicle'){[[-9,-6,-2.4,13],[-12,2,-2.0,11],[-4,-12,-2.8,10]].forEach(([dx,dy,a,l])=>{ctx.save();ctx.translate(hx+s*dx,hy+dy);ctx.rotate(a*s);ctx.beginPath();ctx.moveTo(-3,0);ctx.lineTo(0,-l);ctx.lineTo(3,0);ctx.closePath();ctx.fillStyle=flash?'#fff':f.col;ctx.fill();ctx.strokeStyle=rim;ctx.lineWidth=1.5;ctx.stroke();ctx.restore()})}
+  if(f.acc==='hourglass'){ctx.save();ctx.translate(hx-s*3,hy-12);ctx.rotate(-.18*s);const fc=flash?'#fff':f.col,u=(G.f%240)/240,hs=9*(1-u)+.5,pile=1+6*u; // a small hourglass on his crown, its sand forever running down
+    ctx.beginPath();ctx.moveTo(-7,-23);ctx.lineTo(7,-23);ctx.quadraticCurveTo(7,-16,1.3,-13);ctx.quadraticCurveTo(7,-10,7,-3);ctx.lineTo(-7,-3);ctx.quadraticCurveTo(-7,-10,-1.3,-13);ctx.quadraticCurveTo(-7,-16,-7,-23);ctx.closePath();
+    ctx.fillStyle='rgba(220,235,255,.14)';ctx.fill();ctx.strokeStyle=rim;ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#cfd6ff';ctx.lineWidth=1;ctx.stroke();
+    ctx.shadowColor=fc;ctx.shadowBlur=8;ctx.fillStyle=fc;const w=1.2+5.4*hs/9.5;ctx.beginPath();ctx.moveTo(-1.2,-13.5);ctx.lineTo(1.2,-13.5);ctx.lineTo(w,-13.5-hs);ctx.lineTo(-w,-13.5-hs);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(-6.6,-3);ctx.quadraticCurveTo(0,-3-pile*2,6.6,-3);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=.6+.4*Math.sin(G.f*.7);ctx.strokeStyle=fc;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(0,-3-pile);ctx.stroke();ctx.globalAlpha=1;ctx.shadowBlur=0;
+    ctx.fillStyle=body;ctx.strokeStyle=rim;ctx.lineWidth=1.5;for(const y of [-27,-3]){ctx.beginPath();ctx.rect(-10,y,20,4);ctx.fill();ctx.stroke()}
+    ctx.strokeStyle=body;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9.5,-23);ctx.lineTo(-9.5,-3);ctx.moveTo(9.5,-23);ctx.lineTo(9.5,-3);ctx.stroke();ctx.restore()}
   if(f.frost>0){const sc=f.frostSrc&&f.frostSrc.ult==='mimic'?'#dddddd':(f.frostSrc||f).col;for(let i=0;i<FROST_MAX;i++){const px=hx+(i-(FROST_MAX-1)/2)*12,py=hy-30;ctx.beginPath();ctx.moveTo(px,py-6);ctx.lineTo(px+4,py);ctx.lineTo(px,py+6);ctx.lineTo(px-4,py);ctx.closePath();
     ctx.fillStyle=i<f.frost?sc:'#0008';ctx.fill();ctx.strokeStyle=i<f.frost?'#fff':sc+'88';ctx.lineWidth=1.2;ctx.stroke()}}
   if(f.shield>0){const sa=Math.min(1,f.shieldT/30);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=sa*(.55+.2*Math.sin(G.f*.25));ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.shadowColor=f.col;ctx.shadowBlur=18;
@@ -2198,6 +2323,7 @@ const ICON={
   volt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   pure:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8M9 16l7-9"/>',
   mist:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h17M5 16h12a3 3 0 1 1-3 3M2 20h6"/>',
+  chrono:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3M19 5l1.5-1.5"/>',
   mimic:'<path d="M14 3a9 9 0 1 0 7 13a7 7 0 0 1-7-13z"/><path d="M16 8l2 2M18 6l1 1"/>'
 };
 const MANA_TXT=['สกิล 1 · ใช้มานา 1 ช่อง','สกิล 2 · ใช้มานา 2 ช่อง','ท่าไม้ตาย · มานาเต็มและเลือดต่ำกว่า 40% · คูลดาวน์ 40 วิ'];
@@ -2222,6 +2348,7 @@ const SKTXT={
   volt:[['อัสนีทะลวงฟ้า','ย่อตัวสะสมประจุ แล้วพุ่งเป็นสายฟ้าเส้นเดียวทะลุผ่านตัวศัตรูไปโผล่อีกฝั่ง ตัวหายไประหว่างพุ่ง เห็นแค่สายฟ้า ศัตรูที่อยู่ในแนวโดนฟัน'],['อสนีพันทาง','พุ่งเป็นสายฟ้าทะลุศัตรูไปสุดขอบสนาม แล้วพุ่งย้อนกลับมาทะลุอีกรอบ ไปหยุดเลยตัวศัตรูไปนิดเดียว ศัตรูที่อยู่ข้างหน้าไม่ว่าไกลแค่ไหนก็โดนได้ถึง 2 ครั้ง'],['พันอสนีถล่มปฐพี','กลายเป็นสายฟ้าพุ่งทะลุไปมาผ่านตัวศัตรู 4 ครั้ง แล้วพุ่งขึ้นฟ้า ก่อนฟาดลงมาเป็นอสนีบาตใส่ศัตรูจนพื้นระเบิด']],
   pure:[['ไร้เวท (ติดตัว)','ใช้สกิลและท่าไม้ตายไม่ได้เลยแม้แต่ท่าเดียว ไม่มีแถบมานา สู้ด้วยดาบล้วนๆ ตั้งแต่ต้นจนจบ จันทราสะท้อนก็ยืมอะไรจากเขาไม่ได้ ข้อเสียคือเป็นร่างมนุษย์ธรรมดา พลังชีวิตน้อยกว่าคนอื่นราว 13%'],['กายต้านเวท (ติดตัว)','ดาเมจที่ไม่ได้มาจากคมดาบ ทั้งสกิล ท่าไม้ตาย ไฟ พิษ หมอก และแมลง ลดลงเหลือครึ่งเดียว เกิดวงแสงซีดตรงจุดที่โดน'],['สุดยอดฝีมือ (ติดตัว)','ความดุดัน การป้องกัน การหลบหลีก ความเร็ว และพลังโจมตี สูงสุดทุกด้าน ใช้ดาบเหมือนเป็นส่วนหนึ่งของร่างกาย มีกระบวนท่าเฉพาะตัว 8 ท่าที่ผสมดาบเข้ากับร่างกาย: ถีบยอดหน้า (ถีบกระเด็นแล้วตามฟัน) โขกหัวทลายฟ้า (โขกจนมึนแล้วฟันเสย) ด้ามพิฆาต (กระแทกด้วยด้ามแล้วฟันข้ามหัว) ดาบหมุนวงจันทร์ (ควงดาบสองรอบแล้วแทง) ดาบเงาหลัง (สะบัดดาบจากหลังข้ามหัว) ดาบแสงวาบ (พุ่งแทงไกล) วงดาบรอบกาย (หมุนตัวฟัน) และพริบตาประหาร (พุ่งทะลุผ่านศัตรูไปอีกฝั่ง แล้วรอยดาบจึงปรากฏตามหลัง) ยามว่างยังควงดาบเล่นในมือ และถึงไหนถึงกัน: ถ้าศัตรูพุ่งหรือวาร์ปหนี เขาจะพุ่งตามไปติดตัวแล้วฟันทันที']],
   mist:[['ม่านหมอกพราง','ปล่อยหมอกพิษหนาห่อหุ้มตัวเองราว 3 วินาที ตัวจางหายเข้าไปในหมอก ศัตรูที่อยู่ใกล้จะสำลักพิษเสียเลือดต่อเนื่องและติดพิษ ส่วนเลือดที่หมอกดูดมาจะฟื้นเลือดให้ตัวเอง ศัตรูมองไม่ค่อยเห็น ตั้งการ์ดรับไม่ทัน และฟันหรือใช้สกิลใส่พลาดราวครึ่งหนึ่ง'],['หมอกมายาสับสน','ปล่อยก้อนหมอกลอยไล่ไปครอบหัวศัตรู ถ้าโดน ศัตรูจะติดพิษ 1.5 วินาที (ช้าลงหนัก ตีเบาลง 30% เสียเลือดทีละน้อย) และสับสนราว 3.5 วินาที เดินผิดทาง หันฟันผิดด้าน และตั้งการ์ดพลาดบ่อย'],['ทมิฬหมอกครอบพิภพ','หมอกทมิฬท่วมทั้งสังเวียน เงาดาบพุ่งออกจากหมอกเฉือนศัตรูหลายครั้ง จากนั้นหมอกยังปกคลุมอยู่ราว 10 วินาที ศัตรูช้าลงอย่างมาก และถูกผนึก ใช้สกิลและท่าไม้ตายไม่ได้']],
+  chrono:[['ก้าวข้ามกาล','หมุนนาฬิกาย้อนกลับ แล้วพุ่งข้ามเวลาทะลุผ่านตัวศัตรูไปโผล่อีกฝั่งพร้อมฟันหนึ่งดาบ ร่างกายย้อนกลับไปเป็นเหมือนเมื่อ 3 วินาทีก่อน เลือดที่เสียไปในช่วงนั้นกลับคืนมา สูงสุด 18 (ถ้า 3 วินาทีก่อนเลือดน้อยกว่าตอนนี้ก็ไม่เสียอะไร)'],['เงาวินาทีก่อน','บัพตัวเอง 5 วินาที ทุกครั้งที่ฟันโดน ตัวเขาจากวินาทีก่อนหน้าจะแวบเข้ามาฟันต่อทีละร่างรอบตัวศัตรู สุ่มต่อเนื่อง 2 หรือ 3 ร่าง ศัตรูที่โดนจะชะงัก ถ้าศัตรูหายไปจากสนาม เงาก็หายไปด้วย'],['กาลหยุดนิ่ง','นาฬิกายักษ์ปรากฏเต็มฟ้า เข็มหมุนเร็วแล้วเกือบหยุดนิ่ง 3 วินาที ศัตรูและทุกอย่างที่ศัตรูปล่อยออกมาเคลื่อนไหวแบบสโลขั้นสุด (ช้าลงเหลือ 1 ใน 5) ตั้งการ์ดหรือหลบไม่ทัน ส่วนตัวเขาเดินและฟันเร็วขึ้นเป็น 2 เท่า']],
   mimic:[['เงาสะท้อน','สุ่มยืมสกิล 1 ของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ'],['เงาสะท้อนคู่','สุ่มยืมสกิล 2 ของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ'],['จันทร์สะท้อนพลัง','สุ่มยืมท่าไม้ตายของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ']]
 };
 const skIcons=r=>`<span class="sks">${[0,1,2].map(k=>`<span class="sk${k===2?' u':''}" role="button" tabindex="0" data-sk="${r.ult}:${k}" style="--c:${r.col}" aria-label="${SKTXT[r.ult][k][0]}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[r.ult]}</svg></i>${r.ult==='pure'?['ไร้เวท','ต้านเวท','สุดฝีมือ'][k]:k===2?'ไม้ตาย':'สกิล '+(k+1)}</span>`).join('')}</span>`;
