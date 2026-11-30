@@ -644,7 +644,7 @@ let ufx=[];
 let HPM=2;try{HPM=+localStorage.getItem('sd-hpm2')||2}catch(e){}
 const AURA=175,ARMOR=.75;
 const hurtHp=(o,d,m)=>{if(o.clone){if(d>0)killClone(o);return}if(o.ult==='pure'){if(!m)d*=PURE_RES;d/=PURE_HP}if(!m&&o.holyRes>0)d*=HOLY_RES;if(o.covenant>0){o.covDmg+=d;if(d>0)covTick(o);return} // the covenant keeps the wound for later
-  if(o.fireBody>0)d*=ARMOR;if(o.shield>0){const a=Math.min(o.shield,d);o.shield-=a;d-=a;if(o.shield<=0){o.shield=0;o.shieldT=0;shatter(o)}}o.hp=Math.max(0,o.hp-d/HPM)},healHp=(o,h)=>{if(o.covenant>0){o.covHeal+=h;return}o.hp=Math.min(100,o.hp+h/HPM)};
+  if(o.fireBody>0)d*=ARMOR;if(o.shield>0){if(HITBY&&HITBY!==o&&d>0)thorns(o,HITBY,d);const a=Math.min(o.shield,d);o.shield-=a;d-=a;if(o.shield<=0){o.shield=0;o.shieldT=0;shatter(o)}}o.hp=Math.max(0,o.hp-d/HPM)},healHp=(o,h)=>{if(o.covenant>0){o.covHeal+=h;return}o.hp=Math.min(100,o.hp+h/HPM)};
 const clampX=x=>Math.max(40,Math.min(W-40,x));
 const RAISE=[0,2,-52,Math.PI,.3,.1,-.3,-.4],IAI=[.35,0,32,-1.65,.9,.15,-.7,-1.1];
 const ULT_CD=2400; // 40 s between ultimates, carried across rounds
@@ -775,6 +775,12 @@ function vines(f,o,x){ // grass and vines that sprout around the foe and bind th
         ctx.strokeStyle='#0b1f10';ctx.lineWidth=s.w+2;ctx.stroke();ctx.strokeStyle=f.col;ctx.lineWidth=s.w*.55;ctx.globalCompositeOperation='lighter';ctx.stroke();ctx.globalCompositeOperation='source-over'});
       ctx.restore()}};
 }
+let HITBY=null; // who is landing the blow right now (set around strike, skillHit and ultHit), so a blood shell knows whom to hurt back
+const SHIELD_HP=14,SHIELD_T=300,THORNS=.5;
+function thorns(o,a,d){ // เกราะโลหิต: half of every blow that lands on the shell comes back as blood spikes
+  const r=d*THORNS,by=HITBY;HITBY=null;const t=a.clone?a:a;hurtHp(t,r,1);HITBY=by;t.fl=Math.max(t.fl||0,2);
+  for(let i=0;i<10;i++){const u=i/10;parts.push({x:o.x+(t.x-o.x)*u+R(-6,6),y:o.y-90+R(-20,20),vx:Math.sign(t.x-o.x||1)*R(3,7),vy:R(-1.5,1.5),life:RI(10,18),col:Math.random()<.5?o.col:'#ff9aa4',r:R(2,3.5),sp:1})}
+  pop(t.x,t.y-160,'สะท้อน '+Math.round(r),o.col);sfx('clash');if(t.hp<=0&&t.st!=='ko')ko(o,t)}
 function shatter(o){sfx('shatter');for(let i=0;i<24;i++){const a=R(0,6.28),v=R(2,7);parts.push({x:o.x+Math.cos(a)*30,y:o.y-90+Math.sin(a)*50,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:RI(16,30),col:Math.random()<.5?'#fff':o.col,r:R(1.5,3),sp:1})}pop(o.x,o.y-170,'เกราะแตก!',o.col,1)}
 /* ---------- water ---------- */
 function drops(x,y,n,f,sp=5){for(let i=0;i<n;i++)parts.push({x:x+R(-8,8),y:y+R(-8,8),vx:R(-sp,sp),vy:R(-sp*1.3,sp*.2),life:RI(16,30),col:Math.random()<.35?'#e8f6ff':f.col,r:R(1.5,3.5)})}
@@ -1475,9 +1481,9 @@ const SKILL2={
     if(t===1){f.upose=[.15,24,30,.5,.6,.15,-.45,-.65];f.uk=.45}
     if(t===8)ufx.push(geyser(f,o,o.x+o.vx*6,12));
     return t>=30}},
-  roar:{name:'เกราะโลหิต',lead:99,want:(d,f)=>f.shield>0?0:d<240?.45:.2,run(f,o,t){ // a blood shell that soaks up damage for 8 s
+  roar:{name:'เกราะโลหิต',lead:99,want:(d,f)=>f.shield>0?0:d<240?.45:.2,run(f,o,t){ // a blood shell that soaks up a little damage for 5 s and throws half of every blow back at the striker
     if(t===1){f.upose=[-.15,12,-10,2.9,.65,.15,-.55,-.75];f.uk=.4}
-    if(t===14){f.shield=28;f.shieldT=480;fxs.push({ty:'ring',x:f.x,y:GY,col:f.col,t:0,life:34,big:1});flashFx(f.x,f.y-90,120);G.shake=6}
+    if(t===14){f.shield=SHIELD_HP;f.shieldT=SHIELD_T;fxs.push({ty:'ring',x:f.x,y:GY,col:f.col,t:0,life:34,big:1});flashFx(f.x,f.y-90,120);G.shake=6}
     return t>=28}},
   grove:{name:'เถาหญ้าพันธนาการ',lead:16,want:d=>d<230?.45:0,run(f,o,t){ // grass and vines bind the foe in place
     if(t===1){f.upose=[.1,20,34,.35,.65,.15,-.5,-.7];f.uk=.45}
@@ -2201,7 +2207,7 @@ const SKTXT={
   storm:[['อัสนีแล่น','สายฟ้าแล่นออกจากดาบ ถ้าโดนคู่ต่อสู้จะชาขยับไม่ได้ครู่หนึ่ง'],['อัสนีบาตสามสาย','ฟ้าผ่า 3 ครั้งตามตำแหน่งคู่ต่อสู้ โดนครั้งไหนก็ชา'],['อัสนีพิโรธ','เรียกฟ้าผ่าลงดาบตัวเอง แล้วผ่าใส่คู่ต่อสู้ 5 ครั้งก่อนสายฟ้าใหญ่ปิดท้าย']],
   breath:[['ดาบเพลิง','จุดไฟที่ดาบ 7 วินาที ฟันโดนแล้วคู่ต่อสู้ติดไฟ เสียเลือดต่อเนื่อง'],['กายเพลิง','ลุกเป็นไฟทั้งตัว 7 วินาที รับดาเมจน้อยลง 25% และเผาคู่ต่อสู้ที่เข้ามาใกล้'],['ลมหายใจกัลป์','พ่นไฟเป็นสายยาวใส่คู่ต่อสู้ แล้วทิ้งให้ติดไฟอีก 5 วินาที']],
   grove:[['ไม้ผลุดพุ่ง','ต้นไม้งอกพรวดขึ้นใต้เท้าคู่ต่อสู้ กระแทกให้ลอย'],['เถาหญ้าพันธนาการ','เถาวัลย์พันขาคู่ต่อสู้ให้ขยับไม่ได้และเสียเลือดต่อเนื่อง แล้วรีบเข้าไปฟัน'],['พนาพฤกษ์','ปลูกต้นไม้ใหญ่ที่ฟื้นเลือดให้ตัวเองเรื่อยๆ พร้อมต้นไม้เล็กอีก 2 ต้น']],
-  roar:[['คมโลหิต','ชุบดาบด้วยเลือด ฟันโดนครั้งต่อไปคริติคอลแน่นอน'],['เกราะโลหิต','สร้างเกราะเลือดรับดาเมจแทน อยู่ได้ 8 วินาทีหรือจนแตก'],['คำรามโลหิต','คำรามกระแทกคู่ต่อสู้กระเด็น แล้วเข้าสู่ร่างคลั่ง 8 วินาที ทุกดาบคริติคอลและทะลวงการปัด']],
+  roar:[['คมโลหิต','ชุบดาบด้วยเลือด ฟันโดนครั้งต่อไปคริติคอลแน่นอน'],['เกราะโลหิต','สร้างเกราะเลือดหนามรับดาเมจแทนเล็กน้อย อยู่ได้ 5 วินาทีหรือจนแตก ระหว่างนั้นใครตีโดนเกราะจะโดนหนามเลือดสะท้อนกลับครึ่งหนึ่งของดาเมจที่ตีเข้ามา'],['คำรามโลหิต','คำรามกระแทกคู่ต่อสู้กระเด็น แล้วเข้าสู่ร่างคลั่ง 8 วินาที ทุกดาบคริติคอลและทะลวงการปัด']],
   tide:[['บอลวารี','ยิงลูกน้ำหมุนพุ่งไปข้างหน้า'],['น้ำพุทะลวง','น้ำพุพุ่งขึ้นจากใต้เท้าคู่ต่อสู้ ดีดให้ลอยแล้วซัดซ้ำกลางอากาศ'],['คลื่นยักษ์','คลื่นยักษ์ซัดคู่ต่อสู้ไปทั้งตัว แล้วกระแทกเข้ากับขอบสนาม']],
   bloom:[['บุปผาสูบโลหิต','ดอกไม้งอกบนตัวคู่ต่อสู้ ดูดเลือดทีละน้อยมาเติมให้ตัวเองราว 3 วินาที'],['วิถีบุปผาพิษ','ฟันแล้วดอกไม้งอกเป็นแนวไปข้างหน้า ใครเหยียบจะเชื่องช้าและติดพิษ (ติดพิษ = ช้าลงหนักและตีเบาลง 30%)'],['สวนบุปผาพิษ','ดอกไม้ยักษ์และดอกเล็กๆ งอกเต็มสนาม คู่ต่อสู้เชื่องช้า 4 วินาทีและติดพิษ 4 วินาที']],
   glacier:[['ไอเหมันต์','พ่นไอเย็นเป็นสายไปข้างหน้า โดนแล้วได้รับดาเมจและติดแต้มน้ำแข็ง 1 แต้ม (สะสมครบ 3 แต้ม น้ำแข็งจะแตกระเบิดใส่ตัวศัตรู ดาเมจรุนแรง)'],['ดาบเหมันต์','เคลือบดาบด้วยน้ำแข็ง 7 วินาที ฟันโดนทุกครั้งเพิ่มแต้มน้ำแข็ง 1 แต้ม'],['ธารน้ำแข็ง','ธารน้ำแข็งงอกขึ้นกลืนตัวคู่ต่อสู้ ตัวแข็งขยับไม่ได้ราว 3 วินาที โดนความเย็นกัดเสียเลือดต่อเนื่อง ปิดท้ายด้วยแต้มน้ำแข็งอีก 2 แต้ม']],
@@ -2373,6 +2379,7 @@ function loop(now){
 }
 drawBg();openSelect();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{last=performance.now();requestAnimationFrame(loop)});
+{const S=strike,K=skillHit,U=ultHit;strike=(f,...a)=>{HITBY=f;try{return S(f,...a)}finally{HITBY=null}};skillHit=(f,...a)=>{HITBY=f;try{return K(f,...a)}finally{HITBY=null}};ultHit=(f,...a)=>{HITBY=f;try{return U(f,...a)}finally{HITBY=null}}}
 }
 </script>
 </body></html>
