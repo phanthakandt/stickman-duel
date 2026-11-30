@@ -216,7 +216,7 @@ const ROSTER=[
   {name:'บุษบาราตรี',ult:'petal',stance:'gedan',alt:['#ff6b8f','#8f2340'],col:'#c49bff',dark:'#5d3f99',acc:'hood',style:'สายนักฆ่า',desc:'เงียบ เร็ว หลบแล้วสวนแม่น',agg:0.5,pb:0.2,agi:0.2,jumpy:.16,spd:2.9,pow:0.93},
   {name:'ชมพูนุทพิโรธ',ult:'storm',stance:'kasumi',alt:['#7af0ff','#1f6f80'],col:'#ff5fb7',dark:'#8f1f5e',acc:'pony',style:'สายอัสนี',desc:'ฟาดสายฟ้าให้ชา แล้วรุมฟัน',agg:.74,pb:.29,agi:.22,jumpy:.15,spd:3,pow:1.09},
   {name:'เพลิงกัลป์',ult:'breath',stance:'katsugi',alt:['#8fd4ff','#245a8a'],col:'#ff7a1a',dark:'#a8380a',acc:'flame',style:'สายเผาผลาญ',desc:'จุดไฟดาบและกาย เผาศัตรูทีละน้อย',agg:0.68,pb:0.26,agi:0.12,jumpy:.1,spd:2.6,pow:1.22},
-  {name:'พฤกษาพนาลี',ult:'grove',stance:'kubi',alt:['#c9d94a','#5f6a12'],col:'#2bb35a',dark:'#0e5a26',acc:'leaf',style:'สายพงไพร',desc:'เรียกต้นไม้กระแทก หญ้าพันธนาการ',agg:0.66,pb:0.35,agi:.16,jumpy:.1,spd:2.5,pow:1.04},
+  {name:'พฤกษาพนาลี',ult:'grove',stance:'kubi',alt:['#c9d94a','#5f6a12'],col:'#2bb35a',dark:'#0e5a26',acc:'leaf',style:'สายพงไพร',desc:'เรียกต้นไม้กระแทก หญ้าพันธนาการ',agg:.53,pb:.25,agi:.11,jumpy:.1,spd:2.25,pow:.86},
   {name:'โลหิตราชันย์',ult:'roar',stance:'oni',alt:['#e8e8f0','#5a5a6a'],col:'#e0142e',dark:'#5c0612',acc:'horns',style:'สายคลั่งโลหิต',desc:'คมดาบคริแน่นอน เกราะโลหิต คำรามคลั่ง',agg:.8,pb:0.29,agi:0.13,jumpy:.08,spd:2.6,pow:1.09},
   {name:'จันทราสะท้อน',ult:'mimic',stance:'seigan',alt:['#ffd6f0','#7a4a6a'],col:'#eef0ff',dark:'#5f6280',acc:'mask',style:'สายเงาสะท้อน',desc:'ทุกท่าสุ่มยืมมาจากนักดาบคนอื่น',agg:.66,pb:0.32,agi:.18,jumpy:.12,spd:2.7,pow:1.06},
   {name:'นทีสมุทร',ult:'tide',stance:'nagare',alt:['#7fffd4','#1f6f5f'],col:'#3d6cff',dark:'#122a7a',acc:'topknot',style:'สายวารี',desc:'บอลน้ำ น้ำพุพุ่ง คลื่นยักษ์ซัด',agg:0.67,pb:0.33,agi:.18,jumpy:.12,spd:2.7,pow:1.06},
@@ -748,7 +748,7 @@ function tree(f,x,h,heal){
   return{x,t:0,life:PROP_LIFE,healAcc:0,upd(){this.t++;
       if(heal&&this.t%15===0&&this.t<this.life-20&&f.st!=='ko'&&(G.phase==='fight'||G.ult)){healHp(f,heal);f.gh=Math.max(f.gh,f.hp);this.healAcc+=heal;
         parts.push({x:x+R(-h*.3,h*.3),y:GY-h*R(.5,.9),vx:(f.x-x)*.02,vy:R(-1,0),life:40,col:'#9dffb0',r:R(2,3.5),fl:1});
-        if(this.healAcc>=6){pop(f.x,f.y-150,'+'+this.healAcc,'#7dffa0');sfx('heal');this.healAcc=0}}
+        if(this.healAcc>=6){pop(f.x,f.y-150,'+'+Math.round(this.healAcc),'#7dffa0');sfx('heal');this.healAcc=0}}
       if(this.t>this.life-40&&this.t%3===0)parts.push({x:x+R(-h*.35,h*.35),y:GY-h*R(.4,1),vx:R(-.8,.8),vy:R(.3,1.2),life:40,col:Math.random()<.5?f.col:f.dark,r:R(2,4),fl:1});
       if(this.t>=this.life)this.dead=1},
     draw(){const g=Math.min(1,this.t/10),a=Math.min(1,(this.life-this.t)/40),sw=Math.sin(G.f*.04+x)*.03;
@@ -762,11 +762,15 @@ function tree(f,x,h,heal){
       ctx.restore()}};
 }
 function erupt(x,f){sfx('wood');G.shake=Math.max(G.shake,9);for(let i=0;i<26;i++){const a=R(Math.PI*1.1,Math.PI*1.9),v=R(2,8);parts.push({x:x+R(-20,20),y:GY-4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:RI(18,32),col:Math.random()<.5?'#6b4a2a':f.col,r:R(2,4)})}}
+const VINE_DRAIN=2,TREE_HEAL=3,SAPLING_HEAL=1;
 function vines(f,o,x){ // grass and vines that sprout around the foe and bind them
   const strands=Array.from({length:14},(_,k)=>({dx:R(-34,34),h:R(40,95),ph:R(0,6),w:R(2,3.5)}));
   return{t:0,life:PROP_LIFE,bound:0,upd(){this.t++;
       if(this.t===14){sfx('rustle');if(Math.abs(o.x-x)<62&&o.y>GY-40&&o.st!=='ko'){const r=skillHit(f,o,6,o.x,o.y-50,0,null);if(r==='hit'){o.hd=100;o.rooted=100;f.cd=0;o.vx=0;this.bound=96;pop(o.x,o.y-160,'โดนพันธนาการ!',f.col,1)}}}
-      if(this.bound>0){this.bound--;if(this.t%15===0&&o.st!=='ko'&&!G.ult){hurtHp(o,2);pop(o.x+R(-10,10),o.y-120,'2',f.col);if(o.hp<=0)ko(f,o)}}
+      if(this.bound>0){this.bound--;if(this.t%15===0&&o.st!=='ko'&&!G.ult){hurtHp(o,2);pop(o.x+R(-10,10),o.y-120,'2',f.col);
+          if(f.st!=='ko'){healHp(f,VINE_DRAIN);f.gh=Math.max(f.gh,f.hp);for(let i=0;i<4;i++){const u=i/4;parts.push({x:o.x+(f.x-o.x)*u,y:GY-R(10,40),vx:Math.sign(f.x-o.x||1)*R(1.5,3),vy:-R(.2,.6),life:RI(16,26),col:'#9dffb0',r:R(1.5,2.5),fl:1})}
+            this.dacc=(this.dacc||0)+VINE_DRAIN;if(this.dacc>=6){pop(f.x,f.y-150,'+'+this.dacc,'#7dffa0');this.dacc=0}} // the roots drink from the bound foe and feed it back to him
+          if(o.hp<=0)ko(f,o)}}
       if(this.t>=this.life)this.dead=1},
     draw(){const g=Math.min(1,(this.t-6)/10);if(g<=0||(this.bound>0&&(o.vanish>0||o.banished>0)))return;const a=Math.min(1,(this.life-this.t)/40),cx=this.bound>0?o.x:x;
       ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';
@@ -892,8 +896,8 @@ const ULT={
   },
   grove(f,o,e){ // พฤกษาพนาลี: raises a great healing tree, with two saplings beside it
     if(e===0){set(f,'ult');f.upose=RAISE;f.uk=.3}
-    if(e===8){const tx=clampX(f.x-f.s*90);erupt(tx,f);props.push(tree(f,tx,250,2));G.shake=12;flashFx(tx,GY-120,160)}
-    if(e===20){[-1,1].forEach(k=>{const tx=clampX(f.x-f.s*90+k*95);erupt(tx,f);props.push(tree(f,tx,150,0))})}
+    if(e===8){const tx=clampX(f.x-f.s*90);erupt(tx,f);props.push(tree(f,tx,250,TREE_HEAL));G.shake=12;flashFx(tx,GY-120,160)}
+    if(e===20){[-1,1].forEach(k=>{const tx=clampX(f.x-f.s*90+k*95);erupt(tx,f);props.push(tree(f,tx,150,SAPLING_HEAL))})}
     if(e===30){f.upose=ST.kubi;f.uk=.25}
     return e>=60;
   },
@@ -2206,7 +2210,7 @@ const SKTXT={
   petal:[['กลีบราตรี','กลีบดอกไม้หมุนวนรอบตัวคู่ต่อสู้ บาดซ้ำ 3 ครั้ง'],['สวนราตรีบาน','สร้างวงดอกไม้ใต้เท้าคู่ต่อสู้ ใครยืนในวงจะเสียเลือดและถูกดูดมาเติมให้'],['พายุกลีบราตรี','กลีบดอกไม้นับร้อยหมุนบีบเข้าหาคู่ต่อสู้ แล้วระเบิดบานพร้อมกัน']],
   storm:[['อัสนีแล่น','สายฟ้าแล่นออกจากดาบ ถ้าโดนคู่ต่อสู้จะชาขยับไม่ได้ครู่หนึ่ง'],['อัสนีบาตสามสาย','ฟ้าผ่า 3 ครั้งตามตำแหน่งคู่ต่อสู้ โดนครั้งไหนก็ชา'],['อัสนีพิโรธ','เรียกฟ้าผ่าลงดาบตัวเอง แล้วผ่าใส่คู่ต่อสู้ 5 ครั้งก่อนสายฟ้าใหญ่ปิดท้าย']],
   breath:[['ดาบเพลิง','จุดไฟที่ดาบ 7 วินาที ฟันโดนแล้วคู่ต่อสู้ติดไฟ เสียเลือดต่อเนื่อง'],['กายเพลิง','ลุกเป็นไฟทั้งตัว 7 วินาที รับดาเมจน้อยลง 25% และเผาคู่ต่อสู้ที่เข้ามาใกล้'],['ลมหายใจกัลป์','พ่นไฟเป็นสายยาวใส่คู่ต่อสู้ แล้วทิ้งให้ติดไฟอีก 5 วินาที']],
-  grove:[['ไม้ผลุดพุ่ง','ต้นไม้งอกพรวดขึ้นใต้เท้าคู่ต่อสู้ กระแทกให้ลอย'],['เถาหญ้าพันธนาการ','เถาวัลย์พันขาคู่ต่อสู้ให้ขยับไม่ได้และเสียเลือดต่อเนื่อง แล้วรีบเข้าไปฟัน'],['พนาพฤกษ์','ปลูกต้นไม้ใหญ่ที่ฟื้นเลือดให้ตัวเองเรื่อยๆ พร้อมต้นไม้เล็กอีก 2 ต้น']],
+  grove:[['ไม้ผลุดพุ่ง','ต้นไม้งอกพรวดขึ้นใต้เท้าคู่ต่อสู้ กระแทกให้ลอย'],['เถาหญ้าพันธนาการ','เถาวัลย์พันขาคู่ต่อสู้ให้ขยับไม่ได้และเสียเลือดต่อเนื่อง รากดูดเลือดนั้นมาฟื้นให้ตัวเอง แล้วรีบเข้าไปฟัน'],['พนาพฤกษ์','ปลูกต้นไม้ใหญ่ที่ฟื้นเลือดให้ตัวเองเรื่อยๆ พร้อมต้นไม้เล็กอีก 2 ต้นที่ช่วยฟื้นเลือดด้วย']],
   roar:[['คมโลหิต','ชุบดาบด้วยเลือด ฟันโดนครั้งต่อไปคริติคอลแน่นอน'],['เกราะโลหิต','สร้างเกราะเลือดหนามรับดาเมจแทนเล็กน้อย อยู่ได้ 5 วินาทีหรือจนแตก ระหว่างนั้นใครตีโดนเกราะจะโดนหนามเลือดสะท้อนกลับครึ่งหนึ่งของดาเมจที่ตีเข้ามา'],['คำรามโลหิต','คำรามกระแทกคู่ต่อสู้กระเด็น แล้วเข้าสู่ร่างคลั่ง 8 วินาที ทุกดาบคริติคอลและทะลวงการปัด']],
   tide:[['บอลวารี','ยิงลูกน้ำหมุนพุ่งไปข้างหน้า'],['น้ำพุทะลวง','น้ำพุพุ่งขึ้นจากใต้เท้าคู่ต่อสู้ ดีดให้ลอยแล้วซัดซ้ำกลางอากาศ'],['คลื่นยักษ์','คลื่นยักษ์ซัดคู่ต่อสู้ไปทั้งตัว แล้วกระแทกเข้ากับขอบสนาม']],
   bloom:[['บุปผาสูบโลหิต','ดอกไม้งอกบนตัวคู่ต่อสู้ ดูดเลือดทีละน้อยมาเติมให้ตัวเองราว 3 วินาที'],['วิถีบุปผาพิษ','ฟันแล้วดอกไม้งอกเป็นแนวไปข้างหน้า ใครเหยียบจะเชื่องช้าและติดพิษ (ติดพิษ = ช้าลงหนักและตีเบาลง 30%)'],['สวนบุปผาพิษ','ดอกไม้ยักษ์และดอกเล็กๆ งอกเต็มสนาม คู่ต่อสู้เชื่องช้า 4 วินาทีและติดพิษ 4 วินาที']],
