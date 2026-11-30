@@ -210,7 +210,7 @@ function drawBg(){
 const ROSTER=[
   {name:'ชาดอัสดง',ult:'dash',stance:'jodan',alt:['#ff7ab8','#93285e'],col:'#ff5a3c',dark:'#8f2716',acc:'spike',style:'สายบุกดุดัน',desc:'ฟันรัวไม่หยุด แต่การ์ดหลวม',agg:.82,pb:.25,agi:.14,jumpy:.12,spd:2.8,pow:0.97},
   {name:'นีลนภา',ult:'rain',stance:'chudan',alt:['#8f8cff','#2e3a96'],col:'#3fbcff',dark:'#185b86',acc:'band',style:'สายตั้งรับ',desc:'ใจเย็น ตั้งดาบรอปัดแล้วสวน',agg:.5,pb:.52,agi:.16,jumpy:.07,spd:2.5,pow:1.14},
-  {name:'หยกพรายพลิ้ว',ult:'wind',stance:'waki',alt:['#b4f05a','#5a7d1c'],col:'#5ce0c0',dark:'#1d7a66',acc:'scarf',style:'สายพลิ้วไหว',desc:'หลบเก่ง ชอบกระโดดฟันจากกลางอากาศ',agg:0.66,pb:0.32,agi:.3,jumpy:.2,spd:3.1,pow:1.07},
+  {name:'หยกพรายพลิ้ว',ult:'wind',stance:'waki',alt:['#b4f05a','#5a7d1c'],col:'#5ce0c0',dark:'#1d7a66',acc:'scarf',style:'สายพลิ้วไหว',desc:'หลบเก่ง ชอบกระโดดฟันจากกลางอากาศ',agg:0.66,pb:0.32,agi:.3,jumpy:.2,spd:3.1,pow:1.09},
   {name:'อำพันหลับใหล',ult:'meteor',stance:'hasso',alt:['#d4d4d4','#5e5e5e'],col:'#e8a25c',dark:'#8a5624',acc:'hat',style:'สายดาบหนัก',desc:'เดินช้า แต่ฟันทีหนักที่สุด',agg:.66,pb:.42,agi:.06,jumpy:.05,spd:2.15,pow:1.22},
   {name:'สุวรรณรัตติกาล',ult:'iai',stance:'iai',alt:['#fff6c8','#8f8250'],col:'#ffd94a',dark:'#9a7a12',acc:'band',style:'สายชักดาบ',desc:'เร็วที่สุดในสนาม บุกไม่ยั้ง',agg:.76,pb:0.26,agi:.22,jumpy:.14,spd:3.2,pow:1.04},
   {name:'บุษบาราตรี',ult:'petal',stance:'gedan',alt:['#ff6b8f','#8f2340'],col:'#c49bff',dark:'#5d3f99',acc:'hood',style:'สายนักฆ่า',desc:'เงียบ เร็ว หลบแล้วสวนแม่น',agg:0.5,pb:0.2,agi:0.2,jumpy:.16,spd:2.9,pow:0.93},
@@ -301,7 +301,7 @@ const MST={
     keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[8,[.55,6,26,-1.9,1.1,.25,-.85,-1.2]],[10,[.6,50,6,1.45,1.15,.45,-.8,-1]],[16,[.6,50,6,1.45,1.15,.45,-.8,-1]],[22,[.35,46,14,1.2,.9,.3,-.6,-.8]],[34,[.2,30,18,.9,...LB]]],
     hits:[],fx(f,t){const o=foeOf(f);
       if(t===4){sfx('cast');for(let i=0;i<10;i++)parts.push({x:f.x-f.s*R(0,20),y:f.y-R(0,6),vx:-f.s*R(1,4),vy:-R(.5,2),life:RI(14,24),col:'#c9b38a',r:R(2,4)})}
-      if(t===9){f.dashing=1;f.bx0=f.x;f.bx1=clampX(o.x+f.s*120);f.bpass=0;sfx('dash');G.shake=Math.max(G.shake,6);dust(f.x);
+      if(t===9){f.ifr=6;f.dashing=1;f.bx0=f.x;f.bx1=clampX(o.x+f.s*120);f.bpass=0;sfx('dash');G.shake=Math.max(G.shake,6);dust(f.x);
         ufx.push(streak(f.x,f.bx1,f.y-70,f.col));ufx.push(afterimages(f,f.x,f.bx1))}
       if(t>=9&&t<=12){const u=(t-8)/4,x=f.bx0+(f.bx1-f.bx0)*u;
         if(!f.bpass&&(o.x-f.x)*f.s>0&&(x-o.x)*f.s>=0){f.bpass=1;f.hit=false; // the blade goes in as he passes: still a sword cut, so a guard or a jump can meet it
@@ -583,7 +583,7 @@ function deflect(o,cx,cy){sfx('deflect');
   G.hitstop=13;G.shake=8;
 }
 function strike(f,o,A){
-  if(o.st==='ko'||o.banished>0||o.vanish>0)return;
+  if(o.st==='ko'||o.banished>0||o.vanish>0||o.ifr>0)return;
   const dx=(o.x-f.x)*f.s;
   if(dx<-10||dx>A.rg||Math.abs(o.y-f.y)>80)return;
   if(o.mist>0&&Math.random()<MIST_MISS){f.hit=true;sfx('whiff');pop(o.x,o.y-150,'พลาด!','#dfe6ec');for(let i=0;i<8;i++)parts.push({x:o.x+R(-30,30),y:o.y-R(40,130),vx:f.s*R(1,3),vy:R(-.5,.5),life:RI(16,26),col:'#e6edf2',r:R(2,4),fl:1});return}
@@ -771,7 +771,7 @@ function shatter(o){sfx('shatter');for(let i=0;i<24;i++){const a=R(0,6.28),v=R(2
 function drops(x,y,n,f,sp=5){for(let i=0;i<n;i++)parts.push({x:x+R(-8,8),y:y+R(-8,8),vx:R(-sp,sp),vy:R(-sp*1.3,sp*.2),life:RI(16,30),col:Math.random()<.35?'#e8f6ff':f.col,r:R(1.5,3.5)})}
 function orb(f,o,x,y,dir,dmg,big){return{x,y,t:0,upd(){this.x+=dir*11;this.t++;this.y=y+Math.sin(this.t*.3)*4;
     if(this.t%2)parts.push({x:this.x-dir*12,y:this.y+R(-6,6),vx:-dir*R(.5,1.5),vy:R(0,1),life:14,col:Math.random()<.4?'#e8f6ff':f.col,r:R(1.5,3)});
-    if((o.x-this.x)*dir<16&&Math.abs(o.y-90-this.y)<70){sfx('splash');drops(this.x,this.y,22,f,6);skillHit(f,o,dmg,this.x,this.y,big?9:7,this.x-dir*40);this.dead=1}
+    if((o.x-this.x)*dir<16&&(o.x-this.x)*dir>-45&&Math.abs(o.y-90-this.y)<70){sfx('splash');drops(this.x,this.y,22,f,6);skillHit(f,o,dmg,this.x,this.y,big?9:7,this.x-dir*40);this.dead=1}
     if(this.x<-40||this.x>W+40)this.dead=1},
   draw(){const r=big?22:15,w=1+Math.sin(this.t*.5)*.08;ctx.save();ctx.translate(this.x,this.y);ctx.scale(w,2-w);
     const g=ctx.createRadialGradient(-r*.3,-r*.3,1,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.35,f.col+'dd');g.addColorStop(1,f.dark+'cc');
@@ -1022,7 +1022,7 @@ function castSkill(f,o,big){sfx('cast',big);if(f.ult==='mimic'){const k=big?'pre
   if(big){fxs.push({ty:'ring',x:f.x,y:GY,col:f.col,t:0,life:36});sparks(f.x,f.y-90,26,6);G.shake=Math.max(G.shake,5)}
 }
 function skillHit(f,o,d,x,y,kb,from){
-  if(o.st==='ko'||G.ult||o.banished>0||o.vanish>0)return 'miss';
+  if(o.st==='ko'||G.ult||o.banished>0||o.vanish>0||o.ifr>0)return 'miss'; // ifr: mid-dash, too fast to be touched
   if(o.mist>0&&Math.random()<MIST_MISS){pop(o.x,o.y-150,'พลาด!','#dfe6ec');return 'miss'}
   x=x??o.x;y=y??o.y-90;const dir=Math.sign(o.x-(from??f.x))||f.s;
   const facing=from==null||o.s===Math.sign(from-o.x);
@@ -1038,7 +1038,7 @@ function skillHit(f,o,d,x,y,kb,from){
 }
 function bolt(f,o,x,y,dir,dmg,sc){return{x,y,t:0,upd(){this.x+=dir*15;this.t++;
     if(this.t%2)parts.push({x:this.x-dir*24,y:this.y+R(-24,24),vx:-dir*R(2,4),vy:0,life:12,col:'#fff',r:R(1,2),fl:1});
-    if((o.x-this.x)*dir<18&&Math.abs(o.y-90-this.y)<70){skillHit(f,o,dmg,this.x,this.y,6,this.x-dir*40);this.dead=1}
+    if((o.x-this.x)*dir<18&&(o.x-this.x)*dir>-45&&Math.abs(o.y-90-this.y)<70){skillHit(f,o,dmg,this.x,this.y,6,this.x-dir*40);this.dead=1}
     if(this.x<-60||this.x>W+60||this.t>90)this.dead=1},
   draw(){ctx.save();ctx.translate(this.x,this.y);ctx.scale(dir*sc,sc);ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=20;ctx.fillStyle=f.col;
     ctx.beginPath();ctx.arc(-14,0,40,-1.25,1.25);ctx.arc(-34,0,38,1.1,-1.1,true);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-14,0,39,-1,1);ctx.stroke();ctx.restore()}}}
@@ -1498,7 +1498,19 @@ const SKILL2={
 };
 
 /* ---------- AI ---------- */
+/* ---------- dodging by dashing: fighters whose kit can dash or vanish use it to get out of the way of anything flying at them ---------- */
+const DODGE={dash:{wind:8,skip:6,mana:1},volt:{wind:10,mana:1},clone:{wind:6,mana:1},pure:{wind:9,form:'m_blink'}}; // frames before the move takes them out of the path
+function incoming(f){let best=null,eta=1e9; // the soonest projectile heading this way
+  const see=(x,y,vx,ref)=>{if(Math.abs(vx)<3||Math.sign(f.x-x)!==Math.sign(vx)||Math.abs(f.x-x)>300||Math.abs(y-(f.y-90))>95)return;const e=(Math.abs(f.x-x)-50)/Math.abs(vx);if(e<eta){eta=e;best=ref}};
+  projs.forEach(p=>{if(p.o!==f)see(p.x,p.y,p.vx,p)});ufx.forEach(u=>{if(typeof u._vx==='number'&&u.bugOf!==f)see(u.x,u.y,u._vx,u)});return best?{p:best,eta}:null}
+function tryDodge(f,o){const D=DODGE[f.ult];if(!D||f.silence>0||f.y<GY)return false;const th=incoming(f);if(!th||th.p._dodge===f.id)return false;
+  if(th.eta<D.wind-1){th.p._dodge=f.id;return false} // too late to dash: guard or jump as usual
+  if(th.eta>D.wind+10)return false; // not yet, wait for the right moment
+  th.p._dodge=f.id;if(Math.random()>.75)return false;
+  if(D.form){set(f,D.form);f.mh=-1;f.aid++;f.cd=RI(4,10);pop(f.x,f.y-172,'หลบ!',f.col);return true}
+  if(f.en<MANA)return false;castSkill(f,o);if(D.skip)f.t=D.skip;pop(f.x,f.y-172,'หลบ!',f.col);return true}
 function brain(f,o){
+  if(f.st==='block'&&tryDodge(f,o))return; // a raised guard can still turn into a dash out of the way
   if(!['idle','walk','air'].includes(f.st))return;
   const dx=o.x-f.x,d=Math.abs(dx);let dir=Math.sign(dx)||1;
   if(f.confuse>0&&Math.random()<.5)dir=-dir; // confused: wanders the wrong way
@@ -1507,6 +1519,7 @@ function brain(f,o){
     return;
   }
   if(f.ult!=='pure'&&f.en>=100&&f.hp<40&&f.ultCd<=0&&!(f.silence>0)&&o.st!=='ko'&&!(o.banished>0)&&!o.clone&&f.y>=GY){startUlt(f,o);return}
+  if(f.y>=GY&&tryDodge(f,o))return;
   const A=ATK[o.st]||mstA(o),melee=(A&&A.rg>0&&d<210&&o.t<A.w)||(o.st==='skill'&&o.t<10&&(o.big?SKILL2:SKILL)[kitOf(o)].lead<90);
   const pr=projs.find(p=>p.o!==f&&Math.sign(f.x-p.x)===Math.sign(p.vx)&&Math.abs(f.x-p.x)<260);
   if((melee||pr)&&f.seen!==o.aid){
@@ -1577,7 +1590,7 @@ function update(f,o,think){
   iceTick(f);
   if(f.banished>0){f.banished--;f.vx=f.vy=0;if(f.st!=='stun'&&f.st!=='ko')set(f,'stun');if(f.banished===0&&f.st==='stun')idle(f)} // gone into another dimension
   if(f.vanish>0)f.vanish--;
-  if(f.mist>0)f.mist--;if(f.confuse>0)f.confuse--;if(f.silence>0)f.silence--;if(f.fogSlow>0)f.fogSlow--;
+  if(f.ifr>0)f.ifr--;if(f.mist>0)f.mist--;if(f.confuse>0)f.confuse--;if(f.silence>0)f.silence--;if(f.fogSlow>0)f.fogSlow--;
   if(f.dashing&&f.st!=='skill'&&!(f.st==='m_blink'&&f.t>=9&&f.t<=12)&&!(f.st==='m_chase'&&f.t<=10))f.dashing=0;
   if(f.rooted>0){f.rooted--;f.vx=0}
   if(f.rage>0){if(G.phase==='fight'&&!G.ult)f.rage--;if(G.f%2===0)monoRun(f.ult==='mimic',()=>parts.push({x:f.x+R(-20,20),y:f.y-R(10,130),vx:R(-.4,.4),vy:-R(1,2.5),life:RI(16,28),col:Math.random()<.5?f.col:'#ff8a8a',r:R(1.5,3),fl:1}))}
@@ -1709,6 +1722,7 @@ function step(){
   if(G.hitstop>0){G.hitstop--;return}
   props.forEach(u=>monoRun(u.mono,()=>u.upd()));props=props.filter(u=>!u.dead);
   ufx.forEach(u=>monoRun(u.mono,()=>u.upd()));ufx=ufx.filter(u=>!u.dead);
+  ufx.forEach(u=>{if(typeof u.x==='number'){u._vx=u._px==null?0:u.x-u._px;u._px=u.x}}); // how fast each flying thing moves, so fighters can see it coming
   if(G.ult)runUlt();
   G.pt++;
   const [a,b]=F,fight=G.phase==='fight'&&!G.ult;
