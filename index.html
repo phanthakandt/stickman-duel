@@ -1499,7 +1499,7 @@ const SKILL2={
 
 /* ---------- AI ---------- */
 /* ---------- dodging by dashing: fighters whose kit can dash or vanish use it to get out of the way of anything flying at them ---------- */
-const DODGE={dash:{wind:8,skip:6,mana:1},volt:{wind:10,mana:1},clone:{wind:6,mana:1},pure:{wind:9,form:'m_blink'}}; // frames before the move takes them out of the path
+const DODGE={dash:{wind:8,skip:6,mana:1},iai:{wind:10,skip:6,mana:1},volt:{wind:10,mana:1},clone:{wind:6,mana:1},pure:{wind:9,form:'m_blink'}}; // frames before the move takes them out of the path
 function incoming(f){let best=null,eta=1e9; // the soonest projectile heading this way
   const see=(x,y,vx,ref)=>{if(Math.abs(vx)<3||Math.sign(f.x-x)!==Math.sign(vx)||Math.abs(f.x-x)>300||Math.abs(y-(f.y-90))>95)return;const e=(Math.abs(f.x-x)-50)/Math.abs(vx);if(e<eta){eta=e;best=ref}};
   projs.forEach(p=>{if(p.o!==f)see(p.x,p.y,p.vx,p)});ufx.forEach(u=>{if(typeof u._vx==='number'&&u.bugOf!==f)see(u.x,u.y,u._vx,u)});return best?{p:best,eta}:null}
