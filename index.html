@@ -228,11 +228,11 @@ const ROSTER=[
   {name:'ม่านหมอกทมิฬ',ult:'mist',stance:'kiri',alt:['#c9b27a','#6a5526'],col:'#9fb6c8',dark:'#33475a',acc:'veil',style:'สายหมอกมายา',desc:'ซ่อนกายในหมอกพิษ ทำศัตรูสับสน ผนึกสกิล',agg:.66,pb:.3,agi:.2,jumpy:.12,spd:2.8,pow:.9},
   {name:'วัชระไร้เวท',ult:'pure',stance:'muso',alt:['#7fa8d8','#2c4a70'],col:'#b5a55a',dark:'#4f4520',acc:'hachigane',style:'สายดาบบริสุทธิ์',desc:'ใช้เวทไม่ได้เลย แต่ฝีมือดาบสุดทุกด้าน กายต้านเวท',agg:.82,pb:.52,agi:.3,jumpy:.2,spd:3.2,pow:1.22},
   {name:'อัสนีพยัคฆ์',ult:'volt',stance:'raiko',alt:['#ffb02e','#6a3f00'],col:'#29e8ff',dark:'#0a4a5a',acc:'spark',style:'สายอัสนีพุ่ง',desc:'พุ่งเร็วจนเห็นแค่สายฟ้า ทะลวงผ่านศัตรู กวาดทั้งสนาม',agg:.7,pb:.25,agi:.3,jumpy:.14,spd:3.2,pow:.95},
-  {name:'เทวาพิพากษ์',ult:'holy',stance:'seiken',alt:['#a8c8ff','#2a4a80'],col:'#ffe7a3',dark:'#7a5c18',acc:'halo',style:'สายเทวะศักดิ์สิทธิ์',desc:'พลีเลือดแลกพร ดาบยักษ์แห่งแสง พันธสัญญาที่เก็บทุกบาดแผล',agg:.68,pb:.4,agi:.22,jumpy:.1,spd:2.9,pow:1.12}
+  {name:'เทวาพิพากษ์',ult:'holy',stance:'seiken',alt:['#a8c8ff','#2a4a80'],col:'#ffe7a3',dark:'#7a5c18',acc:'halo',style:'สายเทวะศักดิ์สิทธิ์',desc:'พลีเลือดแลกพร ดาบยักษ์แห่งแสง พันธสัญญาที่เก็บทุกบาดแผล',agg:.62,pb:.38,agi:.18,jumpy:.1,spd:2.7,pow:1}
 ];
 let fxsDummy=0,F=[],projs=[],parts=[],pops=[],G={f:0},logItems=[],picks=[0,1],slot=0,selecting=true;
 function mk(i,r){const o=Object.assign({id:i,wins:0,ultCd:0},ROSTER[r]);if(i===1&&picks[0]===picks[1]){o.col=o.alt[0];o.dark=o.alt[1];o.name+=' II'}return o}
-function resetF(f){Object.assign(f,{regen:0,regenAcc:0,holyRes:0,covenant:0,covDmg:0,covHeal:0,mist:0,confuse:0,silence:0,fogSlow:0,rage:0,slow:0,banished:0,vanish:0,frost:0,frostT:0,frostSrc:null,iceBlade:0,frozen:0,frozenSrc:null,poison:0,poisonSrc:null,shield:0,shieldT:0,critNext:false,rooted:0,fireBlade:0,fireBody:0,burn:0,burnSrc:null,ultUsed:false,fl:0,upose:null,blockAt:0,counter:false,trail:[],x:f.id?660:300,y:GY,vx:0,vy:0,s:f.id?-1:1,hp:100,gh:100,en:0,st:'idle',t:0,cd:RI(20,40),hit:false,p:null,ph:0,wd:1,aid:0,seen:-1,used:false,dur:0})}
+function resetF(f){Object.assign(f,{regens:[],regenAcc:0,holyRes:0,covenant:0,covDmg:0,covHeal:0,mist:0,confuse:0,silence:0,fogSlow:0,rage:0,slow:0,banished:0,vanish:0,frost:0,frostT:0,frostSrc:null,iceBlade:0,frozen:0,frozenSrc:null,poison:0,poisonSrc:null,shield:0,shieldT:0,critNext:false,rooted:0,fireBlade:0,fireBody:0,burn:0,burnSrc:null,ultUsed:false,fl:0,upose:null,blockAt:0,counter:false,trail:[],x:f.id?660:300,y:GY,vx:0,vy:0,s:f.id?-1:1,hp:100,gh:100,en:0,st:'idle',t:0,cd:RI(20,40),hit:false,p:null,ph:0,wd:1,aid:0,seen:-1,used:false,dur:0})}
 const set=(f,st)=>{f.st=st;f.t=0;f.hit=false;f.hd=0};
 const idle=f=>set(f,'idle');
 
@@ -815,8 +815,10 @@ function geyser(f,o,x,delay){let juggle=false;return{t:0,upd(){this.t++;const e=
 const ULT={
   holy(f,o,e){ // เทวาพิพากษ์: คำลวงแห่งพันธสัญญา. For six seconds every wound and every healing is held in another plane; then the heals return doubled and the wounds return as they were
     if(e===0){set(f,'ult');f.upose=[.0,8,-30,3.14,.55,.1,-.4,-.6];f.uk=.35;sfx('holychoir')}
-    if(e===24){f.covenant=COV_T;f.covDmg=0;f.covHeal=COV_PROMISE;props.push(covBarrier(f));sfx('covrelease');G.white=.7;G.shake=8;flashFx(f.x,f.y-90,180);
+    if(e===24){f.covenant=COV_T;f.covDmg=0;f.covHeal=0;props.push(covBarrier(f));sfx('covrelease');G.white=.7;G.shake=8;flashFx(f.x,f.y-90,180);
       fxs.push({ty:'ring',x:f.x,y:GY,col:f.col,t:0,life:40,big:1});pop(f.x,f.y-215,'ทุกบาดแผลและพรจะกลับมา',f.col,1)}
+    if(e===30)holySacrifice(f);
+    if(e===38)holyBless(f); // the covenant comes with one blessing already inside it
     if(e===40){f.upose=ST.seiken;f.uk=.3}
     return e>=56;
   },
@@ -1066,12 +1068,10 @@ function dropSword(f,o,x,delay,dmg,sc=1){return{x,y:-80-delay,t:0,upd(){if(!this
 function marker(x,col,life,rad=46){return{t:0,upd(){if(++this.t>life)this.dead=1},draw(){const a=.35+.35*Math.sin(this.t*.5);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;
   ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,GY+2,rad,rad*.22,0,0,7);ctx.stroke();ctx.restore()}}}
 const SKILL={
-  holy:{name:'พรโลหิตเทวา',lead:99,eager:1,want:(d,f)=>f.holyRes>0?0:(f.hp<70?.5:.12)+(f.covenant>0?.5:0),run(f,o,t){ // kneels and lets a shaft of light run him through, then the light heals far more than it took and wards off magic
+  holy:{name:'พรโลหิตเทวา',lead:99,eager:1,want:(d,f)=>f.covenant>0?.9:f.holyRes>0?0:(f.hp<70?.5:.12),run(f,o,t){ // kneels and lets a shaft of light run him through, then the light heals far more than it took and wards off magic
     if(t===1){f.upose=[.25,10,14,.1,1.35,.05,-.35,-1.5];f.uk=.4;sfx('holychoir')}
-    if(t===10){const d=Math.min(HOLY_SAC,Math.max(0,(f.hp-1)*HPM));fxs.push({ty:'bolt',x:f.x,y0:-120,y1:GY,col:f.col,t:0,life:20,w:1.6});G.white=Math.max(G.white,.3);sfx('holyhit');
-      if(f.covenant>0){f.covDmg+=d;covTick(f)}else{f.hp-=d/HPM;f.fl=2}pop(f.x,f.y-160,'-'+Math.round(d),'#ff7b6b')}
-    if(t===30){f.regen=HOLY_REGEN_T;f.regenAcc=0;f.holyRes=HOLY_RES_T;props.push(holyAura(f));sfx('holyheal');pop(f.x,f.y-180,'ฟื้นเลือดต่อเนื่อง · กันเวท 70%','#8dffa8',1); // the light then heals him a little at a time, far more than it took
-      for(let i=0;i<26;i++){const an=R(0,6.28),v=R(1,4);parts.push({x:f.x+Math.cos(an)*20,y:f.y-80+Math.sin(an)*40,vx:Math.cos(an)*v*.5,vy:-R(1,3),life:RI(24,40),col:Math.random()<.5?'#fff':f.col,r:R(2,3.5),fl:1})}}
+    if(t===10)holySacrifice(f);
+    if(t===30)holyBless(f); // the light then heals him a little at a time, far more than it took
     if(t===36){f.upose=ST.seiken;f.uk=.3}
     return t>=44}},
   volt:{name:'อัสนีทะลวงฟ้า',lead:11,eager:1,want:d=>d>60&&d<380?.5:0,run(f,o,t){ // crouch, crackle, then a single bolt straight through the foe and out the other side
@@ -1301,7 +1301,7 @@ let CL=[];
 const CLONE_POW=.4,CLONE_LIFE=480;
 function poof(x,y,col){sfx('poof');for(let i=0;i<22;i++){const a=R(0,6.28),v=R(.8,3.5);parts.push({x:x+R(-14,14),y:y+R(-60,40),vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,life:RI(18,32),col:Math.random()<.35?col:'#cfcfd8',r:R(2.5,5),fl:1})}}
 function spawnClone(f,x){const c=Object.assign({},f,{clone:1,owner:f,x:clampX(x),y:GY,vx:0,vy:0,st:'idle',t:0,cd:RI(4,14),p:f.p?{...f.p}:null,trail:[],en:0,ultCd:1e9,pow:f.pow*CLONE_POW,hp:100,gh:100,life:CLONE_LIFE,
-    regen:0,regenAcc:0,holyRes:0,covenant:0,covDmg:0,covHeal:0,mist:0,confuse:0,silence:0,fogSlow:0,vanish:0,banished:0,frozen:0,burn:0,poison:0,slow:0,rooted:0,fireBlade:0,fireBody:0,rage:0,shield:0,shieldT:0,critNext:false,iceBlade:0,frost:0,aid:0,seen:-1,blockAt:0,counter:false,hit:false,fl:0,wins:0});
+    regens:[],regenAcc:0,holyRes:0,covenant:0,covDmg:0,covHeal:0,mist:0,confuse:0,silence:0,fogSlow:0,vanish:0,banished:0,frozen:0,burn:0,poison:0,slow:0,rooted:0,fireBlade:0,fireBody:0,rage:0,shield:0,shieldT:0,critNext:false,iceBlade:0,frost:0,aid:0,seen:-1,blockAt:0,counter:false,hit:false,fl:0,wins:0});
   CL.push(c);poof(c.x,GY-80,f.col);return c}
 function killClone(c,quiet){if(c.gone)return;c.gone=1;c.st='ko';c.hp=0;poof(c.x,c.y-80,c.col);if(!quiet)pop(c.x,c.y-150,'ร่างแยกสลาย','#cfcfd8')}
 const myClones=f=>CL.filter(c=>c.owner===f&&!c.gone);
@@ -1395,7 +1395,7 @@ function voltDash(f,x1,y){const x0=f.x;f.vanish=Math.max(f.vanish||0,6);f.x=clam
 const crossed=(o,x0,x1)=>(o.x-x0)*Math.sign(x1-x0)>-12&&(x1-o.x)*Math.sign(x1-x0)>=-12&&!(o.vanish>0)&&!(o.banished>0);
 function voltCharge(f){for(let i=0;i<3;i++)parts.push({x:f.x+R(-22,22),y:f.y-R(10,140),vx:R(-1,1),vy:R(-1,1),life:RI(6,12),col:Math.random()<.5?'#ffffff':f.col,r:R(1.5,2.5),fl:1})}
 /* ---------- holy (เทวาพิพากษ์): a vow paid in his own blood, a giant blade of light, and a covenant that holds every wound and every blessing for later ---------- */
-const HOLY_REGEN_T=300,HOLY_TICK=20,HOLY_SAC=8,HOLY_HEAL=32,HOLY_RES=.3,HOLY_RES_T=300,GIANT_D=17,COV_T=360,COV_PROMISE=10,COV_HEAL_X=2;
+const HOLY_REGEN_T=300,HOLY_TICK=20,HOLY_SAC=8,HOLY_HEAL=32,HOLY_RES=.3,HOLY_RES_T=300,GIANT_D=17,COV_T=360,COV_HEAL_X=2;
 function holyAura(f){ // a pale-gold shell while magic is warded off at 70%
   return{t:0,upd(){this.t++;if(!(f.holyRes>0)||f.st==='ko')this.dead=1},draw(){},top(){if(f.banished>0||f.vanish>0)return;const a=Math.min(1,this.t/10,f.holyRes/20),cy=f.y-80;
     ctx.save();ctx.globalAlpha=a*.5;const g=ctx.createRadialGradient(f.x,cy,10,f.x,cy,78);g.addColorStop(0,f.col+'00');g.addColorStop(.75,f.col+'22');g.addColorStop(1,f.col+'88');ctx.fillStyle=g;
@@ -1411,8 +1411,15 @@ function covBarrier(f){ // the covenant: a hexagonal ward of runes; what strikes
     const s1=`เก็บ -${Math.round(f.covDmg)}`,s2=`+${Math.round(f.covHeal)}×${COV_HEAL_X}`,s3=`${secs}`;
     ctx.strokeText(s1,cx-34,y);ctx.fillStyle='#ff7b6b';ctx.fillText(s1,cx-34,y);ctx.strokeText(s2,cx+36,y);ctx.fillStyle='#8dffa8';ctx.fillText(s2,cx+36,y);
     ctx.font='700 13px Kanit, sans-serif';ctx.strokeText(s3,cx,y-20);ctx.fillStyle=f.col;ctx.fillText(s3,cx,y-20);ctx.restore()}}}
+function holySacrifice(f){const d=Math.min(HOLY_SAC,Math.max(0,(f.hp-1)*HPM));fxs.push({ty:'bolt',x:f.x,y0:-120,y1:GY,col:f.col,t:0,life:20,w:1.6});G.white=Math.max(G.white,.3);sfx('holyhit');
+  if(f.covenant>0){f.covDmg+=d;covTick(f)}else{f.hp-=d/HPM;f.fl=2}pop(f.x,f.y-160,'-'+Math.round(d),'#ff7b6b')}
+function holyBless(f){ // a stream of healing that stacks with any already flowing; one begun inside the covenant belongs to it in full
+  f.regens=(f.regens||[]).concat([{left:HOLY_HEAL,cov:f.covenant>0}]);f.holyRes=HOLY_RES_T;props.push(holyAura(f));sfx('holyheal');
+  pop(f.x,f.y-180,'ฟื้นเลือดต่อเนื่อง · กันเวท 70%','#8dffa8',1);
+  for(let i=0;i<26;i++){const an=R(0,6.28),v=R(1,4);parts.push({x:f.x+Math.cos(an)*20,y:f.y-80+Math.sin(an)*40,vx:Math.cos(an)*v*.5,vy:-R(1,3),life:RI(24,40),col:Math.random()<.5?'#fff':f.col,r:R(2,3.5),fl:1})}}
 function covTick(o,x,y){fxs.push({ty:'ring',x:x??o.x,y:y??o.y-90,col:o.col,t:0,life:14});sparks(x??o.x,y??o.y-90,6,4)}
 function covRelease(f){ // the covenant ends: the healing comes back doubled, the damage comes back exactly as it was
+  if(f.regens){f.regens.forEach(r=>{if(r.cov){f.covHeal+=r.left;r.left=0}});f.regens=f.regens.filter(r=>r.left>.01)} // a blessing begun inside the covenant is owed in full
   const foe=foeOf(f),H=f.covHeal*COV_HEAL_X,D=f.covDmg;f.covHeal=f.covDmg=0;sfx('covrelease');G.white=Math.max(G.white,.5);G.shake=Math.max(G.shake,8);
   for(let i=0;i<24;i++){const an=R(0,6.28),v=R(2,7);parts.push({x:f.x+Math.cos(an)*60,y:f.y-82+Math.sin(an)*80,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:RI(20,34),col:Math.random()<.5?'#fff':f.col,r:R(2,4),fl:1})}
   if(H>0){healHp(f,H);pop(f.x+24,f.y-170,'+'+Math.round(H),'#8dffa8',2)}
@@ -1661,9 +1668,10 @@ function update(f,o,think){
   iceTick(f);
   if(f.banished>0){f.banished--;f.vx=f.vy=0;if(f.st!=='stun'&&f.st!=='ko')set(f,'stun');if(f.banished===0&&f.st==='stun')idle(f)} // gone into another dimension
   if(f.vanish>0)f.vanish--;
-  if(f.regen>0){f.regen--;if(f.regen%HOLY_TICK===0&&f.st!=='ko'){const h=HOLY_HEAL*HOLY_TICK/HOLY_REGEN_T;healHp(f,h);f.gh=Math.max(f.gh||0,f.hp);f.regenAcc+=h;
+  if(f.regens&&f.regens.length&&G.f%HOLY_TICK===0&&f.st!=='ko'){let h=0;f.regens.forEach(r=>{const a=Math.min(r.left,HOLY_HEAL*HOLY_TICK/HOLY_REGEN_T);r.left-=a;h+=a});f.regens=f.regens.filter(r=>r.left>.01);
+    healHp(f,h);f.gh=Math.max(f.gh||0,f.hp);f.regenAcc=(f.regenAcc||0)+h;
     for(let i=0;i<4;i++)parts.push({x:f.x+R(-16,16),y:f.y-R(20,120),vx:R(-.3,.3),vy:-R(.6,1.4),life:RI(18,28),col:Math.random()<.5?'#8dffa8':f.col,r:R(1.5,2.5),fl:1});
-    if(f.regenAcc>=4.5||f.regen<HOLY_TICK){pop(f.x+R(-12,12),f.y-150,'+'+Math.round(f.regenAcc),'#8dffa8');f.regenAcc=0}}}
+    if(f.regenAcc>=4.5||!f.regens.length){pop(f.x+R(-12,12),f.y-150,(f.covenant>0?'เก็บ +':'+')+Math.round(f.regenAcc),'#8dffa8');f.regenAcc=0}}
   if(f.ifr>0)f.ifr--;if(f.holyRes>0)f.holyRes--;if(f.covenant>0&&--f.covenant===0)covRelease(f);if(f.mist>0)f.mist--;if(f.confuse>0)f.confuse--;if(f.silence>0)f.silence--;if(f.fogSlow>0)f.fogSlow--;
   if(f.dashing&&f.st!=='skill'&&!(f.st==='m_blink'&&f.t>=9&&f.t<=12)&&!(f.st==='m_chase'&&f.t<=10))f.dashing=0;
   if(f.rooted>0){f.rooted--;f.vx=0}
@@ -2200,7 +2208,7 @@ const SKTXT={
   void:[['ฟันมิติ','ฟันจนอากาศตรงหน้าแตกร้าวเหมือนกระจก ศัตรูที่อยู่ในระยะโดนดาเมจและกระเด็น'],['ประตูมิติ','เปิดประตูมิติกลางระหว่างสองฝ่าย ดึงทั้งตัวเองและศัตรูหายไปจากสนามราว 1.5 วินาที ตอนกลับออกมาทั้งคู่กระเด็นไปคนละทาง แล้วสุ่ม 1 ใน 2 อย่าง: ฟื้นเลือดให้ตัวเอง หรือศัตรูโดนแรงบีบมิติเสียเลือด'],['ฉีกห้วงมิติ','ฟันมิติอย่างรุนแรงจนฉีกขาดเป็นช่องโหว่ของอวกาศ ศัตรูโดนกระหน่ำจากในรอยแยกหลายครั้งก่อนปิดท้ายด้วยแรงระเบิด']],
   clone:[['ล่องหน','หายตัวไปครู่หนึ่ง ระหว่างนั้นโดนโจมตีไม่ได้ แล้วโผล่ออกมาข้างหลังศัตรูพร้อมฟันสวนทันที'],['แยกเงา','หายตัวแล้วกลับมาพร้อมร่างแยก 1 ร่างที่อีกฝั่งของศัตรู ร่างแยกฟันได้เบากว่าร่างจริง (40%) โดนอะไรนิดเดียวก็สลาย อยู่ได้นานสุด 8 วินาที และศัตรูจะหันไปสู้กับร่างที่อยู่ใกล้ที่สุด'],['พันเงามายา','หายตัวแล้วกลับมาพร้อมร่างแยก 3 ร่างล้อมศัตรู ร่างแยกพุ่งฟันผ่านทีละร่าง ปิดท้ายด้วยร่างจริง จากนั้นร่างแยกอยู่ช่วยสู้ต่อ']],
   swarm:[['ภมรรุม','เรียกแมลง 3 ตัวออกมาบินวนรอบสังเวียน 2–4 วินาที แล้วค่อยบินไปรุมกัดศัตรูอีกราว 5 วินาที ใช้ซ้ำเพื่อเพิ่มแมลงได้เรื่อยๆ (กด 3 ครั้ง = 9 ตัว) ศัตรูที่ตั้งการ์ดหันหน้ารับจะปัดได้'],['เหล็กในพิฆาต','ง้างดาบแล้วพุ่งแทงเหมือนเหล็กในข้ามไปสุดสังเวียน ทะลุผ่านตัวศัตรู ทิ้งเงาตามหลังเป็นทาง ถ้าโดนศัตรูจะติดพิษ (ช้าลงหนัก ตีเบาลง 30% และเสียเลือดทีละน้อย) 3 วินาที'],['มหาฝูงภมร','ปล่อยแมลงอีก 10 ตัวขึ้นไปบินวนรอบสังเวียน รวมกับแมลงจากสกิล 1 ที่บินอยู่แล้ว จากนั้นฟันดาบสั่งการ แมลงทุกตัวพุ่งเข้ารุมกัดศัตรูพร้อมกัน']],
-  holy:[['พรโลหิตเทวา','คุกเข่าให้แสงศักดิ์สิทธิ์ทะลวงร่าง เสียเลือดตัวเองทีเดียวก่อน แล้วแสงจะค่อยๆ ฟื้นเลือดต่อเนื่องราว 5 วินาที รวมแล้วมากกว่าที่เสียไปหลายเท่า พร้อมเกราะแสงที่ลดดาเมจจากเวทลง 70% ตลอดช่วงนั้น'],['ดาบเทวะพิพากษ์','ชูดาบขึ้นฟ้า ดาบยักษ์แห่งแสงสูงกว่าตัวห้าเท่าปรากฏด้านหลังแล้วฟันลงมาใส่ศัตรูข้างหน้า'],['คำลวงแห่งพันธสัญญา','สร้างเกราะหกเหลี่ยมแห่งพันธสัญญา 6 วินาที ทุกดาเมจที่โดนและทุกฮีลที่ได้จะถูกเก็บไว้ในอีกมิติ เลือดจึงไม่ลดไม่เพิ่ม เมื่อหมดเวลา ทุกอย่างกลับคืนมา ฮีลคูณ 2 ส่วนดาเมจคืนมาเท่าเดิม (เริ่มต้นมีพรติดมาให้ 10)']],
+  holy:[['พรโลหิตเทวา','คุกเข่าให้แสงศักดิ์สิทธิ์ทะลวงร่าง เสียเลือดตัวเองทีเดียวก่อน แล้วแสงจะค่อยๆ ฟื้นเลือดต่อเนื่องราว 5 วินาที รวมแล้วมากกว่าที่เสียไปหลายเท่า พร้อมเกราะแสงที่ลดดาเมจจากเวทลง 70% ตลอดช่วงนั้น'],['ดาบเทวะพิพากษ์','ชูดาบขึ้นฟ้า ดาบยักษ์แห่งแสงสูงกว่าตัวห้าเท่าปรากฏด้านหลังแล้วฟันลงมาใส่ศัตรูข้างหน้า'],['คำลวงแห่งพันธสัญญา','สร้างเกราะหกเหลี่ยมแห่งพันธสัญญา 6 วินาที ทุกดาเมจที่โดนและทุกฮีลที่ได้จะถูกเก็บไว้ในอีกมิติ เลือดจึงไม่ลดไม่เพิ่ม เปิดท่ามาพร้อมพรโลหิตเทวา 1 ครั้งในตัว และถ้าใช้สกิล 1 ซ้ำระหว่างนั้น ฮีลจะถูกนับเข้าพันธสัญญาเต็มก้อน เมื่อหมดเวลา ทุกอย่างกลับคืนมา ฮีลคูณ 2 ส่วนดาเมจคืนมาเท่าเดิม']],
   volt:[['อัสนีทะลวงฟ้า','ย่อตัวสะสมประจุ แล้วพุ่งเป็นสายฟ้าเส้นเดียวทะลุผ่านตัวศัตรูไปโผล่อีกฝั่ง ตัวหายไประหว่างพุ่ง เห็นแค่สายฟ้า ศัตรูที่อยู่ในแนวโดนฟัน'],['อสนีพันทาง','พุ่งเป็นสายฟ้าทะลุศัตรูไปสุดขอบสนาม แล้วพุ่งย้อนกลับมาทะลุอีกรอบ ไปหยุดเลยตัวศัตรูไปนิดเดียว ศัตรูที่อยู่ข้างหน้าไม่ว่าไกลแค่ไหนก็โดนได้ถึง 2 ครั้ง'],['พันอสนีถล่มปฐพี','กลายเป็นสายฟ้าพุ่งทะลุไปมาผ่านตัวศัตรู 4 ครั้ง แล้วพุ่งขึ้นฟ้า ก่อนฟาดลงมาเป็นอสนีบาตใส่ศัตรูจนพื้นระเบิด']],
   pure:[['ไร้เวท (ติดตัว)','ใช้สกิลและท่าไม้ตายไม่ได้เลยแม้แต่ท่าเดียว ไม่มีแถบมานา สู้ด้วยดาบล้วนๆ ตั้งแต่ต้นจนจบ จันทราสะท้อนก็ยืมอะไรจากเขาไม่ได้ ข้อเสียคือเป็นร่างมนุษย์ธรรมดา พลังชีวิตน้อยกว่าคนอื่นราว 13%'],['กายต้านเวท (ติดตัว)','ดาเมจที่ไม่ได้มาจากคมดาบ ทั้งสกิล ท่าไม้ตาย ไฟ พิษ หมอก และแมลง ลดลงเหลือครึ่งเดียว เกิดวงแสงซีดตรงจุดที่โดน'],['สุดยอดฝีมือ (ติดตัว)','ความดุดัน การป้องกัน การหลบหลีก ความเร็ว และพลังโจมตี สูงสุดทุกด้าน ใช้ดาบเหมือนเป็นส่วนหนึ่งของร่างกาย มีกระบวนท่าเฉพาะตัว 8 ท่าที่ผสมดาบเข้ากับร่างกาย: ถีบยอดหน้า (ถีบกระเด็นแล้วตามฟัน) โขกหัวทลายฟ้า (โขกจนมึนแล้วฟันเสย) ด้ามพิฆาต (กระแทกด้วยด้ามแล้วฟันข้ามหัว) ดาบหมุนวงจันทร์ (ควงดาบสองรอบแล้วแทง) ดาบเงาหลัง (สะบัดดาบจากหลังข้ามหัว) ดาบแสงวาบ (พุ่งแทงไกล) วงดาบรอบกาย (หมุนตัวฟัน) และพริบตาประหาร (พุ่งทะลุผ่านศัตรูไปอีกฝั่ง แล้วรอยดาบจึงปรากฏตามหลัง) ยามว่างยังควงดาบเล่นในมือ และถึงไหนถึงกัน: ถ้าศัตรูพุ่งหรือวาร์ปหนี เขาจะพุ่งตามไปติดตัวแล้วฟันทันที']],
   mist:[['ม่านหมอกพราง','ปล่อยหมอกพิษหนาห่อหุ้มตัวเองราว 3 วินาที ตัวจางหายเข้าไปในหมอก ศัตรูที่อยู่ใกล้จะสำลักพิษเสียเลือดต่อเนื่องและติดพิษ ส่วนเลือดที่หมอกดูดมาจะฟื้นเลือดให้ตัวเอง ศัตรูมองไม่ค่อยเห็น ตั้งการ์ดรับไม่ทัน และฟันหรือใช้สกิลใส่พลาดราวครึ่งหนึ่ง'],['หมอกมายาสับสน','ปล่อยก้อนหมอกลอยไล่ไปครอบหัวศัตรู ถ้าโดน ศัตรูจะติดพิษ 1.5 วินาที (ช้าลงหนัก ตีเบาลง 30% เสียเลือดทีละน้อย) และสับสนราว 3.5 วินาที เดินผิดทาง หันฟันผิดด้าน และตั้งการ์ดพลาดบ่อย'],['ทมิฬหมอกครอบพิภพ','หมอกทมิฬท่วมทั้งสังเวียน เงาดาบพุ่งออกจากหมอกเฉือนศัตรูหลายครั้ง จากนั้นหมอกยังปกคลุมอยู่ราว 10 วินาที ศัตรูช้าลงอย่างมาก และถูกผนึก ใช้สกิลและท่าไม้ตายไม่ได้']],
