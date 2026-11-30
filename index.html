@@ -229,7 +229,7 @@ const ROSTER=[
   {name:'วัชระไร้เวท',ult:'pure',stance:'muso',alt:['#7fa8d8','#2c4a70'],col:'#b5a55a',dark:'#4f4520',acc:'hachigane',style:'สายดาบบริสุทธิ์',desc:'ใช้เวทไม่ได้เลย แต่ฝีมือดาบสุดทุกด้าน กายต้านเวท',agg:.82,pb:.52,agi:.3,jumpy:.2,spd:3.2,pow:1.22},
   {name:'อัสนีพยัคฆ์',ult:'volt',stance:'raiko',alt:['#ffb02e','#6a3f00'],col:'#29e8ff',dark:'#0a4a5a',acc:'spark',style:'สายอัสนีพุ่ง',desc:'พุ่งเร็วจนเห็นแค่สายฟ้า ทะลวงผ่านศัตรู กวาดทั้งสนาม',agg:.7,pb:.25,agi:.3,jumpy:.14,spd:3.2,pow:.95},
   {name:'เทวาพิพากษ์',ult:'holy',stance:'seiken',alt:['#a8c8ff','#2a4a80'],col:'#ffe7a3',dark:'#7a5c18',acc:'halo',style:'สายเทวะศักดิ์สิทธิ์',desc:'พลีเลือดแลกพร ดาบยักษ์แห่งแสง พันธสัญญาที่เก็บทุกบาดแผล',agg:.62,pb:.38,agi:.18,jumpy:.1,spd:2.7,pow:1},
-  {name:'กาลานุภาพ',ult:'chrono',stance:'toki',alt:['#7affd1','#1f6a55'],col:'#b04dff',dark:'#4a1680',acc:'hourglass',style:'สายกาลเวลา',desc:'ย้อนเวลาลบบาดแผล เงาจากวินาทีก่อนตามฟัน หยุดโลกให้ช้าจนเกือบนิ่ง',agg:.64,pb:.28,agi:.16,jumpy:.12,spd:2.7,pow:.95}
+  {name:'กาลานุภาพ',ult:'chrono',stance:'toki',alt:['#7affd1','#1f6a55'],col:'#b04dff',dark:'#4a1680',acc:'clock',style:'สายกาลเวลา',desc:'ย้อนเวลาลบบาดแผล เงาจากวินาทีก่อนตามฟัน หยุดโลกให้ช้าจนเกือบนิ่ง',agg:.64,pb:.28,agi:.16,jumpy:.12,spd:2.7,pow:.95}
 ];
 let fxsDummy=0,F=[],projs=[],parts=[],pops=[],G={f:0},logItems=[],picks=[0,1],slot=0,selecting=true;
 function mk(i,r){const o=Object.assign({id:i,wins:0,ultCd:0},ROSTER[r]);if(i===1&&picks[0]===picks[1]){o.col=o.alt[0];o.dark=o.alt[1];o.name+=' II'}return o}
@@ -2091,21 +2091,21 @@ function drawFighter(f){
       ctx.beginPath();ctx.moveTo(hx-s*4,hy-12);ctx.bezierCurveTo(hx-s*(10+sw),hy-20-u*10,hx+s*(6-sw),hy-28-u*18,hx-s*(8+sw*.5),hy-34-u*26);ctx.stroke()}ctx.restore()}
   if(f.acc==='orbit'){ctx.strokeStyle=f.col+'77';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(hx,hy-4,19,6,-.15*s,0,7);ctx.stroke();for(let k=0;k<2;k++){const a=G.f*.06+k*Math.PI;ctx.fillStyle=flash?'#fff':k?'#ffffff':f.col;ctx.beginPath();ctx.arc(hx+Math.cos(a)*19,hy-4+Math.sin(a)*6-Math.cos(a)*2*s,2.4,0,7);ctx.fill()}}
   if(f.acc==='icicle'){[[-9,-6,-2.4,13],[-12,2,-2.0,11],[-4,-12,-2.8,10]].forEach(([dx,dy,a,l])=>{ctx.save();ctx.translate(hx+s*dx,hy+dy);ctx.rotate(a*s);ctx.beginPath();ctx.moveTo(-3,0);ctx.lineTo(0,-l);ctx.lineTo(3,0);ctx.closePath();ctx.fillStyle=flash?'#fff':f.col;ctx.fill();ctx.strokeStyle=rim;ctx.lineWidth=1.5;ctx.stroke();ctx.restore()})}
-  if(f.acc==='hourglass'){ctx.save();ctx.translate(hx-s*3,hy-12);ctx.rotate(-.18*s);const fc=flash?'#fff':f.col,u=(G.f%240)/240,hs=9*(1-u)+.5,pile=1+6*u; // a small hourglass on his crown, its sand forever running down
-    ctx.beginPath();ctx.moveTo(-7,-23);ctx.lineTo(7,-23);ctx.quadraticCurveTo(7,-16,1.3,-13);ctx.quadraticCurveTo(7,-10,7,-3);ctx.lineTo(-7,-3);ctx.quadraticCurveTo(-7,-10,-1.3,-13);ctx.quadraticCurveTo(-7,-16,-7,-23);ctx.closePath();
-    ctx.fillStyle='rgba(220,235,255,.14)';ctx.fill();ctx.strokeStyle=rim;ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#cfd6ff';ctx.lineWidth=1;ctx.stroke();
-    ctx.shadowColor=fc;ctx.shadowBlur=8;ctx.fillStyle=fc;const w=1.2+5.4*hs/9.5;ctx.beginPath();ctx.moveTo(-1.2,-13.5);ctx.lineTo(1.2,-13.5);ctx.lineTo(w,-13.5-hs);ctx.lineTo(-w,-13.5-hs);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(-6.6,-3);ctx.quadraticCurveTo(0,-3-pile*2,6.6,-3);ctx.closePath();ctx.fill();
-    ctx.globalAlpha=.6+.4*Math.sin(G.f*.7);ctx.strokeStyle=fc;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(0,-3-pile);ctx.stroke();ctx.globalAlpha=1;ctx.shadowBlur=0;
-    ctx.fillStyle=body;ctx.strokeStyle=rim;ctx.lineWidth=1.5;for(const y of [-27,-3]){ctx.beginPath();ctx.rect(-10,y,20,4);ctx.fill();ctx.stroke()}
-    ctx.strokeStyle=body;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9.5,-23);ctx.lineTo(-9.5,-3);ctx.moveTo(9.5,-23);ctx.lineTo(9.5,-3);ctx.stroke();ctx.restore()}
+  if(f.acc==='clock'){ctx.save(); // his face is a clock: violet dial, twelve marks, a short hour hand and a long minute hand forever turning
+    const cg=ctx.createRadialGradient(hx-3,hy-4,1,hx,hy,12.5);cg.addColorStop(0,flash?'#fff':'#e2b8ff');cg.addColorStop(.55,flash?'#fff':f.col);cg.addColorStop(1,flash?'#fff':f.dark);
+    ctx.fillStyle=cg;ctx.beginPath();ctx.arc(hx,hy,12.5,0,TAU);ctx.fill();ctx.shadowColor=f.col;ctx.shadowBlur=flash?0:10;ctx.strokeStyle='#f3e2ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(hx,hy,10.8,0,TAU);ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='#ffffff';for(let k=0;k<12;k++){const an=k/12*TAU,q=k%3===0;ctx.beginPath();ctx.arc(hx+Math.sin(an)*8.6,hy-Math.cos(an)*8.6,q?1.3:.7,0,TAU);ctx.fill()}
+    const mn=(G.f*.045+f.id*2)*(f.st==='ko'?0:1),hr=mn/12+1.1;ctx.lineCap='round';ctx.strokeStyle='#120a07';
+    ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.sin(hr)*5.2,hy-Math.cos(hr)*5.2);ctx.stroke();
+    ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx-Math.sin(mn)*1.5,hy+Math.cos(mn)*1.5);ctx.lineTo(hx+Math.sin(mn)*9,hy-Math.cos(mn)*9);ctx.stroke();
+    ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(hx,hy,1.6,0,TAU);ctx.fill();ctx.restore()}
   if(f.frost>0){const sc=f.frostSrc&&f.frostSrc.ult==='mimic'?'#dddddd':(f.frostSrc||f).col;for(let i=0;i<FROST_MAX;i++){const px=hx+(i-(FROST_MAX-1)/2)*12,py=hy-30;ctx.beginPath();ctx.moveTo(px,py-6);ctx.lineTo(px+4,py);ctx.lineTo(px,py+6);ctx.lineTo(px-4,py);ctx.closePath();
     ctx.fillStyle=i<f.frost?sc:'#0008';ctx.fill();ctx.strokeStyle=i<f.frost?'#fff':sc+'88';ctx.lineWidth=1.2;ctx.stroke()}}
   if(f.shield>0){const sa=Math.min(1,f.shieldT/30);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=sa*(.55+.2*Math.sin(G.f*.25));ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.shadowColor=f.col;ctx.shadowBlur=18;
     ctx.beginPath();for(let k=0;k<=6;k++){const a=k/6*Math.PI*2+Math.PI/6,px=hip[0]+Math.cos(a)*52,py=hip[1]-36+Math.sin(a)*92;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();
     ctx.globalAlpha=sa*.12;ctx.fillStyle=f.col;ctx.fill();ctx.restore()}
   ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=flash?'#000':f.col;
-  if(f.st==='ko')ctx.fillRect(hx+s*4-3,hy-1,6,1.5);else ctx.fillRect(s>0?hx+2:hx-9,hy-2,7,2.5);
+  if(f.acc==='clock');else if(f.st==='ko')ctx.fillRect(hx+s*4-3,hy-1,6,1.5);else ctx.fillRect(s>0?hx+2:hx-9,hy-2,7,2.5); // the clock face has no eye
   ctx.shadowBlur=0;
   if(f.frozen>0){const a=Math.min(1,f.frozen/20);ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(170,235,255,.3)';ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2; // block of ice
     ctx.beginPath();ctx.moveTo(-36,2);ctx.lineTo(-40,-120);ctx.lineTo(-22,-176);ctx.lineTo(18,-182);ctx.lineTo(40,-130);ctx.lineTo(36,2);ctx.closePath();ctx.fill();ctx.stroke();
