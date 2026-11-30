@@ -265,7 +265,7 @@ const ATK={
 };
 /* ---------- วัชระไร้เวท: a sword master's own forms. Each is a run of key poses, so the blade can spin through whole turns,
    go behind his back, or cut several times in one breath. Keys: [frame, pose]; hits: [from, to, damage, reach, knockback, heavy, weight] ---------- */
-const TAU=Math.PI*2,MST_DMG=.76;
+const TAU=Math.PI*2,MST_DMG=.56;
 const MST={
   m_twirl:{name:'ดาบหมุนวงจันทร์',end:46,k:.75, // the blade wheels twice in his fingers, nicking as it turns, then snaps straight into a thrust
     keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[8,[.1,26,4,-.78+Math.PI,...LB]],[14,[.12,30,0,-.78+TAU,...LB]],[20,[.12,30,-4,-.78+TAU+Math.PI,...LB]],[25,[.1,22,0,1.57+2*TAU,...LB]],[29,[.42,48,6,1.57+2*TAU,...LL]],[38,[.42,48,6,1.57+2*TAU,...LL]]],
@@ -273,6 +273,15 @@ const MST={
   m_back:{name:'ดาบเงาหลัง',end:42,k:.7, // turns half away, the sword lying down his spine, then whips it over his head without looking
     keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[9,[-.28,-14,8,-1.7,.55,.1,-.4,-.6]],[13,[-.2,-6,-30,-2.9,.6,.1,-.45,-.6]],[17,[.45,36,14,.55-TAU,...LL]],[30,[.45,36,14,.55-TAU,...LL]]],
     hits:[[14,18,[10,12],142,8,1,1.3]],lunge:[[13,6]]},
+  m_teep:{name:'ถีบยอดหน้า',end:44,k:.8, // a straight push-kick to the chest sends the foe reeling, and the reversed blade follows them in from below
+    keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[6,[-.1,10,14,-.9,1.7,.15,-.15,-.3]],[10,[-.25,6,10,-1.0,1.5,1.55,-.12,-.25]],[15,[-.2,8,12,-1.0,1.5,1.55,-.12,-.25]],[19,[.1,12,16,-.9,.6,.1,-.4,-.6]],[23,[.35,30,14,-.5,...LL]],[27,[.4,44,-10,2.3,...LL]],[36,[.4,44,-10,2.3,...LL]]],
+    hits:[[9,13,[5,6],118,13,0,.9,{blunt:'kick',hy:104}],[24,28,[8,10],150,4,1,1.1]],lunge:[[21,9]]},
+  m_head:{name:'โขกหัวทลายฟ้า',end:46,k:.8, // steps inside the sword's reach, rears back and drives his forehead plate into the foe's face, then a rising cut while they reel
+    keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[5,[-.3,4,16,-.9,.7,.15,-.45,-.7]],[9,[-.35,0,18,-.9,.75,.2,-.5,-.75]],[12,[.95,10,24,-.6,.8,.25,-.55,-.8]],[17,[.6,10,22,-.7,.7,.2,-.5,-.7]],[22,[.2,16,26,-1.3,...LB]],[27,[.3,40,-24,2.6,...LL]],[36,[.3,40,-24,2.6,...LL]]],
+    hits:[[11,14,[6,7],82,3,0,1,{blunt:'head',hy:150,daze:18}],[25,29,[9,11],140,8,1,1.2]],lunge:[[4,7],[23,5]],fx(f,t){if(t===12)G.shake=Math.max(G.shake,4)}},
+  m_pommel:{name:'ด้ามพิฆาต',end:44,k:.8, // the reversed grip turns the pommel into a fist: a jab with the hilt, then the blade comes over the top
+    keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[5,[.05,0,-6,-1.57,...LB]],[9,[.3,46,-14,-1.57,...LL]],[13,[.25,40,-12,-1.57,...LL]],[17,[.1,10,-30,-3.1,...LB]],[21,[.45,40,10,-4.45,...LL]],[30,[.45,40,10,-4.45,...LL]]],
+    hits:[[8,11,[4,5],112,3,0,.8,{blunt:'pommel',hy:118,daze:8}],[19,23,[9,11],148,7,1,1.2]],lunge:[[7,5],[18,6]]},
   m_flash:{name:'ดาบแสงวาบ',end:40,k:.8, // sinks low with the blade drawn back, then is suddenly past the gap with the point already in
     keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[10,[.45,-2,30,-1.7,.95,.2,-.75,-1.1]],[13,[.5,52,4,1.57,1.05,.4,-.7,-.9]],[28,[.5,52,4,1.57,1.05,.4,-.7,-.9]]],
     hits:[[12,16,[10,13],196,7,1,1.2]],lunge:[[11,17]],fx(f,t){if(t===11){ufx.push(afterimages(f,f.x,f.x+f.s*150));sfx('dash')}}},
@@ -301,9 +310,9 @@ function mstPose(f,M){const K=M.keys,t=f.t;let i=0;while(i<K.length-1&&K[i+1][0]
   const [ta,a]=K[i],[tb,b]=K[Math.min(i+1,K.length-1)],u=tb>ta?Math.min(1,(t-ta)/(tb-ta)):1;return P(...a.map((v,j)=>v+(b[j]-v)*u))}
 function mstUpdate(f,o,M,held){
   if(!held){(M.lunge||[]).forEach(([t,v])=>{if(f.t===t)f.vx=f.s*v});(M.flip||[]).forEach(t=>{if(f.t===t)f.s=-f.s});if(M.fx)M.fx(f,f.t);
-    M.hits.forEach((h,i)=>{if(f.t===h[0]){f.hit=false;f.mh=i;sfx('slash',h[6]);const a=mstPose({t:h[0]},M),b=mstPose({t:h[1]},M);
+    M.hits.forEach((h,i)=>{if(f.t===h[0]){f.hit=false;f.mh=i;if(h[7]&&h[7].blunt){sfx('whiff');return}sfx('slash',h[6]);const a=mstPose({t:h[0]},M),b=mstPose({t:h[1]},M);
       fxs.push({ty:'arc',x:f.x+f.s*((a.gx+b.gx)/2+20),y:f.y-56+(a.gy+b.gy)/2,s:f.s,a0:a.sw,a1:b.sw,r:BLADE+12,col:f.col,sf:h[1]-h[0],aw:h[6],t:0,life:h[1]-h[0]+12})}})}
-  const h=M.hits[f.mh];if(h&&f.t>=h[0]&&f.t<=h[1]&&!f.hit)strike(f,o,{rg:h[3],dmg:[h[2][0]*MST_DMG,h[2][1]*MST_DMG],kb:h[4],hv:h[5],aw:h[6],B:[0,0,0,h[5]?.5:2.5]});
+  const h=M.hits[f.mh];if(h&&f.t>=h[0]&&f.t<=h[1]&&!f.hit)strike(f,o,{rg:h[3],dmg:[h[2][0]*MST_DMG,h[2][1]*MST_DMG],kb:h[4],hv:h[5],aw:h[6],B:[0,0,0,h[5]?.5:2.5],...(h[7]||{})});
   if(f.t>=M.end){if(f.p){const q=ST[f.stance||'chudan'][3];while(f.p.sw-q>Math.PI)f.p.sw-=TAU;while(q-f.p.sw>Math.PI)f.p.sw+=TAU}if(f.y>=GY)f.s=o.x>f.x?1:-1;idle(f)}}
 const ease=x=>1-Math.pow(1-Math.min(1,x),3);
 const active=f=>{const M=MST[f.st];if(M)return M.hits.some(h=>f.t>=h[0]&&f.t<=h[1]+1);const A=ATK[f.st];return !!A&&A.rg>0&&f.t>=A.w&&f.t<A.w+A.sf+2};
@@ -496,6 +505,7 @@ const SFX={
     tone(t+.05,'sine',1180,620,.6,.05,SFXG,1,.02);nz(t,{f:[[0,500],[.4,2200]],q:1.5,a:.12,d:.35,peak:.16,rev:1})},
   fogult(){const t=AC.currentTime;nz(t,{type:'lowpass',f:[[0,110],[1.2,420],[2.6,120]],q:.7,a:1,d:2,peak:.8,rev:1});nz(t+.3,{f:[[0,400],[1.3,1500],[2.6,500]],q:3,a:1,d:1.6,peak:.22,rev:1});
     [220,261.6,311.1,370].forEach((fr,k)=>tone(t+.2+k*.12,'sine',fr,fr*.985,2.2,.045,SFXG,1,.9));thump(t+.2,48,1.4,.7)},
+  smack(h){const t=AC.currentTime;thump(t,120,.2,.95);nz(t,{type:'lowpass',f:[[0,1800],[.12,300]],q:.8,d:.14,peak:.55});nz(t,{f:[[0,3000],[.05,1500]],q:1,d:.05,peak:.25});if(h)thump(t,60,.35,.7)},
   whiff(){const t=AC.currentTime;nz(t,{f:[[0,900],[.18,2200]],q:1.2,a:.04,d:.16,peak:.22})},
   rustle(){const t=AC.currentTime;for(let k=0;k<5;k++)nz(t+k*.05,{type:'bandpass',f:[[0,R(2500,5000)]],q:1.5,a:.02,d:.12,peak:.22})}
 };
@@ -559,23 +569,25 @@ function strike(f,o,A){
   }
   if((o.st==='block'||o.st==='parry')&&o.s===-f.s){
     const cx=o.x+o.s*34,cy=o.y-104;
-    const heavy=f.rage>0; // rage cuts are too heavy to deflect, and crush through a guard
+    const heavy=f.rage>0||!!A.blunt; // rage cuts, and a foot or a head driven into the guard, cannot be deflected and crush through it
     if(o.st==='block'&&o.t<=7&&!heavy){
       deflect(o,cx,cy);set(f,'recoil');f.dur=28;f.vx=-f.s*6;return;
     }
     const d=Math.max(1,Math.round(dmg*(heavy?.4:.15)));hurtHp(o,d,1);o.vx=f.s*A.kb*(heavy?1.8:.9);
-    if(heavy){sfx('clash');sparks(cx,cy,40,9);flashFx(cx,cy,80);pop(cx,cy-22,'ทะลวง!',f.col,1);set(o,'recoil');o.dur=20;G.shake=8}
+    if(heavy){sfx(A.blunt?'smack':'clash');sparks(cx,cy,40,9);flashFx(cx,cy,80);pop(cx,cy-22,A.blunt?'ทลายการ์ด!':'ทะลวง!',f.col,1);set(o,'recoil');o.dur=20;G.shake=8}
     else{sfx('block');sparks(cx,cy,24,6);pop(cx,cy-18,'ปัด','#fff3c2')}
     f.en=Math.min(100,f.en+dmg*2);o.en=Math.min(100,o.en+dmg*2);G.hitstop=5;G.shake=3;
     if(o.hp<=0)ko(f,o);return;
   }
-  const hx=o.x-f.s*10,hy=o.y-88;
+  const hx=o.x-f.s*10,hy=o.y-(A.hy||88);
   const crit=f.critNext||f.rage>0||Math.random()<.12,dd=crit?Math.round(dmg*R(2,3)):dmg;f.critNext=false;
-  sfx(crit?'crit':'hit',A.hv);hurtHp(o,dd,1);set(o,'hurt');o.vx=f.s*A.kb*(crit?1.6:1);if(A.hv||crit||o.y<GY)o.vy=crit?-7:-5;
+  sfx(A.blunt?'smack':crit?'crit':'hit',A.hv);if(A.blunt&&crit)sfx('crit');hurtHp(o,dd,1);set(o,'hurt');o.vx=f.s*A.kb*(crit?1.6:1);if(A.hv||crit||o.y<GY)o.vy=crit?-7:-5;
   burst(hx,hy,'#fff',10,5);burst(hx,hy,f.col,14,4);
   if(crit){const hl=Math.max(3,Math.round(dd*.3));healHp(f,hl);f.gh=Math.max(f.gh,f.hp);pop(f.x,f.y-150,'+'+hl,'#7dffa0',1);pop(hx,hy-30,(o.fireBody>0?Math.round(dd*ARMOR):dd)+'!','#ff2a2a',2);flashFx(hx,hy,110);burst(hx,hy,'#ff2a2a',26,7);G.hitstop=16;G.shake=16}
   else pop(hx,hy-14,'-'+(o.fireBody>0?Math.max(1,Math.round(dd*ARMOR))+' เกราะ':dd),'#fff');
-  slashFx(hx,hy,(A.B[3]>2?-.9:A.B[3]<.8?-1:.7)*f.s,f.col);
+  if(A.blunt){flashFx(hx,hy,58);burst(hx,hy,'#fff',8,6);sparks(hx,hy,14,6); // a bone-deep thud, no cut
+    if(A.daze&&o.st!=='ko'&&o.hp>0){set(o,'recoil');o.dur=A.daze;o.vx=f.s*A.kb*.6;pop(o.x,o.y-178,'มึน!','#ffe9a0',1);for(let i=0;i<5;i++)parts.push({x:o.x+R(-16,16),y:o.y-150,vx:R(-1.5,1.5),vy:-R(.5,1.5),life:RI(20,30),col:'#ffe9a0',r:R(2,3),fl:1})}}
+  else slashFx(hx,hy,(A.B[3]>2?-.9:A.B[3]<.8?-1:.7)*f.s,f.col);
   if(f.fireBlade>0)ignite(f,o,180);
   if(f.iceBlade>0)addFrost(f,o,1);
   if(!crit){G.hitstop=Math.round(4+4*(A.aw||1));G.shake=3+6*(A.aw||1)}
@@ -1462,7 +1474,7 @@ function brain(f,o){
     f.st='walk';f.wd=dir;f.cd=RI(10,30);return;
   }
   if(d<65&&r<.5){f.st='walk';f.wd=-dir;f.cd=RI(8,16);return}
-  if(r<f.agg&&f.ult==='pure'){const P2=[['m_twirl',.3],['m_back',.3],['m_spin',.3],['men',.1]]; // the forms are the point: plain cuts only now and then
+  if(r<f.agg&&f.ult==='pure'){const P2=[['m_twirl',.17],['m_back',.17],['m_spin',.14],['m_teep',.17],['m_head',.13],['m_pommel',.17],['men',.05]]; // the forms are the point: plain cuts only now and then
     let q=Math.random(),i=0;while(i<P2.length-1&&q>P2[i][1]){q-=P2[i][1];i++}atk(P2[i][0]);return}
   if(r<f.agg){
     const wt=f.pow>=1.1?[.15,.3,.25,.3]:f.spd>=3?[.5,.25,.15,.1]:[.35,.3,.2,.15],names=['flick','kesa','kiriage','men'];
@@ -2029,7 +2041,7 @@ const SKTXT={
   void:[['ฟันมิติ','ฟันจนอากาศตรงหน้าแตกร้าวเหมือนกระจก ศัตรูที่อยู่ในระยะโดนดาเมจและกระเด็น'],['ประตูมิติ','เปิดประตูมิติกลางระหว่างสองฝ่าย ดึงทั้งตัวเองและศัตรูหายไปจากสนามราว 1.5 วินาที ตอนกลับออกมาทั้งคู่กระเด็นไปคนละทาง แล้วสุ่ม 1 ใน 2 อย่าง: ฟื้นเลือดให้ตัวเอง หรือศัตรูโดนแรงบีบมิติเสียเลือด'],['ฉีกห้วงมิติ','ฟันมิติอย่างรุนแรงจนฉีกขาดเป็นช่องโหว่ของอวกาศ ศัตรูโดนกระหน่ำจากในรอยแยกหลายครั้งก่อนปิดท้ายด้วยแรงระเบิด']],
   clone:[['ล่องหน','หายตัวไปครู่หนึ่ง ระหว่างนั้นโดนโจมตีไม่ได้ แล้วโผล่ออกมาข้างหลังศัตรูพร้อมฟันสวนทันที'],['แยกเงา','หายตัวแล้วกลับมาพร้อมร่างแยก 1 ร่างที่อีกฝั่งของศัตรู ร่างแยกฟันได้เบากว่าร่างจริง (40%) โดนอะไรนิดเดียวก็สลาย อยู่ได้นานสุด 8 วินาที และศัตรูจะหันไปสู้กับร่างที่อยู่ใกล้ที่สุด'],['พันเงามายา','หายตัวแล้วกลับมาพร้อมร่างแยก 3 ร่างล้อมศัตรู ร่างแยกพุ่งฟันผ่านทีละร่าง ปิดท้ายด้วยร่างจริง จากนั้นร่างแยกอยู่ช่วยสู้ต่อ']],
   swarm:[['ภมรรุม','เรียกแมลง 3 ตัวออกมาบินวนรอบสังเวียน 2–4 วินาที แล้วค่อยบินไปรุมกัดศัตรูอีกราว 5 วินาที ใช้ซ้ำเพื่อเพิ่มแมลงได้เรื่อยๆ (กด 3 ครั้ง = 9 ตัว) ศัตรูที่ตั้งการ์ดหันหน้ารับจะปัดได้'],['เหล็กในพิฆาต','ง้างดาบแล้วพุ่งแทงเหมือนเหล็กในข้ามไปสุดสังเวียน ทะลุผ่านตัวศัตรู ทิ้งเงาตามหลังเป็นทาง ถ้าโดนศัตรูจะติดพิษ (ช้าลงหนัก ตีเบาลง 30% และเสียเลือดทีละน้อย) 3 วินาที'],['มหาฝูงภมร','ปล่อยแมลงอีก 10 ตัวขึ้นไปบินวนรอบสังเวียน รวมกับแมลงจากสกิล 1 ที่บินอยู่แล้ว จากนั้นฟันดาบสั่งการ แมลงทุกตัวพุ่งเข้ารุมกัดศัตรูพร้อมกัน']],
-  pure:[['ไร้เวท (ติดตัว)','ใช้สกิลและท่าไม้ตายไม่ได้เลยแม้แต่ท่าเดียว ไม่มีแถบมานา สู้ด้วยดาบล้วนๆ ตั้งแต่ต้นจนจบ จันทราสะท้อนก็ยืมอะไรจากเขาไม่ได้ ข้อเสียคือเป็นร่างมนุษย์ธรรมดา พลังชีวิตน้อยกว่าคนอื่นราว 13%'],['กายต้านเวท (ติดตัว)','ดาเมจที่ไม่ได้มาจากคมดาบ ทั้งสกิล ท่าไม้ตาย ไฟ พิษ หมอก และแมลง ลดลงเหลือครึ่งเดียว เกิดวงแสงซีดตรงจุดที่โดน'],['สุดยอดฝีมือ (ติดตัว)','ความดุดัน การป้องกัน การหลบหลีก ความเร็ว และพลังโจมตี สูงสุดทุกด้าน ใช้ดาบเหมือนเป็นส่วนหนึ่งของร่างกาย มีกระบวนท่าเฉพาะตัว 5 ท่า: ดาบหมุนวงจันทร์ (ควงดาบสองรอบแล้วแทง) ดาบเงาหลัง (สะบัดดาบจากหลังข้ามหัว) ดาบแสงวาบ (พุ่งแทงไกล) วงดาบรอบกาย (หมุนตัวฟัน) และพริบตาประหาร (พุ่งทะลุผ่านศัตรูไปอีกฝั่ง แล้วรอยดาบจึงปรากฏตามหลัง) ยามว่างยังควงดาบเล่นในมือ']],
+  pure:[['ไร้เวท (ติดตัว)','ใช้สกิลและท่าไม้ตายไม่ได้เลยแม้แต่ท่าเดียว ไม่มีแถบมานา สู้ด้วยดาบล้วนๆ ตั้งแต่ต้นจนจบ จันทราสะท้อนก็ยืมอะไรจากเขาไม่ได้ ข้อเสียคือเป็นร่างมนุษย์ธรรมดา พลังชีวิตน้อยกว่าคนอื่นราว 13%'],['กายต้านเวท (ติดตัว)','ดาเมจที่ไม่ได้มาจากคมดาบ ทั้งสกิล ท่าไม้ตาย ไฟ พิษ หมอก และแมลง ลดลงเหลือครึ่งเดียว เกิดวงแสงซีดตรงจุดที่โดน'],['สุดยอดฝีมือ (ติดตัว)','ความดุดัน การป้องกัน การหลบหลีก ความเร็ว และพลังโจมตี สูงสุดทุกด้าน ใช้ดาบเหมือนเป็นส่วนหนึ่งของร่างกาย มีกระบวนท่าเฉพาะตัว 8 ท่าที่ผสมดาบเข้ากับร่างกาย: ถีบยอดหน้า (ถีบกระเด็นแล้วตามฟัน) โขกหัวทลายฟ้า (โขกจนมึนแล้วฟันเสย) ด้ามพิฆาต (กระแทกด้วยด้ามแล้วฟันข้ามหัว) ดาบหมุนวงจันทร์ (ควงดาบสองรอบแล้วแทง) ดาบเงาหลัง (สะบัดดาบจากหลังข้ามหัว) ดาบแสงวาบ (พุ่งแทงไกล) วงดาบรอบกาย (หมุนตัวฟัน) และพริบตาประหาร (พุ่งทะลุผ่านศัตรูไปอีกฝั่ง แล้วรอยดาบจึงปรากฏตามหลัง) ยามว่างยังควงดาบเล่นในมือ']],
   mist:[['ม่านหมอกพราง','ปล่อยหมอกพิษหนาห่อหุ้มตัวเองราว 3 วินาที ตัวจางหายเข้าไปในหมอก ศัตรูที่อยู่ใกล้จะสำลักพิษเสียเลือดต่อเนื่องและติดพิษ ส่วนเลือดที่หมอกดูดมาจะฟื้นเลือดให้ตัวเอง ศัตรูมองไม่ค่อยเห็น ตั้งการ์ดรับไม่ทัน และฟันหรือใช้สกิลใส่พลาดราวครึ่งหนึ่ง'],['หมอกมายาสับสน','ปล่อยก้อนหมอกลอยไล่ไปครอบหัวศัตรู ถ้าโดน ศัตรูจะติดพิษ 1.5 วินาที (ช้าลงหนัก ตีเบาลง 30% เสียเลือดทีละน้อย) และสับสนราว 3.5 วินาที เดินผิดทาง หันฟันผิดด้าน และตั้งการ์ดพลาดบ่อย'],['ทมิฬหมอกครอบพิภพ','หมอกทมิฬท่วมทั้งสังเวียน เงาดาบพุ่งออกจากหมอกเฉือนศัตรูหลายครั้ง จากนั้นหมอกยังปกคลุมอยู่ราว 10 วินาที ศัตรูช้าลงอย่างมาก และถูกผนึก ใช้สกิลและท่าไม้ตายไม่ได้']],
   mimic:[['เงาสะท้อน','สุ่มยืมสกิล 1 ของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ'],['เงาสะท้อนคู่','สุ่มยืมสกิล 2 ของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ'],['จันทร์สะท้อนพลัง','สุ่มยืมท่าไม้ตายของนักดาบคนอื่นมาใช้ ท่าที่ยืมมาจะเป็นสีขาว-ดำ']]
 };
