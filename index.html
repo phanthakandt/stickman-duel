@@ -2091,14 +2091,11 @@ function drawFighter(f){
       ctx.beginPath();ctx.moveTo(hx-s*4,hy-12);ctx.bezierCurveTo(hx-s*(10+sw),hy-20-u*10,hx+s*(6-sw),hy-28-u*18,hx-s*(8+sw*.5),hy-34-u*26);ctx.stroke()}ctx.restore()}
   if(f.acc==='orbit'){ctx.strokeStyle=f.col+'77';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(hx,hy-4,19,6,-.15*s,0,7);ctx.stroke();for(let k=0;k<2;k++){const a=G.f*.06+k*Math.PI;ctx.fillStyle=flash?'#fff':k?'#ffffff':f.col;ctx.beginPath();ctx.arc(hx+Math.cos(a)*19,hy-4+Math.sin(a)*6-Math.cos(a)*2*s,2.4,0,7);ctx.fill()}}
   if(f.acc==='icicle'){[[-9,-6,-2.4,13],[-12,2,-2.0,11],[-4,-12,-2.8,10]].forEach(([dx,dy,a,l])=>{ctx.save();ctx.translate(hx+s*dx,hy+dy);ctx.rotate(a*s);ctx.beginPath();ctx.moveTo(-3,0);ctx.lineTo(0,-l);ctx.lineTo(3,0);ctx.closePath();ctx.fillStyle=flash?'#fff':f.col;ctx.fill();ctx.strokeStyle=rim;ctx.lineWidth=1.5;ctx.stroke();ctx.restore()})}
-  if(f.acc==='clock'){ctx.save(); // his face is a clock: violet dial, twelve marks, a short hour hand and a long minute hand forever turning
-    const cg=ctx.createRadialGradient(hx-3,hy-4,1,hx,hy,12.5);cg.addColorStop(0,flash?'#fff':'#e2b8ff');cg.addColorStop(.55,flash?'#fff':f.col);cg.addColorStop(1,flash?'#fff':f.dark);
-    ctx.fillStyle=cg;ctx.beginPath();ctx.arc(hx,hy,12.5,0,TAU);ctx.fill();ctx.shadowColor=f.col;ctx.shadowBlur=flash?0:10;ctx.strokeStyle='#f3e2ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(hx,hy,10.8,0,TAU);ctx.stroke();ctx.shadowBlur=0;
-    ctx.fillStyle='#ffffff';for(let k=0;k<12;k++){const an=k/12*TAU,q=k%3===0;ctx.beginPath();ctx.arc(hx+Math.sin(an)*8.6,hy-Math.cos(an)*8.6,q?1.3:.7,0,TAU);ctx.fill()}
+  if(f.acc==='clock'){ctx.save(); // his face is a plain violet clock: just a short hour hand and a long minute hand, forever turning
+    ctx.fillStyle=flash?'#fff':f.col;ctx.beginPath();ctx.arc(hx,hy,12.5,0,TAU);ctx.fill();
     const mn=(G.f*.045+f.id*2)*(f.st==='ko'?0:1),hr=mn/12+1.1;ctx.lineCap='round';ctx.strokeStyle='#120a07';
-    ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.sin(hr)*5.2,hy-Math.cos(hr)*5.2);ctx.stroke();
-    ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx-Math.sin(mn)*1.5,hy+Math.cos(mn)*1.5);ctx.lineTo(hx+Math.sin(mn)*9,hy-Math.cos(mn)*9);ctx.stroke();
-    ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(hx,hy,1.6,0,TAU);ctx.fill();ctx.restore()}
+    ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.sin(hr)*5.5,hy-Math.cos(hr)*5.5);ctx.stroke();
+    ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.sin(mn)*9.5,hy-Math.cos(mn)*9.5);ctx.stroke();ctx.restore()}
   if(f.frost>0){const sc=f.frostSrc&&f.frostSrc.ult==='mimic'?'#dddddd':(f.frostSrc||f).col;for(let i=0;i<FROST_MAX;i++){const px=hx+(i-(FROST_MAX-1)/2)*12,py=hy-30;ctx.beginPath();ctx.moveTo(px,py-6);ctx.lineTo(px+4,py);ctx.lineTo(px,py+6);ctx.lineTo(px-4,py);ctx.closePath();
     ctx.fillStyle=i<f.frost?sc:'#0008';ctx.fill();ctx.strokeStyle=i<f.frost?'#fff':sc+'88';ctx.lineWidth=1.2;ctx.stroke()}}
   if(f.shield>0){const sa=Math.min(1,f.shieldT/30);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=sa*(.55+.2*Math.sin(G.f*.25));ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.shadowColor=f.col;ctx.shadowBlur=18;
