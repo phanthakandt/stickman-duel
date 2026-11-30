@@ -384,7 +384,7 @@ function initAudio(){
 /* iPhone: after switching apps the sound engine can come back 'interrupted', or claim to be running while silent.
    So once the page has been hidden, the first tap after coming back throws the old engine away and builds a new one
    (a new engine is only allowed to play when it is made inside a tap) */
-function rebuildAudio(){try{AC.close()}catch(e){}AC=null;clearInterval(musIv);mNext=0;initAudio()}
+function rebuildAudio(){try{AC.close()}catch(e){}AC=null;clearInterval(musIv);mNext=0;droneOn=0;for(const k in lastPlay)delete lastPlay[k];initAudio()} // the new engine's clock starts again at zero: forget the old one's times
 function wakeAudio(){if(AC&&AC.state!=='running'&&AC.state!=='closed'){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}}
 const recBusy=()=>typeof REC!=='undefined'&&REC&&REC.mr;
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){if(!recBusy()){audHid=true;AC.suspend().catch(()=>{})}}else wakeAudio()});
@@ -543,7 +543,7 @@ const SFX={
   whiff(){const t=AC.currentTime;nz(t,{f:[[0,900],[.18,2200]],q:1.2,a:.04,d:.16,peak:.22})},
   rustle(){const t=AC.currentTime;for(let k=0;k<5;k++)nz(t+k*.05,{type:'bandpass',f:[[0,R(2500,5000)]],q:1.5,a:.02,d:.12,peak:.22})}
 };
-function sfx(n,...a){if(!AC||!SND.on||document.hidden)return;const now=AC.currentTime;if(lastPlay[n]&&now-lastPlay[n]<.035)return;lastPlay[n]=now;try{SFX[n](...a)}catch(e){}}
+function sfx(n,...a){if(!AC||!SND.on||document.hidden)return;const now=AC.currentTime;if(lastPlay[n]&&now>=lastPlay[n]&&now-lastPlay[n]<.035)return;lastPlay[n]=now;try{SFX[n](...a)}catch(e){}}
 /* music: taiko + plucked "in" scale over a drone */
 const SCALE=[293.66,311.13,392,440,466.16,587.33,622.25,783.99];let mNext=0,mStep=0,mNote=3,droneOn=0;
 function pluck(t,f){const o=AC.createOscillator(),o2=AC.createOscillator();o.type='sawtooth';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*1.002;
