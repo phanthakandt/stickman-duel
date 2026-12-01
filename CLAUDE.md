@@ -18,6 +18,8 @@
 2. ตรวจ syntax: `for f in js/engine/*.js js/fighters/*.js js/main.js; do node --check $f; done`
 3. ทดสอบในเบราว์เซอร์ (Playwright) ต้องไม่มี pageerror: `NODE_PATH=<ที่ติดตั้ง playwright-core>/node_modules node tools/browser-test.js`
    (ติดตั้งครั้งเดียวนอก repo: `npm i --prefix <โฟลเดอร์ชั่วคราว> playwright-core` ใช้ Chrome ที่มีในเครื่อง)
+   - งานที่แก้แค่ UI (index.html, CSS, ui.js ส่วนหน้าจอ, SVG) ใช้ `--ui` พอ: ตรวจหน้าจอและเล่นจริงผ่านปุ่ม ข้ามการไล่ใช้ไม้ตายทุกตัว (ราว 1–2 นาที)
+   - งานที่แตะโค้ดเกม (engine/fighters) ต้องรันเต็มชุด ไม่ใส่ `--ui`
 4. รวมไฟล์เดียว: `node tools/bundle.js` → `dist/stickman-duel.html`
 5. commit แล้ว push ทั้ง main และ gh-pages: `git push origin main main:gh-pages`
 6. รอ workflow **pages build and deployment** ของ commit นั้นให้เสร็จ (`gh run list --workflow pages-build-deployment` แล้ว `gh run watch <id>`)

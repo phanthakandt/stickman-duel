@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* ทดสอบเกมในเบราว์เซอร์จริง (Chrome headless ผ่าน playwright-core)
-   node tools/browser-test.js [ไฟล์ html ...]      ค่าเริ่มต้น: index.html และ dist/stickman-duel.html
+   node tools/browser-test.js [--ui] [ไฟล์ html ...]      ค่าเริ่มต้น: index.html และ dist/stickman-duel.html
+   --ui  ตรวจแค่หน้าจอ + เล่นจริงผ่านปุ่ม ข้ามการไล่ใช้ไม้ตายทุกตัว (ใช้กับงานที่แก้แค่ UI/HTML/CSS ราว 1–2 นาที)
    ต้องมี playwright-core (ไม่ได้อยู่ใน repo): ติดตั้งไว้ที่ไหนก็ได้ แล้วชี้ NODE_PATH ไปที่ node_modules นั้น เช่น
      npm i --prefix /tmp/pw playwright-core   แล้ว   NODE_PATH=/tmp/pw/node_modules node tools/browser-test.js
    ใช้ Chrome ที่ติดตั้งในเครื่อง (channel 'chrome'); ตั้ง PW_CHANNEL=msedge เพื่อใช้ Edge แทน
@@ -13,7 +14,8 @@
 const path = require('path'), os = require('os'), fs = require('fs');
 const { chromium } = require('playwright-core');
 const ROOT = path.join(__dirname, '..');
-const files = process.argv.slice(2).length ? process.argv.slice(2) : ['index.html', 'dist/stickman-duel.html'];
+const args = process.argv.slice(2), UI = args.includes('--ui'), named = args.filter(a => a !== '--ui');
+const files = named.length ? named : ['index.html', 'dist/stickman-duel.html'];
 const SHOTS = process.env.SHOTS || path.join(os.tmpdir(), 'stickman-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const url = f => 'file:///' + path.resolve(ROOT, f).replace(/\\/g, '/');
@@ -196,6 +198,10 @@ async function gameplay(browser, file, names) {
   const ph = await page.evaluate('G.phase');
   ok(ph === 'fight' || ph === 'ult' || ph === 'ko', `เล่นจริงผ่านปุ่ม เริ่มสู้ ได้ (phase=${ph})`);
   await page.screenshot({ path: path.join(SHOTS, `${path.basename(file, '.html')}-fight.png`) });
+  if (UI) { // --ui: the ultimate sweep below only matters when game code changed
+    ok(!errs.length, 'ไม่มี pageerror / console error ตลอดการเล่น' + (errs.length ? '\n    ' + errs.slice(0, 10).join('\n    ') : ''));
+    await page.close(); return;
+  }
   // then the engine driven fast
   const kits = await page.evaluate(INSTALL), noUlt = [];
   for (let i = 0; i < kits.length; i++) {
