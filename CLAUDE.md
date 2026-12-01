@@ -25,7 +25,7 @@
 
 ## โครงสร้างไฟล์
 ```
-index.html               HTML + CSS + <script src> ตามลำดับ (ลำดับสำคัญ ห้ามสลับ)
+index.html               HTML + CSS ของทุกหน้าจอ (ตาม docs/mockup/) + <script src> ตามลำดับ (ลำดับสำคัญ ห้ามสลับ)
 js/engine/core.js        ค่าคงที่ ผืนผ้าใบ ฉากหลัง ระบบลงทะเบียน (defineFighter, addHook, defineState) resetF ท่าทาง ท่าฟันพื้นฐาน (ATK) และ forms
 js/engine/audio.js       Web Audio: ตัวช่วยสังเคราะห์เสียง เสียงกลางใน SFX ดนตรี และ sfx()
 js/engine/fx.js          อนุภาค ตัวเลขเด้ง ข้อความ เส้นแสง เอฟเฟกต์ที่ใช้ร่วมกัน ระบบวาดขาวดำของท่าที่ถูกยืม (monoRun, monoLayer, monoBuffed)
@@ -36,10 +36,10 @@ js/engine/physics.js     update() ของนักดาบต่อเฟร�
 js/engine/draw.js        drawFighter (วาดเป็นชั้น) HUD ป้ายท่าไม้ตาย render()
 js/engine/tournament.js  โหมดไล่ล้มทุกตัวและทัวร์นาเมนต์
 js/fighters/<key>.js     หนึ่งตัวละครหนึ่งไฟล์ ชื่อไฟล์ = key ของท่าไม้ตาย โหลดตามลำดับ id
-js/engine/ui.js          หน้าเว็บรอบสนาม หน้าเลือกตัว ไอคอน/คำอธิบายสกิล เสียง อัดคลิป game loop
+js/engine/ui.js          หน้าจอทั้งหมด (หน้าแรก เลือกนักดาบ ต่อสู้ เมนูหยุด ตั้งค่า ตารางทัวร์) คำอธิบายสกิล ระดับเสียง เต็มจอ อัดคลิป game loop
 js/main.js               ตรวจว่า ROSTER ครบทุก id เริ่มเกม และห่อ strike/skillHit/ultHit ให้รู้ผู้ตี (HITBY) — ต้องโหลดเป็นไฟล์สุดท้าย
 tools/sim.js             จำลองการแข่งแบบ headless (ใช้วัดอัตราชนะ และเทียบผลกับ baseline)
-tools/baseline/*.json    ผลจำลองอ้างอิง (6775c06 = ก่อนแยกไฟล์)
+tools/baseline/*.json    ผลจำลองอ้างอิง (6775c06 = ก่อนแยกไฟล์ · c8c47a2 = หลังย้อนพฤกษา ใช้เทียบงานที่ไม่ควรเปลี่ยนผลเกม)
 tools/bundle.js          รวมทุกไฟล์เป็น dist/stickman-duel.html ไฟล์เดียว
 tools/browser-test.js    ทดสอบใน Chrome headless
 ```
@@ -113,7 +113,7 @@ tools/browser-test.js    ทดสอบใน Chrome headless
 - [ ] สถานะใหม่ใส่ใน `state` hook ใหม่ใส่ลำดับที่ไม่ชนกับตาราง
 - [ ] อัตราชนะราว 50%: `node tools/sim.js 4 <id>` (ทุกคู่: `node tools/sim.js 4`)
 - [ ] แก้จำนวนนักดาบใน README
-- [ ] ตรวจหน้าเลือกตัวบนเดสก์ท็อป (แถวละ 5) และ iPhone ด้วย `tools/browser-test.js` แล้วดูภาพ
+- [ ] ตรวจหน้าเลือกนักดาบบนเดสก์ท็อปและ iPhone แนวนอน (แถวละ 6) ด้วย `tools/browser-test.js` แล้วดูภาพ
 
 ## การตัดสินใจของผู้ใช้ที่ต้องเคารพ
 - ไม่ nerf **นทีสมุทร**, **เทวาพิพากษ์**, **วัชระไร้เวท**, **จันทราสะท้อน**

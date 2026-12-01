@@ -1,168 +1,331 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ศึกสติ๊กแมน</title>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16110e">
+<title>Sword Saint · ศึกสติ๊กแมน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: arcade night, loud but tidy, watcher's seat
-   IDEA: a dojo match at dusk you watch like an arcade cabinet attract mode
-   PICTURE: the canvas arena itself, sunset dojo, two glowing stickmen
-   COLOUR and TYPE: warm charcoal, ember red vs water blue, gold accent; Bungee + Kanit
-   LAYOUT: modest title, arena, controls, fighter cards, round log */
-:root{color-scheme:dark;--bg:#16110e;--panel:#221a15;--line:#3d2d22;--ink:#f6eadb;--mute:#b9a796;--gold:#ffc94a}
+/* Sword Saint: Path of Blades: every screen follows docs/mockup/*.dc.html (landscape 1280×720)
+   screens: หน้าแรก → เลือกนักดาบ (ตามโหมด) → ต่อสู้ → เมนูหยุด · ตั้งค่า · ตารางทัวร์นาเมนต์ · หน้าหมุนจอ */
+:root{color-scheme:dark;--bg:#16110e;--panel:#221a15;--line:#3d2d22;--ink:#f6eadb;--mute:#b9a796;--gold:#ffc94a;--gold2:#8a5a12;
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Kanit,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,12px) 48px}
-h1{font:700 clamp(28px,4vw,42px)/1.05 Kanit,sans-serif;margin:0 0 4px;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
-.stage{border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px var(--line),0 24px 60px #000a;background:#000}
-/* during a fight the arena never grows taller than the screen, so the whole match and its controls fit (iPad landscape) */
-body:not(.picking) .stage{max-width:max(560px,calc((100vh - 96px)*16/9));max-width:max(560px,calc((100dvh - 96px)*16/9));margin-inline:auto}
-body:not(.picking) .bar{max-width:max(560px,calc((100dvh - 96px)*16/9));margin-inline:auto}
-.stage:fullscreen{max-width:none!important;width:100vw;height:100vh;border-radius:0;display:flex;align-items:center;justify-content:center;box-shadow:none}
-.stage:-webkit-full-screen{max-width:none!important;width:100vw;height:100vh;border-radius:0;display:flex;align-items:center;justify-content:center;box-shadow:none}
-.stage:fullscreen #cv{width:min(100vw,calc(100vh*16/9));height:auto}
-.stage:-webkit-full-screen #cv{width:min(100vw,calc(100vh*16/9));height:auto}
-#fsx{display:none;position:absolute;top:10px;right:10px;min-height:40px;padding:0 14px;font-size:14px;opacity:.8}
-.stage:fullscreen #fsx,.stage:-webkit-full-screen #fsx{display:block}
-#cv{display:block;width:100%;aspect-ratio:16/9}
-#sel{position:relative;padding:clamp(14px,2.5vw,28px);background:radial-gradient(ellipse at 50% 0,#5a2a22,#16110e 70%);display:grid;gap:14px}
-#sel[hidden]{display:none}
-.stage{position:relative}
-#ready{display:none!important;position:absolute;right:14px;bottom:14px;gap:6px;justify-items:end;pointer-events:none}
-.stage:fullscreen #ready:not([hidden]),.stage:-webkit-full-screen #ready:not([hidden]){display:grid!important}
-#ready #go{min-height:48px;padding:0 26px;font-size:20px;animation:none}
-#ready[hidden]{display:none}
-#ready p:empty{display:none}
-#ready p{margin:0;font-weight:600;color:#fff;text-shadow:0 2px 0 #120a07,0 0 12px #000}
-#go{pointer-events:auto;min-height:58px;padding:0 44px;font:700 clamp(20px,3vw,28px) Kanit,sans-serif;background:var(--gold);color:#1a120c;border:3px solid #120a07;border-radius:14px;box-shadow:0 6px 0 #8a5a12,0 12px 30px #000a;animation:bob 1.4s ease-in-out infinite}
-#go:active{transform:translateY(4px);box-shadow:0 2px 0 #8a5a12}
-@keyframes bob{50%{transform:translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){#go{animation:none}}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
-.slot{background:#0007;border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:76px;text-align:left;display:grid;gap:0;align-content:center}
-.slot.act{border-color:var(--gold);box-shadow:0 0 0 4px #ffc94a2a}
-.slot small{color:var(--mute);font-size:13px;font-weight:400}
-.slot b{font:700 clamp(20px,3vw,28px)/1.15 Kanit,sans-serif}
-.slot.r{text-align:right}
-.vsx{font:clamp(24px,4vw,40px) Bungee,sans-serif;color:var(--gold);text-shadow:0 3px 0 #120a07}
-.hint{margin:0;text-align:center;color:var(--mute)}
-.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(min-width:1001px){.roster{grid-template-columns:repeat(5,minmax(0,1fr))}.roster .ch .n{font-size:17px}.roster .ch{grid-template-columns:1fr;justify-items:center;text-align:center;padding:10px 12px 12px}.roster .ch .ms{width:100%;text-align:left}}
-@media(max-width:1000px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ch{position:relative;background:#221a15;border:2px solid var(--line);border-radius:12px;padding:8px 12px 10px 6px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;text-align:left;font-weight:400;min-height:0}
-.ch.p0,.ch.p1{border-color:currentColor}
-.ch canvas{display:block;width:104px;height:130px}
-.ch .n{font:700 20px/1.1 Kanit,sans-serif}
-.ch .d{font-size:13px;color:var(--mute);line-height:1.35}
-.ch .tag{position:absolute;top:6px;right:8px;font:11px Bungee,sans-serif;padding:3px 7px;border-radius:6px;background:var(--gold);color:#1a120c}
-.sks{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
-@media(min-width:1001px),(max-width:520px){.sks{justify-content:center}}
-.sk{display:grid;justify-items:center;gap:1px;font-size:10px;line-height:1.1;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sk{min-width:36px}.sk i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0009;border:2px solid #ffffff33;color:var(--c)}
-.sk.u i{border-color:var(--gold);box-shadow:0 0 0 2px #ffc94a33}
-.sk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sk.open i,.sk:focus-visible i{background:var(--c);color:#120a07;border-color:var(--c)}
-.sk:focus-visible{outline:none}
-@media(hover:hover){.sk:hover i{border-color:var(--c)}}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Kanit,system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,.btn{font:600 16px Kanit,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--panel);color:var(--ink);
+  box-shadow:0 0 0 2px var(--line);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(hover:hover){button:not(:disabled):hover,.btn:hover{box-shadow:0 0 0 2px var(--gold)}}
+button:disabled{cursor:default;opacity:.55}
+button.on,button[aria-pressed="true"].seg{background:var(--ink);color:#1a120c;box-shadow:0 0 0 2px var(--ink)}
+.gold,.gold:disabled{background:var(--gold);color:#1a120c;box-shadow:0 0 0 3px var(--gold2)}
+@media(hover:hover){.gold:not(:disabled):hover{box-shadow:0 0 0 3px #fff3}}
+.deep{background:var(--bg)}
+.soon{font:600 12px Kanit,sans-serif;padding:1px 9px;border-radius:999px;background:var(--bg);color:var(--gold);box-shadow:0 0 0 1px var(--line);white-space:nowrap}
+canvas,.hero,.arena{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* ---------- a screen: fills the window, padded clear of the iPhone notch and home bar ---------- */
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;gap:16px;overflow:hidden;
+  padding:max(20px,var(--st)) max(32px,var(--sr)) max(20px,var(--sb)) max(32px,var(--sl))}
+.hd{display:flex;align-items:center;gap:16px;flex:none}
+.hd h1{margin:0;font:700 26px/1.1 Kanit,sans-serif}
+.hd small{display:block;font-size:14px;color:var(--mute)}
+.hd .end{margin-left:auto}
+.back{width:44px;padding:0;flex:none}
+.back svg{width:22px;height:22px}
+.note{margin:0;font-size:13px;color:var(--mute)}
+
+/* ---------- หน้าแรก ---------- */
+#home{background:var(--bg);justify-content:space-between;gap:12px;padding-left:max(clamp(24px,5.6vw,72px),var(--sl));padding-top:max(clamp(16px,7.8vh,56px),var(--st));padding-bottom:max(clamp(16px,7.8vh,56px),var(--sb))}
+.hero{position:absolute;top:0;left:1.9%;width:100%;height:100%;pointer-events:none}
+.logo{position:relative;display:flex;flex-direction:column;gap:6px}
+.logo .l1{font:clamp(40px,10.6vh,76px)/.95 Bungee,sans-serif;letter-spacing:1px}
+.logo .l2{font:clamp(16px,3.3vh,24px) Bungee,sans-serif;color:var(--gold);letter-spacing:3px}
+.logo .l3{font-size:clamp(14px,2.5vh,18px);color:var(--mute)}
+.menu{position:relative;display:flex;flex-direction:column;gap:12px;width:min(440px,44vw)}
+.menu button:disabled{opacity:1;color:var(--mute)}
+.menu .path{flex-direction:column;align-items:flex-start;gap:2px;padding:clamp(10px,2.5vh,18px) 24px;text-align:left;box-shadow:0 0 0 3px var(--gold2),0 14px 30px #000a}
+.menu .path:disabled{background:#b8902f;color:#1a120c}
+.menu .path .t{font-size:clamp(22px,4.2vh,30px);font-weight:700;line-height:1.1;display:flex;align-items:center;gap:10px}
+.menu .path .s{font-size:15px;font-weight:400;color:#4a3010}
+.menu .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.menu .three button{font-size:17px;padding:0 8px;min-height:clamp(44px,7vh,52px)}
+.menu .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu .two button{justify-content:space-between;padding:0 16px;font-weight:400}
+.menu .two svg{width:20px;height:20px}
+@media(max-height:500px){.menu .path .s{display:none}.menu{gap:8px}.menu .three,.menu .two{gap:8px}}
+
+/* ---------- เลือกนักดาบ / เตรียมแข่ง ---------- */
+#sel{background:radial-gradient(ellipse at 50% 0,#3a1d17,#16110e 70%)}
+.selBody{display:flex;gap:24px;flex:1;min-height:0}
+.roster{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-content:start;overflow-y:auto;padding:3px;margin:-3px;scrollbar-width:thin}
+.ch{position:relative;flex-direction:column;gap:2px;padding:6px 4px 8px;border-radius:12px;background:var(--panel);min-height:118px;font-weight:600}
+.ch canvas{display:block;width:64px;height:80px}
+.ch .n{font-size:13px;line-height:1.15;text-align:center;color:var(--ink)}
+.ch .tag{position:absolute;top:5px;right:5px;font-size:11px;font-weight:700;padding:0 7px;border-radius:999px;background:var(--c);color:#120a07}
+.ch.pk{box-shadow:0 0 0 3px var(--c)}
+.ch.cur{background:var(--line)}
+.ch.cur:not(.pk){box-shadow:0 0 0 3px var(--ink)}
+.side{width:380px;flex:none;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:18px;background:var(--panel);box-shadow:0 0 0 2px var(--line);min-height:0}
+.sideScroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;margin:-4px;padding:4px}
+.sideFoot{flex:none;display:flex;flex-direction:column;gap:10px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.slot{flex-direction:column;align-items:flex-start;gap:0;padding:6px 12px;min-height:56px;background:var(--bg)}
+.slot.r{align-items:flex-end}
+.slot small{color:var(--mute);font-size:12px;font-weight:400}
+.slot b{font-size:17px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.act{box-shadow:0 0 0 3px var(--gold)}
+.slot:disabled{opacity:.7}
+.vsx{font:22px Bungee,sans-serif;color:var(--gold)}
+.who{display:flex;align-items:flex-start;gap:14px}
+.who>div{flex:1}
+.who canvas{width:80px;height:100px;flex:none}
+.who b{display:block;font-size:26px;line-height:1.1}
+.who span{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.sks{display:flex;flex-direction:column;gap:8px}
+.skr{justify-content:space-between;min-height:44px;padding:0 12px;border-radius:10px;background:var(--bg);box-shadow:none;font-weight:600;text-align:right}
+.skr span{color:var(--mute);font-size:14px;font-weight:400;flex:none}
+.skr.open,.skr[aria-expanded="true"]{box-shadow:0 0 0 2px var(--c)}
+.ms{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:0 8px;margin-top:6px;line-height:1.25;align-items:center;font-size:12px;color:var(--mute)}
+.meter{height:6px;background:#0007;border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px}
+.hint{margin:0;font-size:13px;color:var(--mute)}
+.grp{display:flex;align-items:center;gap:8px}
+.grp>span{font-size:14px;color:var(--mute);flex:none;min-width:5.2em}
+.grp button{flex:1;padding:0 6px;background:var(--bg)}
+.grp button.on{background:var(--ink)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.duo button{background:var(--bg);padding:0 8px}
+.big{min-height:56px;font-size:22px;font-weight:700;border-radius:14px}
+#sel[data-mode="tourney"] .vs,#sel[data-mode="tourney"] #info{display:none}
+#sel:not([data-mode="tourney"]) #tnBox,#sel:not([data-mode="tourney"]) #tnRnd{display:none}
+#tnBox{display:flex;flex-direction:column;gap:10px}
+.bracket{overflow:auto;-webkit-overflow-scrolling:touch;background:#0006;border-radius:12px;padding:10px;box-shadow:0 0 0 2px var(--line)}
+.bracket svg{display:block;height:auto;margin-inline:auto}
+#tnPrev svg{min-width:0!important;width:100%!important}
+@media(max-height:560px),(max-width:980px){
+  .scr{gap:10px;padding-top:max(12px,var(--st));padding-bottom:max(12px,var(--sb));padding-left:max(16px,var(--sl));padding-right:max(16px,var(--sr))}
+  .hd h1{font-size:21px}.hd small{font-size:13px}
+  .selBody{gap:14px}
+  .side{width:300px;padding:12px;gap:8px;border-radius:14px}
+  .roster{gap:8px}
+  .ch{min-height:0;padding:4px 2px 6px}.ch canvas{width:48px;height:60px}.ch .n{font-size:12px}
+  .who canvas{width:56px;height:70px}.who b{font-size:21px}
+  .big{min-height:48px;font-size:19px}
+  .sideFoot{gap:8px}
+}
+
+/* ---------- ต่อสู้: the arena keeps 16:9 and fits the window; HUD lives in the canvas ---------- */
+#fight{background:#000;align-items:center;justify-content:center;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+.arena{position:relative;width:min(100%,calc((100vh - var(--st) - var(--sb))*16/9));width:min(100%,calc((100dvh - var(--st) - var(--sb))*16/9));aspect-ratio:16/9;max-height:100%}
+#cv{display:block;width:100%;height:100%}
+.fab{position:absolute;right:clamp(10px,1.6%,20px);bottom:clamp(10px,2.8%,20px);display:flex;align-items:center;gap:10px}
+.ico{width:52px;height:52px;padding:0;border-radius:50%;background:#16110ecc}
+.ico svg{width:20px;height:20px}
+#rec i{width:18px;height:18px;border-radius:50%;background:#e0142e}
+#rec.on i{border-radius:3px;width:16px;height:16px}
+#rec.on{box-shadow:0 0 0 2px #e0142e}
+#rec.arm{animation:armBlink 1.2s ease-in-out infinite}@keyframes armBlink{50%{box-shadow:0 0 0 2px #e0142e}}
+#recT{padding:4px 12px;border-radius:999px;background:#16110ecc;font-size:13px;color:#ff8a9a;font-variant-numeric:tabular-nums}
+#act{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 140px)}
+#act.ready{bottom:22%}
+#act p{margin:0;padding:6px 14px;border-radius:999px;background:#16110ecc;font-weight:600;text-align:center}
+#act p:empty{display:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.acts button{background:#16110eee}
+.acts .gold{min-height:56px;padding:0 40px;font-size:22px;font-weight:700;border-radius:14px;background:var(--gold)}
+@media(max-height:500px){#act{gap:6px}.acts .gold{min-height:48px;font-size:19px;padding:0 28px}.ico{width:46px;height:46px}}
+
+/* ---------- เมนูหยุด และกล่องคลิป: a dialog over a dark veil ---------- */
+.veil{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:#0b0705d9;
+  padding:max(12px,var(--st)) max(12px,var(--sr)) max(12px,var(--sb)) max(12px,var(--sl))}
+.dlg{position:relative;width:min(460px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:28px;border-radius:20px;background:var(--panel);box-shadow:0 0 0 2px var(--line),0 30px 80px #000c}
+.dlg h2{margin:0;font:700 30px/1.1 Kanit,sans-serif}
+.dlg .sub{margin:-6px 0 0;font-size:14px;color:var(--mute)}
+.dlg .row{min-height:48px;justify-content:flex-start;padding:0 16px;background:var(--bg);font-size:17px;font-weight:400}
+.spd{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:var(--bg)}
+.spd>span{font-size:14px;color:var(--mute)}
+.spd>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pmA,.pmB{display:flex;flex-direction:column;gap:12px}
+@media(max-height:500px){
+  .dlg{padding:16px 18px;gap:8px}.dlg h2{font-size:24px}
+  #pm .dlg{width:min(640px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+  #pm .dlg>h2,#pm .dlg>.sub{grid-column:1/-1}.pmA,.pmB{gap:8px}
+  .dlg .big{min-height:48px}.dlg .row{min-height:44px}
+}
+#clipBox video{width:100%;max-height:46vh;border-radius:10px;background:#000}
+#clipBox .acts{justify-content:flex-start}
+
+/* ---------- ตั้งค่า ---------- */
+#set{background:var(--bg)}
+.setGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-content:start;padding:2px;margin:-2px}
+.setGrid section{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:16px;background:var(--panel);box-shadow:0 0 0 2px var(--line)}
+.setGrid h2{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}
+.setGrid label,.setGrid .lbl{display:flex;flex-direction:column;gap:2px;font-size:15px}
+.setGrid .line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+input[type=range]{accent-color:var(--gold);width:100%;height:44px;margin:0}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--gold);margin:0}
+select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);font:inherit}
+.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.q4 button,.d2 button{background:var(--bg);padding:0 6px;font-size:15px}
+.d2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.danger,.danger:disabled{background:#3a1416;color:#ff8a9a;box-shadow:none}
+@media(max-height:560px),(max-width:980px){.setGrid{gap:12px}.setGrid section{padding:14px;gap:8px}}
+
+/* ---------- ตารางทัวร์นาเมนต์ ---------- */
+#bk{background:radial-gradient(ellipse at 50% 0,#3a1d17,#16110e 70%)}
+#bk .bracket{flex:1;min-height:0}
+#bk .foot{display:flex;justify-content:center;flex:none}
+#bk .foot .big{padding:0 48px}
+
+/* ---------- skill description popup ---------- */
 #skpop{position:fixed;z-index:50;width:min(320px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow:auto;background:#120c09f2;border:2px solid var(--c);border-radius:12px;padding:12px 14px;box-shadow:0 14px 40px #000c;text-align:left}
-#skpop[hidden]{display:none}
 #skpop b{display:block;font:700 18px/1.2 Kanit,sans-serif;color:var(--c)}
 #skpop small{display:block;color:var(--gold);font-size:12px;margin:2px 0 6px}
 #skpop p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
-.ms{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:2px 6px;align-items:center;font-size:12px;margin-top:6px;color:var(--mute)}
-.ms .meter{height:5px}
-.go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.snd{display:flex;gap:8px;margin:-6px 0 16px;flex-wrap:wrap}.snd button{min-height:40px;font-size:15px;padding:0 14px}
-.hpm{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}.hpm span{color:var(--mute);margin-right:4px}.hpm button{min-width:64px}
-.go .big{background:var(--gold);color:#1a120c;border-color:var(--gold);font-size:18px;padding:0 32px}
-#startFab{display:none;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:50;min-height:56px;padding:0 26px;border-radius:999px;
-  background:var(--gold);color:#1a120c;border:2px solid #1a120c;font:700 18px Kanit,sans-serif;box-shadow:0 6px 22px #000a,0 0 0 4px #ffc94a33}
-body.picking #startFab{display:block}#startFab:disabled{opacity:.45;filter:grayscale(.6)}
-body.picking .roster{padding-bottom:84px} /* room so the floating button never sits on the last row */
-body.picking .bar,body.picking .cards,body.picking #bet{display:none}
-.mode{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.mode button{min-width:0;flex:1 1 0;max-width:190px;padding:0 10px}
-.tnbar{display:none;gap:12px}#sel.tn .tnbar{display:grid}.ctrl{display:flex;gap:10px 24px;justify-content:center;flex-wrap:wrap}.ctrl .tns{display:none}#sel.tn .ctrl .tns{display:flex}#sel.tn .vs{display:none}#tnRnd{display:none}#sel.tn #tnRnd{display:inline-block}
-.bracket{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#0006;border:2px solid var(--line);border-radius:12px;padding:10px}
-.bracket svg{display:block;height:auto;margin-inline:auto}
-@media(max-width:520px){.mode button{font-size:14px;padding:0 6px;white-space:nowrap}}
-#bkWrap{display:none;margin:0 0 18px}body.tn:not(.picking) #bkWrap{display:block}#bkWrap h2{margin:0}.bkhd{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}.bksave{justify-self:center}
-#sel.gt .slot.r{opacity:.55;pointer-events:none}
-body.gt #cards,body.gt #bet{display:none}
-#goBar{background:var(--gold);color:#1a120c;border-color:var(--gold);font-weight:700;padding:0 24px}
-#goBar[hidden]{display:none}
-#goMsg{margin:-10px 0 14px;color:var(--gold);font-weight:600}#goMsg:empty,#goMsg[hidden]{display:none}
-@media(max-width:780px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.ch{grid-template-columns:1fr;justify-items:center;text-align:center;padding:8px}.ms{width:100%;text-align:left}.slot{padding:8px 10px}}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 22px}
-.grp{display:flex;gap:6px;flex-wrap:wrap}
-.spacer{flex:1}
-button{font:600 16px Kanit,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-@media(hover:hover){button:hover{border-color:var(--gold)}}
-button,.ch{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.stage,#cv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.on{background:var(--gold);color:#1a120c;border-color:var(--gold)}
-button:disabled{opacity:.5;cursor:default;border-color:var(--line)}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px}
-.card{background:var(--panel);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
-.nm{font:700 26px/1.1 Kanit,sans-serif}
-.sty{color:var(--mute);font-size:15px;margin-top:-4px}
-.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
-.meter{height:8px;background:#0007;border-radius:4px;overflow:hidden}
-.meter i{display:block;height:100%;border-radius:4px}
-.card button{margin-top:6px}
-h2{font:600 20px Kanit,sans-serif;margin:26px 0 8px}
-#bet{color:var(--gold);margin:0 0 10px}
-#rec.on{background:#c8102e;border-color:#c8102e;color:#fff}
-#rec.arm{border-color:#c8102e;color:#ff8a9a;animation:armBlink 1.2s ease-in-out infinite}@keyframes armBlink{50%{border-color:var(--line)}}
-#clip{display:grid;gap:8px;max-width:560px;margin:-6px 0 18px}#clip[hidden]{display:none}
-#clip video{width:100%;border-radius:10px;background:#000}
-#clip .row2{display:flex;gap:8px;flex-wrap:wrap}#clip .big{background:var(--gold);color:#1a120c;border-color:var(--gold)}
-#clip a.btn{display:inline-flex;align-items:center;font:600 16px Kanit,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
-@media(max-width:600px){.cards{grid-template-columns:1fr}.spacer{display:none}}
+
+/* ---------- หมุนจอ: a phone held upright sees only this ---------- */
+#rotate{display:none;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px;text-align:center;
+  background:radial-gradient(ellipse at 50% 35%,#3a1d17,#16110e 70%)}
+#rotate .l1{font:30px/1 Bungee,sans-serif}
+#rotate b{display:block;font-size:24px}
+#rotate span{display:block;font-size:16px;color:var(--mute)}
+@media(orientation:portrait) and (pointer:coarse),(orientation:portrait) and (hover:none){#rotate{display:flex}}
+@media(prefers-reduced-motion:reduce){#rec.arm{animation:none}}
 </style></head><body>
-<div class="wrap">
-<h1>ศึกสติ๊กแมน 1 ต่อ 1</h1>
-<p class="sub">สองนักดาบควบคุมโดย AI ดวลคาตานะกันเอง แข่งชนะ 2 ใน 3 ยก คุณแค่นั่งดู หรือจะทายผู้ชนะก่อนก็ได้</p>
-<div class="snd"><button id="sndBtn"></button><button id="musBtn"></button></div>
-<div class="stage"><canvas id="cv" aria-label="สนามต่อสู้สติ๊กแมน"></canvas>
-<button id="fsx">ออกจากเต็มจอ</button>
-<div id="ready" hidden><p id="readyMsg">ทายผู้ชนะด้านล่างก่อนได้เลย</p><button id="go">เริ่มสู้!</button></div>
-<div id="sel">
-  <div class="mode" role="group" aria-label="โหมด"><button data-mode="duel">ดวล 1 ต่อ 1</button><button data-mode="gauntlet">ไล่ล้มทุกตัว</button><button data-mode="tourney">ทัวร์นาเมนต์</button></div>
-  <div class="ctrl">
-    <div class="hpm tns" role="group" aria-label="จำนวนผู้เข้าแข่ง"><span>ผู้เข้าแข่ง</span><button data-tns="8">8 คน</button><button data-tns="16">16 คน</button></div>
-    <div class="hpm" role="group" aria-label="พลังชีวิต"><span>พลังชีวิต</span><button data-hpm="1">×1</button><button data-hpm="1.5">×1.5</button><button data-hpm="2">×2</button></div>
-  </div>
-  <div class="go"><button id="tnRnd">สุ่มผู้เข้าแข่ง</button><button id="rnd">สุ่มคู่ชก</button><button id="start" class="big">ขึ้นสังเวียน</button></div>
-  <div class="vs">
-    <button class="slot act" data-slot="0"><small id="s0l">ฝั่งซ้าย</small><b id="s0">—</b></button>
-    <div class="vsx">VS</div>
-    <button class="slot r" data-slot="1"><small>ฝั่งขวา</small><b id="s1">—</b></button>
-  </div>
-  <div class="tnbar"><div class="bracket" id="tnPrev"></div><button class="bksave" id="tnSave">บันทึกรูปตารางแข่งขัน</button></div>
-  <p class="hint" id="hint"></p>
-  <div class="roster" id="roster"></div>
-  <button id="startFab" type="button">เริ่มสู้</button>
+
+<section id="home" class="scr" aria-label="หน้าแรก" hidden>
+<svg class="hero" viewBox="0 0 1160 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs>
+<radialGradient id="hs-sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(660 170) scale(540)"><stop offset="0" stop-color="#ffc94a" stop-opacity=".62"/><stop offset=".28" stop-color="#c8102e" stop-opacity=".34"/><stop offset="1" stop-color="#16110e" stop-opacity="0"/></radialGradient>
+<linearGradient id="hs-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0707" stop-opacity="0"/><stop offset="1" stop-color="#0b0707" stop-opacity=".92"/></linearGradient>
+<linearGradient id="hs-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241614"/><stop offset=".45" stop-color="#0d0808"/><stop offset="1" stop-color="#050303"/></linearGradient>
+<linearGradient id="hs-steelr" gradientUnits="userSpaceOnUse" x1="842" y1="350" x2="372" y2="420"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff0f0"/><stop offset="1" stop-color="#e0142e"/></linearGradient><linearGradient id="hs-steelb" gradientUnits="userSpaceOnUse" x1="584" y1="500" x2="492" y2="666"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff0f0"/><stop offset="1" stop-color="#3fbcff"/></linearGradient><linearGradient id="hs-steelg" gradientUnits="userSpaceOnUse" x1="1010" y1="432" x2="1092" y2="640"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff0f0"/><stop offset="1" stop-color="#ffd94a"/></linearGradient>
+<filter id="hs-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="hs-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="1160" height="650" fill="url(#hs-sun)"/>
+<g fill="#ffc94a" opacity=".06" filter="url(#hs-glow)"><path d="M660 170 L520 0 L580 0Z"/><path d="M660 170 L680 0 L740 0Z"/><path d="M660 170 L860 0 L950 0Z"/><path d="M660 170 L1100 60 L1160 130Z"/></g>
+<g transform="translate(70 0)"><g>
+<g fill="#ffd94a" opacity=".55" filter="url(#hs-soft)"><path d="M948.3 327.9 L878.4 175.7 A18 18 0 0 0 845.6 190.3 L911.7 344.1 A20 20 0 0 0 948.3 327.9Z"/><path d="M903 321.8 L878 689.6 A40 40 0 0 0 958 690.4 L941 322.2 A19 19 0 0 0 903 321.8Z"/><path d="M921.6 329.6 L999.2 721.5 A39 39 0 0 0 1074.8 702.5 L958.4 320.4 A19 19 0 0 0 921.6 329.6Z"/><path d="M858.1 207.4 L986.5 423.4 A19 19 0 0 0 1018.8 403.4 L881.9 192.6 A14 14 0 0 0 858.1 207.4Z"/><circle cx="850" cy="150" r="37"/></g>
+<path d="M1004.9 434 L1010.4 443.9 L1015.8 453.8 L1021 463.7 L1026 473.7 L1031 483.8 L1035.7 494 L1040.4 504.1 L1044.8 514.4 L1049.2 524.7 L1053.4 535.1 L1057.5 545.5 L1061.5 555.9 L1065.3 566.4 L1069.1 576.9 L1072.9 587.5 L1076.6 598 L1080.3 608.6 L1084.1 619.1 L1088 629.6 L1092 640 L1092 640 L1090.1 628.7 L1087.8 617.6 L1085.2 606.6 L1082.4 595.7 L1079.4 584.9 L1076.1 574.2 L1072.7 563.5 L1069 552.9 L1065.2 542.4 L1061.2 532 L1057.1 521.6 L1052.7 511.3 L1048.3 501 L1043.7 490.8 L1038.9 480.7 L1034 470.6 L1028.9 460.6 L1023.7 450.6 L1018.3 440.7 L1012.8 430.9Z" fill="#ffd94a" opacity=".85" filter="url(#hs-glow)"/>
+<path d="M1004.9 434 L1010.4 443.9 L1015.8 453.8 L1021 463.7 L1026 473.7 L1031 483.8 L1035.7 494 L1040.4 504.1 L1044.8 514.4 L1049.2 524.7 L1053.4 535.1 L1057.5 545.5 L1061.5 555.9 L1065.3 566.4 L1069.1 576.9 L1072.9 587.5 L1076.6 598 L1080.3 608.6 L1084.1 619.1 L1088 629.6 L1092 640 L1092 640 L1090.1 628.7 L1087.8 617.6 L1085.2 606.6 L1082.4 595.7 L1079.4 584.9 L1076.1 574.2 L1072.7 563.5 L1069 552.9 L1065.2 542.4 L1061.2 532 L1057.1 521.6 L1052.7 511.3 L1048.3 501 L1043.7 490.8 L1038.9 480.7 L1034 470.6 L1028.9 460.6 L1023.7 450.6 L1018.3 440.7 L1012.8 430.9Z" fill="url(#hs-steelg)"/>
+<path d="M1018 440.8 L1023.4 450.7 L1028.6 460.7 L1033.7 470.7 L1038.6 480.8 L1043.4 490.9 L1048 501.1 L1052.5 511.4 L1056.8 521.7 L1060.9 532.1 L1064.9 542.5 L1068.8 553 L1072.4 563.6 L1075.9 574.3 L1079.2 585 L1082.2 595.8 L1085.1 606.7 L1087.7 617.7 L1090 628.8" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".95"/>
+<g transform="translate(1010 432) rotate(-111.5)"><rect x="-9" y="-4.2" width="9" height="8.4" rx="1.5" fill="#e3c66b"/><rect x="4" y="-5" width="58" height="10" rx="3.5" fill="#140c0a" stroke="#ffd94a" stroke-width="1" stroke-opacity=".6"/><g fill="#e9dcc4" opacity=".85"><path d="M6.8 0 L10 -3 L13.2 0 L10 3Z"/><path d="M14 0 L17.2 -3 L20.4 0 L17.2 3Z"/><path d="M21.2 0 L24.4 -3 L27.6 0 L24.4 3Z"/><path d="M28.4 0 L31.6 -3 L34.8 0 L31.6 3Z"/><path d="M35.6 0 L38.8 -3 L42 0 L38.8 3Z"/><path d="M42.8 0 L46 -3 L49.2 0 L46 3Z"/></g><rect x="57" y="-5.5" width="7" height="11" rx="2" fill="#2a2018" stroke="#ffd94a" stroke-width="1.2"/><ellipse cx="2" cy="0" rx="4" ry="13.5" fill="#2a2018" stroke="#ffd94a" stroke-width="1.6"/></g>
+<g fill="#ffd94a"><path d="M943.3 330.1 L873.4 177.9 A12.5 12.5 0 0 0 850.6 188.1 L916.7 341.9 A14.5 14.5 0 0 0 943.3 330.1Z"/><path d="M908.5 321.9 L883.5 689.6 A34.5 34.5 0 0 0 952.5 690.4 L935.5 322.1 A13.5 13.5 0 0 0 908.5 321.9Z"/><path d="M926.9 328.3 L1004.5 720.1 A33.5 33.5 0 0 0 1069.5 703.9 L953.1 321.7 A13.5 13.5 0 0 0 926.9 328.3Z"/><path d="M862.8 204.5 L991.2 420.5 A13.5 13.5 0 0 0 1014.1 406.3 L877.2 195.5 A8.5 8.5 0 0 0 862.8 204.5Z"/><circle cx="850" cy="150" r="29.6"/></g>
+<g fill="url(#hs-skin)"><path d="M941.9 330.7 L872.1 178.5 A11 11 0 0 0 851.9 187.5 L918.1 341.3 A13 13 0 0 0 941.9 330.7Z"/><path d="M910 321.9 L885 689.6 A33 33 0 0 0 951 690.4 L934 322.1 A12 12 0 0 0 910 321.9Z"/><path d="M928.4 327.9 L1006 719.8 A32 32 0 0 0 1068 704.2 L951.6 322.1 A12 12 0 0 0 928.4 327.9Z"/><path d="M864.1 203.7 L992.5 419.7 A12 12 0 0 0 1012.9 407.1 L875.9 196.3 A7 7 0 0 0 864.1 203.7Z"/><circle cx="850" cy="150" r="28"/></g>
+<ellipse cx="860.6" cy="149.4" rx="8.4" ry="2.5" fill="#ffd94a"/>
+</g><g>
+<g fill="#3fbcff" opacity=".55" filter="url(#hs-soft)"><path d="M451.9 353.2 L479.1 436.2 A18 18 0 0 0 512.9 423.8 L480.1 342.8 A15 15 0 0 0 451.9 353.2Z"/><path d="M473.1 426.6 L435.1 669.1 A35 35 0 0 0 504.9 674.9 L506.9 429.4 A17 17 0 0 0 473.1 426.6Z"/><path d="M489.4 434.8 L579.9 686.1 A35 35 0 0 0 644.1 657.9 L520.6 421.2 A17 17 0 0 0 489.4 434.8Z"/><path d="M462.6 374.7 L581.9 494.7 A17 17 0 0 0 605.5 470.3 L481.4 355.3 A13.5 13.5 0 0 0 462.6 374.7Z"/><circle cx="458" cy="325" r="33"/></g>
+<path d="M579.6 497.6 L574 505.3 L568.5 513.1 L563.2 521 L557.9 528.9 L552.7 536.9 L547.6 544.9 L542.7 553 L537.8 561.2 L533.1 569.4 L528.4 577.7 L524 586.1 L519.6 594.5 L515.4 603 L511.3 611.6 L507.5 620.3 L503.8 629.2 L500.4 638.1 L497.3 647.2 L494.4 656.5 L492 666 L492 666 L496.2 657.5 L500.4 649 L504.6 640.4 L508.8 631.9 L513 623.4 L517.3 614.9 L521.6 606.5 L526.1 598.1 L530.5 589.7 L535.1 581.4 L539.8 573.1 L544.6 564.9 L549.4 556.8 L554.4 548.7 L559.5 540.7 L564.6 532.7 L569.9 524.7 L575.3 516.9 L580.8 509.1 L586.4 501.3Z" fill="#3fbcff" opacity=".85" filter="url(#hs-glow)"/>
+<path d="M579.6 497.6 L574 505.3 L568.5 513.1 L563.2 521 L557.9 528.9 L552.7 536.9 L547.6 544.9 L542.7 553 L537.8 561.2 L533.1 569.4 L528.4 577.7 L524 586.1 L519.6 594.5 L515.4 603 L511.3 611.6 L507.5 620.3 L503.8 629.2 L500.4 638.1 L497.3 647.2 L494.4 656.5 L492 666 L492 666 L496.2 657.5 L500.4 649 L504.6 640.4 L508.8 631.9 L513 623.4 L517.3 614.9 L521.6 606.5 L526.1 598.1 L530.5 589.7 L535.1 581.4 L539.8 573.1 L544.6 564.9 L549.4 556.8 L554.4 548.7 L559.5 540.7 L564.6 532.7 L569.9 524.7 L575.3 516.9 L580.8 509.1 L586.4 501.3Z" fill="url(#hs-steelb)"/>
+<path d="M574.5 505.6 L569 513.4 L563.6 521.2 L558.3 529.2 L553.1 537.1 L548.1 545.2 L543.1 553.3 L538.2 561.4 L533.5 569.7 L528.9 577.9 L524.4 586.3 L520 594.7 L515.8 603.2 L511.7 611.8 L507.8 620.5 L504.1 629.3 L500.7 638.3 L497.5 647.3 L494.6 656.6" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".95"/>
+<g transform="translate(584 500) rotate(-61)"><rect x="-9" y="-3.8" width="9" height="7.6" rx="1.5" fill="#e3c66b"/><rect x="4" y="-4.5" width="42" height="9" rx="3.1" fill="#140c0a" stroke="#3fbcff" stroke-width="1" stroke-opacity=".6"/><g fill="#e9dcc4" opacity=".85"><path d="M7.1 0 L10 -2.7 L12.9 0 L10 2.7Z"/><path d="M13.6 0 L16.5 -2.7 L19.4 0 L16.5 2.7Z"/><path d="M20.1 0 L23 -2.7 L25.8 0 L23 2.7Z"/><path d="M26.6 0 L29.4 -2.7 L32.3 0 L29.4 2.7Z"/></g><rect x="41" y="-5" width="7" height="9.9" rx="2" fill="#2a2018" stroke="#3fbcff" stroke-width="1.2"/><ellipse cx="2" cy="0" rx="4" ry="12.2" fill="#2a2018" stroke="#3fbcff" stroke-width="1.6"/></g>
+<g fill="#3fbcff"><path d="M457.1 351.3 L484.3 434.3 A12.5 12.5 0 0 0 507.7 425.7 L474.9 344.7 A9.5 9.5 0 0 0 457.1 351.3Z"/><path d="M478.5 427.1 L440.6 669.6 A29.5 29.5 0 0 0 499.4 674.4 L501.5 428.9 A11.5 11.5 0 0 0 478.5 427.1Z"/><path d="M494.5 432.6 L585 683.8 A29.5 29.5 0 0 0 639 660.2 L515.5 423.4 A11.5 11.5 0 0 0 494.5 432.6Z"/><path d="M466.4 370.8 L585.7 490.8 A11.5 11.5 0 0 0 601.7 474.2 L477.6 359.2 A8 8 0 0 0 466.4 370.8Z"/><circle cx="458" cy="325" r="25.6"/></g>
+<g fill="url(#hs-skin)"><path d="M458.5 350.7 L485.7 433.8 A11 11 0 0 0 506.3 426.2 L473.5 345.3 A8 8 0 0 0 458.5 350.7Z"/><path d="M480 427.2 L442.1 669.7 A28 28 0 0 0 497.9 674.3 L500 428.8 A10 10 0 0 0 480 427.2Z"/><path d="M495.8 432 L586.4 683.2 A28 28 0 0 0 637.6 660.8 L514.2 424 A10 10 0 0 0 495.8 432Z"/><path d="M467.5 369.7 L586.7 489.7 A10 10 0 0 0 600.6 475.3 L476.5 360.3 A6.5 6.5 0 0 0 467.5 369.7Z"/><circle cx="458" cy="325" r="24"/></g>
+<ellipse cx="467.1" cy="324.5" rx="7.2" ry="2.2" fill="#3fbcff"/>
+</g><g>
+<g fill="#e0142e" opacity=".55" filter="url(#hs-soft)"><path d="M581 197.1 L618.7 271.6 A27 27 0 0 0 665.3 244.4 L619 174.9 A22 22 0 0 0 581 197.1Z"/><path d="M604.3 254 L645.8 681.3 A55 55 0 0 0 754.2 662.7 L651.7 246 A24 24 0 0 0 604.3 254Z"/><path d="M634.8 257.3 L835.5 698 A55 55 0 0 0 932.5 646 L677.2 234.7 A24 24 0 0 0 634.8 257.3Z"/><path d="M602.9 215.5 L849.6 367.7 A24 24 0 0 0 874 326.4 L621.1 184.5 A18 18 0 0 0 602.9 215.5Z"/><path d="M618 222.1 L889.2 362.1 A23 23 0 0 0 909.6 320.8 L634 189.9 A18 18 0 0 0 618 222.1Z"/><circle cx="590" cy="140" r="55"/></g>
+<path d="M840.8 342.1 L817.6 347.5 L794.4 352.6 L771.1 357.6 L747.8 362.4 L724.4 367 L701.1 371.4 L677.7 375.6 L654.2 379.6 L630.8 383.4 L607.3 387.1 L583.8 390.6 L560.3 394 L536.8 397.2 L513.2 400.3 L489.6 403.4 L466.1 406.5 L442.5 409.6 L419 412.9 L395.5 416.3 L372 420 L372 420 L396 419.5 L419.8 418.6 L443.7 417.3 L467.4 415.5 L491.1 413.5 L514.8 411.1 L538.4 408.5 L562 405.6 L585.6 402.5 L609.1 399.2 L632.6 395.6 L656.1 391.8 L679.5 387.8 L702.9 383.7 L726.3 379.3 L749.6 374.7 L772.9 369.9 L796.2 364.9 L819.4 359.7 L842.6 354.4Z" fill="#e0142e" opacity=".85" filter="url(#hs-glow)"/>
+<path d="M840.8 342.1 L817.6 347.5 L794.4 352.6 L771.1 357.6 L747.8 362.4 L724.4 367 L701.1 371.4 L677.7 375.6 L654.2 379.6 L630.8 383.4 L607.3 387.1 L583.8 390.6 L560.3 394 L536.8 397.2 L513.2 400.3 L489.6 403.4 L466.1 406.5 L442.5 409.6 L419 412.9 L395.5 416.3 L372 420 L372 420 L396 419.5 L419.8 418.6 L443.7 417.3 L467.4 415.5 L491.1 413.5 L514.8 411.1 L538.4 408.5 L562 405.6 L585.6 402.5 L609.1 399.2 L632.6 395.6 L656.1 391.8 L679.5 387.8 L702.9 383.7 L726.3 379.3 L749.6 374.7 L772.9 369.9 L796.2 364.9 L819.4 359.7 L842.6 354.4Z" fill="url(#hs-steelr)"/>
+<path d="M819.4 359.3 L796.1 364.5 L772.8 369.5 L749.5 374.2 L726.2 378.8 L702.8 383.2 L679.4 387.4 L656 391.4 L632.5 395.2 L609 398.7 L585.5 402.1 L562 405.2 L538.4 408.1 L514.8 410.8 L491.1 413.1 L467.4 415.2 L443.6 417 L419.8 418.4 L395.9 419.4" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".95"/>
+<g transform="translate(842 350) rotate(-8.5)"><rect x="-9" y="-6.3" width="9" height="12.6" rx="1.5" fill="#e3c66b"/><rect x="4" y="-7.5" width="78" height="15" rx="5.2" fill="#140c0a" stroke="#e0142e" stroke-width="1" stroke-opacity=".6"/><g fill="#e9dcc4" opacity=".85"><path d="M5.2 0 L10 -4.5 L14.8 0 L10 4.5Z"/><path d="M16 0 L20.8 -4.5 L25.6 0 L20.8 4.5Z"/><path d="M26.8 0 L31.6 -4.5 L36.4 0 L31.6 4.5Z"/><path d="M37.6 0 L42.4 -4.5 L47.2 0 L42.4 4.5Z"/><path d="M48.4 0 L53.2 -4.5 L58 0 L53.2 4.5Z"/><path d="M59.2 0 L64 -4.5 L68.8 0 L64 4.5Z"/></g><rect x="77" y="-8.2" width="7" height="16.5" rx="2" fill="#2a2018" stroke="#e0142e" stroke-width="1.2"/><ellipse cx="2" cy="0" rx="4" ry="20.2" fill="#2a2018" stroke="#e0142e" stroke-width="1.6"/></g>
+<g fill="#e0142e"><path d="M585.7 194.3 L623.4 268.8 A21.5 21.5 0 0 0 660.6 247.2 L614.3 177.7 A16.5 16.5 0 0 0 585.7 194.3Z"/><path d="M609.8 253.1 L651.2 680.3 A49.5 49.5 0 0 0 748.8 663.7 L646.2 246.9 A18.5 18.5 0 0 0 609.8 253.1Z"/><path d="M639.7 254.7 L840.4 695.4 A49.5 49.5 0 0 0 927.6 648.6 L672.3 237.3 A18.5 18.5 0 0 0 639.7 254.7Z"/><path d="M605.7 210.8 L852.4 363 A18.5 18.5 0 0 0 871.2 331.1 L618.3 189.2 A12.5 12.5 0 0 0 605.7 210.8Z"/><path d="M620.5 217.2 L891.6 357.1 A17.5 17.5 0 0 0 907.1 325.8 L631.5 194.8 A12.5 12.5 0 0 0 620.5 217.2Z"/><circle cx="590" cy="140" r="47.6"/></g>
+<g fill="url(#hs-skin)"><path d="M587 193.6 L624.7 268.1 A20 20 0 0 0 659.3 247.9 L613 178.4 A15 15 0 0 0 587 193.6Z"/><path d="M611.2 252.9 L652.7 680.1 A48 48 0 0 0 747.3 663.9 L644.8 247.1 A17 17 0 0 0 611.2 252.9Z"/><path d="M641 254 L841.7 694.7 A48 48 0 0 0 926.3 649.3 L671 238 A17 17 0 0 0 641 254Z"/><path d="M606.4 209.5 L853.2 361.7 A17 17 0 0 0 870.4 332.4 L617.6 190.5 A11 11 0 0 0 606.4 209.5Z"/><path d="M621.1 215.9 L892.3 355.8 A16 16 0 0 0 906.5 327.1 L630.9 196.1 A11 11 0 0 0 621.1 215.9Z"/><circle cx="590" cy="140" r="46"/></g>
+<path d="M565.6 139.1 L584 144.6 L582.6 143.7 L567 143.7Z" fill="#e0142e"/><path d="M596 139.1 L614.4 135.4 L613 143.7 L597.4 143.7Z" fill="#e0142e"/><g fill="#e0142e" opacity=".6" filter="url(#hs-glow)"><circle cx="574.8" cy="141.4" r="6.4"/><circle cx="605.2" cy="141.4" r="6.4"/></g>
+</g></g>
+<rect x="0" y="510" width="1160" height="140" fill="url(#hs-floor)"/>
+<g fill="#ffc94a"><circle cx="760" cy="60" r="2.2" opacity=".7"/><circle cx="1010" cy="250" r="1.8" opacity=".6"/><circle cx="540" cy="200" r="1.8" opacity=".6"/><circle cx="880" cy="420" r="2.6" opacity=".5"/><circle cx="700" cy="520" r="1.8" opacity=".5"/></g>
+</svg>
+<div class="logo"><div class="l1">SWORD<br>SAINT</div><div class="l2">PATH OF BLADES</div><div class="l3">ศึกสติ๊กแมน</div></div>
+<nav class="menu" aria-label="เมนูหลัก">
+  <button class="path gold" disabled><span class="t">เส้นทางนักดาบ <span class="soon">เร็วๆ นี้</span></span><span class="s">ไล่ด่าน · ชนะแล้วเลือก 1 จาก 3 · ปลดล็อกนักดาบ</span></button>
+  <div class="three"><button data-mode="duel">ดวลอิสระ</button><button data-mode="gauntlet">ไล่ล้มทุกตัว</button><button data-mode="tourney">ทัวร์นาเมนต์</button></div>
+  <div class="two"><button class="deep" disabled>คลังนักดาบ <span class="soon">เร็วๆ นี้</span></button>
+    <button class="deep" id="toSet"><span>ตั้งค่า</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+</nav>
+</section>
+
+<section id="sel" class="scr" aria-labelledby="selT" hidden>
+<header class="hd"><button class="back" data-back aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div><h1 id="selT">เลือกนักดาบ</h1><small id="selSub"></small></div></header>
+<div class="selBody">
+  <div class="roster" id="roster" role="group" aria-label="นักดาบ"></div>
+  <aside class="side" aria-label="รายละเอียดและการเตรียมแข่ง">
+    <div class="sideScroll">
+      <div class="vs"><button class="slot act" data-slot="0"><small id="s0l">ฝั่งซ้าย</small><b id="s0">—</b></button><span class="vsx" aria-hidden="true">VS</span><button class="slot r" data-slot="1"><small>ฝั่งขวา</small><b id="s1">—</b></button></div>
+      <div id="info">
+        <div class="who"><canvas id="infoCv" aria-hidden="true"></canvas><div><b id="infoN"></b><span id="infoS"></span><div class="ms" id="infoMs"></div></div></div>
+        <div class="sks" id="infoSk" style="margin-top:10px"></div>
+        <p class="note" style="margin-top:6px">แตะชื่อสกิลเพื่อดูคำอธิบายเต็ม</p>
+      </div>
+      <div id="tnBox">
+        <div class="grp" role="group" aria-label="จำนวนผู้เข้าแข่ง"><span>ผู้เข้าแข่ง</span><button data-tns="8">8 คน</button><button data-tns="16">16 คน</button></div>
+        <div class="bracket" id="tnPrev"></div>
+      </div>
+      <p class="hint" id="hint"></p>
+    </div>
+    <div class="sideFoot">
+      <div class="grp" role="group" aria-label="พลังชีวิต"><span>พลังชีวิต</span><button data-hpm="1">×1</button><button data-hpm="1.5">×1.5</button><button data-hpm="2">×2</button></div>
+      <div class="duo"><button id="tnRnd">สุ่มผู้เข้าแข่ง</button><button id="rnd">สุ่มคู่ชก</button></div>
+      <button id="start" class="gold big">ขึ้นสังเวียน</button>
+    </div>
+  </aside>
+</div>
+</section>
+
+<section id="fight" class="scr" aria-label="สนามต่อสู้" hidden>
+<div class="arena">
+  <canvas id="cv" aria-label="สนามต่อสู้สติ๊กแมน"></canvas>
+  <div id="act" hidden><p id="readyMsg"></p><div class="acts"><button id="go" class="gold">เริ่มสู้!</button><button id="tnView">ดูตารางแข่งขัน</button><button id="new">เลือกนักดาบใหม่</button></div></div>
+  <div class="fab"><span id="recT" role="status" hidden></span><button id="rec" class="ico" aria-label="อัดคลิป" hidden><i></i></button>
+    <button id="pause" class="ico" aria-label="หยุดชั่วคราว" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+</div>
+<div id="pm" class="veil" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pmT">
+  <h2 id="pmT">หยุดชั่วคราว</h2><p class="sub" id="pmSub"></p>
+  <div class="pmA"><button id="pmGo" class="gold big">เล่นต่อ</button>
+    <div class="spd"><span id="spL">ความเร็ว</span><div role="group" aria-labelledby="spL"><button data-sp="0.5">ช้า 0.5×</button><button data-sp="1">ปกติ 1×</button><button data-sp="2">เร็ว 2×</button></div></div></div>
+  <div class="pmB"><button id="pmSet" class="row">ตั้งค่า</button><button id="pmSel" class="row">เลือกนักดาบใหม่</button><button id="pmHome" class="row">ออกไปหน้าแรก</button></div>
 </div></div>
-<div class="bar">
-  <button id="pause">หยุดชั่วคราว</button>
-  <button id="goBar" hidden>เริ่มสู้!</button>
-  <div class="grp" role="group" aria-label="ความเร็ว">
-    <button data-sp="0.5">ช้า 0.5×</button><button data-sp="1">ปกติ 1×</button><button data-sp="2" class="on">เร็ว 2×</button>
-  </div>
-  <span class="spacer"></span>
-  <button id="rec" hidden>● อัดคลิป</button>
-  <button id="fs" hidden>เต็มจอ</button>
-  <button id="new">เลือกตัวละครใหม่</button>
+</section>
+
+<section id="set" class="scr" aria-labelledby="setT" hidden>
+<header class="hd"><button class="back" data-back aria-label="กลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="setT">ตั้งค่า</h1><small class="end">บันทึกอัตโนมัติ</small></header>
+<div class="setGrid">
+  <section aria-labelledby="h-snd"><h2 id="h-snd">เสียง</h2>
+    <label><span>เสียงเอฟเฟกต์ · <span id="sfxV"></span></span><input id="sfxVol" type="range" min="0" max="100" step="5"></label>
+    <label><span>เสียงเพลง · <span id="musV"></span></span><input id="musVol" type="range" min="0" max="100" step="5"></label></section>
+  <section aria-labelledby="h-gfx"><h2 id="h-gfx">ภาพ</h2>
+    <div class="lbl"><span id="qL">คุณภาพภาพ <span class="soon">เร็วๆ นี้</span></span>
+      <div class="q4" role="group" aria-labelledby="qL"><button disabled>อัตโนมัติ</button><button disabled>สูง</button><button disabled>กลาง</button><button disabled>ต่ำ</button></div></div>
+    <label class="line"><span>เต็มจอ <span class="soon" id="fsNo" hidden>เบราว์เซอร์นี้ไม่รองรับ</span></span><input id="fsChk" type="checkbox"></label></section>
+  <section aria-labelledby="h-game"><h2 id="h-game">เกม</h2>
+    <label class="line">ความเร็วเริ่มต้น<select id="spDef"><option value="1">ปกติ 1×</option><option value="0.5">ช้า 0.5×</option><option value="2">เร็ว 2×</option></select></label>
+    <label class="line"><span>ภาษา <span class="soon">เร็วๆ นี้</span></span><select disabled><option>ไทย</option><option>English</option></select></label></section>
+  <section aria-labelledby="h-save"><h2 id="h-save">ข้อมูลเซฟ <span class="soon">เร็วๆ นี้</span></h2>
+    <div class="d2"><button disabled>ส่งออกเซฟ</button><button disabled>นำเข้าเซฟ</button></div>
+    <button class="danger" disabled>ล้างเซฟทั้งหมด</button></section>
 </div>
-<p id="goMsg" hidden></p>
-<div id="clip" hidden></div>
-<section id="bkWrap"><div class="bkhd"><h2 id="bkTitle">แผนผังทัวร์นาเมนต์</h2><button class="bksave" id="bkSave">บันทึกรูปตารางแข่งขัน</button></div><div class="bracket" id="bracket"></div></section>
-<p id="bet"></p>
-<div class="cards" id="cards"></div>
+</section>
+
+<section id="bk" class="scr" aria-labelledby="bkH" hidden>
+<header class="hd"><button class="back" data-back aria-label="กลับสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div><h1 id="bkH">ตารางแข่งขัน</h1><small id="bkTitle"></small></div><button class="end" id="bkSave">บันทึกรูปตารางแข่งขัน</button></header>
+<div class="bracket" id="bracket"></div>
+<div class="foot"><button id="bkGo" class="gold big">สู้ต่อ</button></div>
+</section>
+
+<div id="clip" class="veil" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="clipT" id="clipBox"></div></div>
+
+<div id="rotate" role="alert">
+  <div class="l1">SWORD SAINT</div>
+  <svg width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="#ffc94a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="55" y="20" width="50" height="90" rx="10" stroke="#b9a796" opacity=".6"/><rect x="35" y="85" width="90" height="50" rx="10"/><path d="M120 40 A50 50 0 0 1 135 80"/><path d="M128 76 L135 82 L141 74"/></svg>
+  <div><b>หมุนจอเป็นแนวนอน</b><span>เกมนี้เล่นแนวนอนเท่านั้น</span></div>
 </div>
+
 <!-- the game: classic scripts sharing one global scope, loaded in this order (engine, the 22 fighters in roster order, ui, main) -->
 <script src="js/engine/core.js"></script>
 <script src="js/engine/audio.js"></script>

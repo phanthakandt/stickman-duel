@@ -4,8 +4,11 @@
    ต้องมี playwright-core (ไม่ได้อยู่ใน repo): ติดตั้งไว้ที่ไหนก็ได้ แล้วชี้ NODE_PATH ไปที่ node_modules นั้น เช่น
      npm i --prefix /tmp/pw playwright-core   แล้ว   NODE_PATH=/tmp/pw/node_modules node tools/browser-test.js
    ใช้ Chrome ที่ติดตั้งในเครื่อง (channel 'chrome'); ตั้ง PW_CHANNEL=msedge เพื่อใช้ Edge แทน
-   ตรวจ: ไม่มี pageerror/console error, ชื่อตัวแปรระดับบนไม่ชนกับ property ของ window, หน้าเลือกตัวละคร (เดสก์ท็อป 5 ต่อแถว / iPhone),
-         ทุกตัวที่มีเวทใช้ท่าไม้ตายได้อย่างน้อยหนึ่งครั้ง, ตัวยืมท่า (mirror) ยืมสกิลและท่าไม้ตายได้และของที่ยืมถูกวาดขาวดำ, เล่นจริงผ่านปุ่มได้
+   ตรวจ: ไม่มี pageerror/console error, ชื่อตัวแปรระดับบนไม่ชนกับ property ของ window,
+         หน้าจอ (เดสก์ท็อป และ iPhone แนวนอน): กดจากหน้าแรก → เลือกนักดาบ (แถวละ 6) → ต่อสู้ได้, เมนูหยุด (ความเร็ว ตั้งค่า เล่นต่อ),
+         ตารางทัวร์นาเมนต์, ปุ่มสูงอย่างน้อย 44px และอยู่ในจอ, ไม่มีเลื่อนแนวนอน,
+         หน้าตั้งค่าบันทึกค่าได้และอ่านค่าเก่าที่ผู้เล่นเคยบันทึกไว้, iPhone แนวตั้งแสดงหน้าหมุนจอ,
+         ทุกตัวที่มีเวทใช้ท่าไม้ตายได้อย่างน้อยหนึ่งครั้ง, ตัวยืมท่า (mirror) ยืมสกิลและท่าไม้ตายได้และของที่ยืมถูกวาดขาวดำ
    ภาพหน้าจอเก็บไว้ที่ SHOTS (ค่าเริ่มต้น โฟลเดอร์ tmp ของระบบ) */
 const path = require('path'), os = require('os'), fs = require('fs');
 const { chromium } = require('playwright-core');
@@ -31,20 +34,122 @@ async function watch(page) {
   return errs;
 }
 
-async function selectScreen(browser, file, tag, opts, perRow) {
+const IPHONE = { deviceScaleFactor: 3, isMobile: true, hasTouch: true,
+  userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' };
+const shown = (page, id) => page.evaluate(id => { const e = document.getElementById(id); return !!e && !e.hidden && !!e.getClientRects().length }, id);
+// buttons on the screen shorter than 44px, or poking out of the window (those inside a scrolling box are fine)
+const layout = page => page.evaluate(() => {
+  const vis = [...document.querySelectorAll('button,a.btn,select')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+  const nm = e => (e.id || e.textContent.trim()).slice(0, 24);
+  const small = vis.filter(e => e.getBoundingClientRect().height < 43.5).map(nm);
+  const out = vis.filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1 || r.top < -1 })
+    .filter(e => !e.closest('.roster,.sideScroll,.setGrid,.bracket')).map(nm);
+  return { small, out, sw: document.documentElement.scrollWidth, iw: innerWidth };
+});
+
+// every screen, driven through its buttons: หน้าแรก → เลือกนักดาบ → ต่อสู้ → เมนูหยุด → ตั้งค่า → กลับ → เล่นต่อ → หน้าแรก,
+// then a tournament: its draw, a match settled at once, the match-end buttons and the bracket page between matches
+async function screens(browser, file, tag, opts, perRow) {
   const ctx = await browser.newContext(opts), page = await ctx.newPage(), errs = await watch(page);
-  await page.goto(url(file)); await page.waitForTimeout(800);
+  const check = async n => {
+    const l = await layout(page), p = path.join(SHOTS, `${path.basename(file, '.html')}-${tag}-${n}.png`);
+    ok(!l.small.length, `${tag} ${n}: ปุ่มสูงอย่างน้อย 44px` + (l.small.length ? ' ไม่ถึง: ' + l.small.join(', ') : ''));
+    ok(!l.out.length, `${tag} ${n}: ทุกปุ่มอยู่ในจอ` + (l.out.length ? ' ล้น: ' + l.out.join(', ') : ''));
+    ok(l.sw <= l.iw, `${tag} ${n}: ไม่มีเลื่อนแนวนอน (กว้าง ${l.sw} / จอ ${l.iw})`);
+    await page.screenshot({ path: p }); console.log('    ภาพ: ' + p);
+  };
+  await page.goto(url(file)); await page.waitForTimeout(900);
+  ok(await shown(page, 'home') && !(await shown(page, 'rotate')), `${tag}: เปิดมาที่หน้าแรก`);
+  await check('home');
+  await page.click('[data-mode="duel"]'); await page.waitForTimeout(400);
   const r = await page.evaluate(() => {
     const cs = [...document.querySelectorAll('.roster .ch')].filter(e => e.offsetParent), top = cs.length ? cs[0].getBoundingClientRect().top : 0;
-    return { n: cs.length, row: cs.filter(e => Math.abs(e.getBoundingClientRect().top - top) < 2).length, sw: document.documentElement.scrollWidth, iw: innerWidth };
+    return { n: cs.length, row: cs.filter(e => Math.abs(e.getBoundingClientRect().top - top) < 2).length };
   });
-  const shot = path.join(SHOTS, `${path.basename(file, '.html')}-${tag}.png`);
-  await page.screenshot({ path: shot, fullPage: true });
-  ok(r.n === 22, `${tag}: การ์ดตัวละคร ${r.n} ใบ`);
+  ok(await shown(page, 'sel'), `${tag}: กด ดวลอิสระ แล้วไปหน้าเลือกนักดาบ`);
+  ok(r.n === 22, `${tag}: การ์ดนักดาบ ${r.n} ใบ`);
   ok(r.row === perRow, `${tag}: แถวละ ${r.row} ใบ (ต้องการ ${perRow})`);
-  ok(r.sw <= r.iw, `${tag}: ไม่มีเลื่อนแนวนอน (กว้าง ${r.sw} / จอ ${r.iw})`);
+  await page.click('.roster [data-ch="9"]'); await page.click('.roster [data-ch="3"]'); // left, then right
+  ok(await page.evaluate('picks.join()') === '9,3', `${tag}: แตะเลือกฝั่งซ้ายและขวาได้`);
+  await page.click('#infoSk [data-sk]'); await page.waitForTimeout(150);
+  ok(await shown(page, 'skpop'), `${tag}: แตะชื่อสกิลแล้วเห็นคำอธิบาย`);
+  await check('select');
+  await page.keyboard.press('Escape');
+  await page.click('#start'); await page.waitForTimeout(400);
+  ok(await shown(page, 'fight') && await shown(page, 'act') && await page.evaluate('G.phase') === 'ready', `${tag}: กดขึ้นสังเวียนแล้วเข้าสนาม รอกดเริ่มสู้`);
+  await page.click('#go'); await page.waitForTimeout(4500);
+  const ph = await page.evaluate('G.phase');
+  ok(['intro', 'fight', 'ult', 'ko'].includes(ph), `${tag}: กดเริ่มสู้แล้วการต่อสู้เดินต่อ (phase=${ph})`);
+  await check('fight');
+  await page.click('#pause'); await page.waitForTimeout(200);
+  ok(await shown(page, 'pm') && await page.evaluate('paused'), `${tag}: ไอคอนหยุดเปิดเมนูหยุดและเกมหยุดจริง`);
+  const f0 = await page.evaluate('G.f'); await page.waitForTimeout(400);
+  ok(await page.evaluate('G.f') === f0, `${tag}: ระหว่างหยุดเฟรมไม่เดิน`);
+  await page.click('[data-sp="0.5"]');
+  ok(await page.evaluate('speed') === 0.5, `${tag}: ปุ่มความเร็วในเมนูหยุดเปลี่ยนความเร็ว`);
+  await check('pause');
+  await page.click('#pmSet'); await page.waitForTimeout(200);
+  ok(await shown(page, 'set'), `${tag}: เมนูหยุด → ตั้งค่า`);
+  await check('settings');
+  await page.click('#set [data-back]'); await page.waitForTimeout(200);
+  ok(await shown(page, 'fight') && await shown(page, 'pm'), `${tag}: ย้อนกลับจากตั้งค่าแล้วกลับมาที่เมนูหยุด`);
+  await page.click('#pmGo'); await page.waitForTimeout(300);
+  ok(!(await shown(page, 'pm')) && !(await page.evaluate('paused')) && await page.evaluate('G.f') > f0, `${tag}: เล่นต่อแล้วเกมเดินต่อ`);
+  await page.click('#pause'); await page.click('#pmHome'); await page.waitForTimeout(200);
+  ok(await shown(page, 'home'), `${tag}: ออกไปหน้าแรกได้`);
+  await page.click('[data-mode="tourney"]'); await page.waitForTimeout(300);
+  await check('tourney');
+  await page.click('#start'); await page.waitForTimeout(300);
+  await page.evaluate('tnResult(F[0])'); await page.waitForTimeout(600);
+  ok(await shown(page, 'tnView') && await shown(page, 'new'), `${tag}: จบคู่แล้วมีปุ่มสู้ต่อ ดูตารางแข่งขัน และเลือกนักดาบใหม่`);
+  await check('match-end');
+  await page.click('#tnView'); await page.waitForTimeout(300);
+  ok(await shown(page, 'bk') && await page.evaluate(() => !!document.querySelector('#bracket svg')), `${tag}: หน้าตารางทัวร์นาเมนต์แสดงแผนผัง`);
+  ok(await page.evaluate(() => document.querySelectorAll('#bkSave').length === 1 && !document.getElementById('tnSave')), `${tag}: ปุ่มบันทึกรูปตารางมีที่เดียว`);
+  await check('bracket');
+  await page.click('#bkGo'); await page.waitForTimeout(300);
+  ok(await shown(page, 'fight') && await page.evaluate('G.phase') === 'ready', `${tag}: หน้าตาราง กดสู้ต่อแล้วไปคู่ต่อไป`);
   ok(!errs.length, `${tag}: ไม่มี error` + (errs.length ? '\n    ' + errs.join('\n    ') : ''));
-  console.log('    ภาพ: ' + shot);
+  await ctx.close();
+}
+
+// the settings page saves what it changes, and still reads what an older version of the game saved (sd-snd on/off, sd-hpm2, sd-mode)
+async function settings(browser, file) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage(), errs = await watch(page);
+  await page.goto(url(file)); await page.waitForTimeout(300);
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('sd-snd', '{"on":false,"music":true}'); localStorage.setItem('sd-hpm2', '1.5'); localStorage.setItem('sd-mode', 'gauntlet') });
+  await page.reload(); await page.waitForTimeout(500);
+  const old = await page.evaluate(() => ({ hpm: HPM, focus: document.activeElement && document.activeElement.dataset.mode, sv: SND.sv, mv: SND.mv, on: SND.on }));
+  ok(old.sv === 0 && old.mv === 100 && !old.on, `ค่าเสียงแบบเก่า (เอฟเฟกต์ปิด เพลงเปิด) ยังใช้ได้: เอฟเฟกต์ ${old.sv}% เพลง ${old.mv}%`);
+  ok(old.hpm === 1.5, `ค่าพลังชีวิตเก่ายังใช้ได้ (×${old.hpm})`);
+  ok(old.focus === 'gauntlet', `โหมดที่เล่นล่าสุดถูกเลือกไว้ที่หน้าแรก (${old.focus})`);
+  await page.click('#toSet'); await page.waitForTimeout(200);
+  ok(await page.inputValue('#sfxVol') === '0' && await page.inputValue('#musVol') === '100', 'หน้าตั้งค่าแสดงระดับเสียงที่บันทึกไว้');
+  await page.evaluate(() => { const r = document.getElementById('sfxVol'); r.value = 40; r.dispatchEvent(new Event('input', { bubbles: true })) });
+  await page.selectOption('#spDef', '1');
+  await page.reload(); await page.waitForTimeout(500);
+  const now = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('sd-snd')), speed, sv: SND.sv, on: SND.on }));
+  ok(now.sv === 40 && now.on && now.s.sv === 40 && now.s.on === true, `ระดับเสียงเอฟเฟกต์บันทึกแล้วโหลดกลับมาได้ (${now.sv}%)`);
+  ok(now.speed === 1, `ความเร็วเริ่มต้นบันทึกแล้วโหลดกลับมาได้ (${now.speed}×)`);
+  await page.click('#toSet'); await page.waitForTimeout(150);
+  ok(await page.inputValue('#spDef') === '1', 'หน้าตั้งค่าแสดงความเร็วเริ่มต้นที่บันทึกไว้');
+  await page.click('#set [data-back]'); await page.waitForTimeout(150);
+  ok(await shown(page, 'home'), 'ย้อนกลับจากตั้งค่าไปหน้าแรก');
+  ok(!errs.length, 'ตั้งค่า: ไม่มี error' + (errs.length ? '\n    ' + errs.join('\n    ') : ''));
+  await ctx.close();
+}
+
+// a phone held upright sees only the turn-your-phone screen; turned sideways the game shows again
+async function rotate(browser, file) {
+  const ctx = await browser.newContext({ ...IPHONE, viewport: { width: 390, height: 844 } }), page = await ctx.newPage(), errs = await watch(page);
+  await page.goto(url(file)); await page.waitForTimeout(600);
+  const r = await page.evaluate(() => { const e = document.getElementById('rotate'), b = e.getBoundingClientRect(), mid = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    return { on: getComputedStyle(e).display !== 'none', full: b.width >= innerWidth && b.height >= innerHeight, cover: e.contains(mid) } });
+  const p = path.join(SHOTS, `${path.basename(file, '.html')}-iphone-portrait.png`); await page.screenshot({ path: p });
+  ok(r.on && r.full && r.cover, 'iPhone แนวตั้ง: แสดงหน้าหมุนจอบังทั้งจอ'); console.log('    ภาพ: ' + p);
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(200);
+  ok(!(await shown(page, 'rotate')), 'iPhone แนวนอน: ไม่มีหน้าหมุนจอ');
+  ok(!errs.length, 'หมุนจอ: ไม่มี error' + (errs.length ? '\n    ' + errs.join('\n    ') : ''));
   await ctx.close();
 }
 
@@ -84,11 +189,9 @@ async function gameplay(browser, file, names) {
     return out;
   }, names);
   ok(!clash.length, 'ชื่อระดับบนไม่ชนกับ window' + (clash.length ? ': ' + clash.join(', ') : ''));
-  // a real match through the buttons
-  await page.click('#start'); await page.waitForTimeout(300);
-  let pressed = false;
-  for (const s of ['#go', '#goBar']) if (!pressed && await page.isVisible(s)) { await page.click(s); pressed = true; }
-  if (!pressed) await page.evaluate('goPress()'); // the canvas itself is the button on some layouts
+  // a real match through the buttons: หน้าแรก → ดวลอิสระ → ขึ้นสังเวียน → เริ่มสู้
+  await page.click('[data-mode="duel"]'); await page.click('#start'); await page.waitForTimeout(300);
+  await page.click('#go');
   await page.waitForTimeout(6000);
   const ph = await page.evaluate('G.phase');
   ok(ph === 'fight' || ph === 'ult' || ph === 'ko', `เล่นจริงผ่านปุ่ม เริ่มสู้ ได้ (phase=${ph})`);
@@ -120,9 +223,10 @@ async function gameplay(browser, file, names) {
   const names = await windowNames(browser);
   for (const f of files) {
     console.log('\n' + f);
-    await selectScreen(browser, f, 'desktop', { viewport: { width: 1280, height: 860 } }, 5);
-    await selectScreen(browser, f, 'iphone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
-      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' }, 2);
+    await screens(browser, f, 'desktop', { viewport: { width: 1280, height: 720 } }, 6);
+    await screens(browser, f, 'iphone', { ...IPHONE, viewport: { width: 844, height: 390 } }, 6);
+    await settings(browser, f);
+    await rotate(browser, f);
     await gameplay(browser, f, names);
   }
   await browser.close();

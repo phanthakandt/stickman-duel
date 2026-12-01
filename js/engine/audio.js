@@ -2,14 +2,17 @@
    เสียงเฉพาะตัวของนักดาบแต่ละคนอยู่ในไฟล์ของตัวนั้น (defineFighter({sfx})) และถูกรวมเข้า SFX ตอนโหลด */
 /* ---------- sound: synthesized with Web Audio, no files ---------- */
 const SND={on:true,music:true};try{const v=JSON.parse(localStorage.getItem('sd-snd')||'{}');Object.assign(SND,v)}catch(e){}
+// volume levels 0..100 (หน้าตั้งค่า); a save from before the sliders only had on/off, which becomes 100 or 0
+if(typeof SND.sv!=='number')SND.sv=SND.on?100:0;if(typeof SND.mv!=='number')SND.mv=SND.music?100:0;
+const sfxGain=()=>SND.on?SND.sv/100:0,musGain=()=>SND.music?.32*SND.mv/100:0;
 let AC=null,OUT,SFXG,MUSG,REV,NOISE,musIv=0,audHid=false;const lastPlay={};
 function initAudio(){
   if(AC){if(AC.state!=='running')wakeAudio();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   OUT=AC.createDynamicsCompressor();OUT.connect(AC.destination);
   const master=AC.createGain();master.gain.value=.8;master.connect(OUT);
-  SFXG=AC.createGain();SFXG.gain.value=SND.on?1:0;SFXG.connect(master);
-  MUSG=AC.createGain();MUSG.gain.value=SND.music?.32:0;MUSG.connect(master);
+  SFXG=AC.createGain();SFXG.gain.value=sfxGain();SFXG.connect(master);
+  MUSG=AC.createGain();MUSG.gain.value=musGain();MUSG.connect(master);
   NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   REV=AC.createConvolver();const L=AC.sampleRate*1.8,ir=AC.createBuffer(2,L,AC.sampleRate);
   for(let c=0;c<2;c++){const ch=ir.getChannelData(c);for(let i=0;i<L;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
@@ -149,7 +152,7 @@ function pluck(t,f){const o=AC.createOscillator(),o2=AC.createOscillator();o.typ
 function musicTick(){
   if(!AC||!SND.music)return;const spb=60/92/2;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
   const ultDuck=G.ult?.25:1,pick=document.body.classList.contains('picking')?.55:1;
-  MUSG.gain.setTargetAtTime((SND.music?.32:0)*ultDuck*pick,AC.currentTime,.3);
+  MUSG.gain.setTargetAtTime(musGain()*ultDuck*pick,AC.currentTime,.3);
   while(mNext<AC.currentTime+.15){
     const t=mNext,st=mStep%32,bar=Math.floor(mStep/16)%4;
     if([0,3,6,8,11,14].includes(st%16)){tone(t,'sine',st%16===0?90:70,38,st%16===0?.5:.3,st%16===0?.9:.55,MUSG)}

@@ -1,189 +1,261 @@
-/* ศึกสติ๊กแมน · ui: หน้าเว็บรอบสนาม ปุ่มต่างๆ หน้าเลือกตัวละคร ไอคอนและคำอธิบายสกิล เสียงเปิด/ปิด และการอัดคลิป */
-/* ---------- page UI ---------- */
-const LABELS=[['agg','ความดุดัน','บุก',.4,.85],['pb','การป้องกัน','กัน',.15,.55],['agi','การหลบหลีก','หลบ',.05,.3],['spd','ความเร็ว','เร็ว',2.1,3.2],['pow','พลังโจมตี','แรง',.9,1.2]];
-const pct=(f,k,a,b)=>Math.min(100,Math.round(15+80*(f[k]-a)/(b-a)));
-function renderCards(){
-  document.getElementById('cards').innerHTML=F.map((f,i)=>`<button data-bet="${i}" class="${G.bet===i?'on':''}" ${G.locked?'disabled':''}>ทายว่า <span style="color:${G.bet===i?'inherit':f.col}">${f.name}</span> ชนะ</button>`).join('');
+/* ศึกสติ๊กแมน · ui: หน้าจอทั้งหมดรอบสนาม ตาม docs/mockup/ (หน้าแรก เลือกนักดาบ/เตรียมแข่ง ต่อสู้ เมนูหยุด ตั้งค่า ตารางทัวร์นาเมนต์)
+   ไอคอนและคำอธิบายสกิล ระดับเสียง เต็มจอ การอัดคลิป และ game loop — ไม่มีตรรกะการต่อสู้ในไฟล์นี้ */
+const byId=id=>document.getElementById(id);
+/* ---------- screens: exactly one is shown at a time ---------- */
+const SCRS=['home','sel','fight','set','bk'];
+let SCR='home',setFrom='home';
+function showScr(k){
+  closeSk();SCR=k;SCRS.forEach(s=>{byId(s).hidden=s!==k});
+  selecting=k==='home'||k==='sel'||k==='set'&&setFrom==='home'; // while true the loop only animates the portraits
+  document.body.classList.toggle('picking',selecting); // the music plays softer away from the arena
+  syncAct();
 }
-function betLine(w){
-  const el=document.getElementById('bet');
-  if(w)el.textContent=G.bet===null?`${w.name} คว้าชัยแมตช์นี้`:(F[G.bet]===w?`ทายถูก! ${w.name} ชนะจริง`:`ทายผิด ${w.name} เป็นฝ่ายชนะ`);
-  else el.textContent=G.bet===null?(G.locked?'แมตช์นี้ไม่ได้ทายผู้ชนะ':'ทายผู้ชนะก่อนกดเริ่มสู้!'):`คุณทายว่า ${F[G.bet].name} จะชนะ`;
+const focusIn=el=>{if(el)try{el.focus({preventScroll:true})}catch(e){}};
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>goBack(b.closest('.scr').id)));
+function goBack(k){
+  if(k==='sel')openHome();
+  else if(k==='set'){if(setFrom==='fight'){showScr('fight');focusIn(byId('pmGo'))}else{openHome();focusIn(byId('toSet'))}}
+  else if(k==='bk'){showScr('fight');focusIn(byId('tnView'))}
 }
-document.getElementById('cards').addEventListener('click',e=>{
-  const b=e.target.closest('[data-bet]');if(!b||G.locked)return;G.bet=+b.dataset.bet;renderCards();betLine();
-});
-let paused=false,speed=2,last=performance.now(),acc=0;
-const pb=document.getElementById('pause');
-function togglePause(){paused=!paused;pb.textContent=paused?'เล่นต่อ':'หยุดชั่วคราว';pb.classList.toggle('on',paused)}
-pb.addEventListener('click',togglePause);
-document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{
-  speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));
-}));
-/* ---------- character select ---------- */
-const sel=document.getElementById('sel'),rosterEl=document.getElementById('roster');
+/* the winner-guess cards were removed from the game; the engine still calls these when a match starts and ends */
+function renderCards(){}
+function betLine(){}
+
+/* ---------- หน้าแรก ---------- */
+const MODE_NAME={duel:'ดวลอิสระ',gauntlet:'ไล่ล้มทุกตัว',tourney:'ทัวร์นาเมนต์'};
 let MODE='duel';try{const m=localStorage.getItem('sd-mode');if(m==='gauntlet'||m==='tourney')MODE=m}catch(e){}
 const modeBtns=[...document.querySelectorAll('[data-mode]')];
-modeBtns.forEach(b=>b.addEventListener('click',()=>{MODE=b.dataset.mode;try{localStorage.setItem('sd-mode',MODE)}catch(e){}slot=0;renderRoster()}));
-const readyMsg=document.getElementById('readyMsg'),goBtn=document.getElementById('go');
-const goBar=document.getElementById('goBar'),goMsg=document.getElementById('goMsg');
-function setReady(t,b){readyMsg.textContent=t;goBtn.textContent=b;goBar.textContent=b;goMsg.textContent=t}
-/* ---------- skill icons and descriptions on the select screen ---------- */
+modeBtns.forEach(b=>b.addEventListener('click',()=>{MODE=b.dataset.mode;try{localStorage.setItem('sd-mode',MODE)}catch(e){}openSelect()}));
+function openHome(){
+  recStop();closePause(true);showScr('home');
+  focusIn(modeBtns.find(b=>b.dataset.mode===MODE)); // the mode played last time is the one already in hand
+}
+byId('toSet').addEventListener('click',()=>openSettings('home'));
+
+/* ---------- เลือกนักดาบ / เตรียมแข่ง (ตามโหมด) ---------- */
+const LABELS=[['agg','ความดุดัน','บุก',.4,.85],['pb','การป้องกัน','กัน',.15,.55],['agi','การหลบหลีก','หลบ',.05,.3],['spd','ความเร็ว','เร็ว',2.1,3.2],['pow','พลังโจมตี','แรง',.9,1.2]];
+const pct=(f,k,a,b)=>Math.min(100,Math.round(15+80*(f[k]-a)/(b-a)));
+const sel=byId('sel'),rosterEl=byId('roster'),infoCv=byId('infoCv');
+infoCv.width=104*dpr;infoCv.height=130*dpr;
+const pfs=ROSTER.map((r,i)=>Object.assign({},r,{id:i,x:0,y:GY,s:1,st:'idle',t:0,p:null}));
+let pcs=[],infoI=0,tnHint='';
+const picked=i=>MODE==='tourney'?TNP.includes(i):MODE==='gauntlet'?picks[0]===i:picks.includes(i);
+/* skill descriptions: a popup next to the skill's row */
 const MANA_TXT=['สกิล 1 · ใช้มานา 1 ช่อง','สกิล 2 · ใช้มานา 2 ช่อง','ท่าไม้ตาย · มานาเต็มและเลือดต่ำกว่า 40% · คูลดาวน์ 40 วิ'];
-const skIcons=r=>`<span class="sks">${[0,1,2].map(k=>`<span class="sk${k===2?' u':''}" role="button" tabindex="0" data-sk="${r.ult}:${k}" style="--c:${r.col}" aria-label="${SKTXT[r.ult][k][0]}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[r.ult]}</svg></i>${KITS[r.ult].skLabels?KITS[r.ult].skLabels[k]:k===2?'ไม้ตาย':'สกิล '+(k+1)}</span>`).join('')}</span>`;
-const skpop=document.createElement('div');skpop.id='skpop';skpop.hidden=true;skpop.setAttribute('role','dialog');
+const skpop=document.createElement('div');skpop.id='skpop';skpop.hidden=true;skpop.setAttribute('role','dialog');skpop.setAttribute('aria-live','polite');
 let skOpen=null;
-function closeSk(){skpop.hidden=true;if(skOpen)skOpen.classList.remove('open');skOpen=null}
+function closeSk(){skpop.hidden=true;if(skOpen){skOpen.classList.remove('open');skOpen.setAttribute('aria-expanded','false')}skOpen=null}
 function openSk(el){
-  if(skOpen===el){closeSk();return}closeSk();if(!skpop.parentNode)document.body.appendChild(skpop); // on the page itself, so the arena's rounded edge can't clip it
+  if(skOpen===el){closeSk();return}closeSk();if(!skpop.parentNode)document.body.appendChild(skpop);
   const [kit,k]=el.dataset.sk.split(':'),r=ROSTER.find(x=>x.ult===kit),[nm,tx]=SKTXT[kit][+k];
   skpop.style.setProperty('--c',r.col);skpop.innerHTML=`<b>${nm}</b><small>${r.name} · ${KITS[r.ult].skNote||MANA_TXT[+k]}</small><p>${tx}</p>`;
-  skpop.hidden=false;skOpen=el;el.classList.add('open');
+  skpop.hidden=false;skOpen=el;el.classList.add('open');el.setAttribute('aria-expanded','true');
   const eb=el.getBoundingClientRect(),pw=skpop.offsetWidth,ph=skpop.offsetHeight,vw=innerWidth,vh=innerHeight;
-  let top=eb.bottom+8;if(top+ph>vh-8)top=Math.max(8,eb.top-ph-8); // no room below: open above the icon
-  skpop.style.left=Math.max(8,Math.min(vw-pw-8,eb.left+eb.width/2-pw/2))+'px';skpop.style.top=top+'px';
+  let left=eb.left-pw-12,top=Math.max(8,Math.min(vh-ph-8,eb.top+eb.height/2-ph/2)); // beside the side panel, over the roster
+  if(left<8){left=Math.max(8,Math.min(vw-pw-8,eb.left+eb.width/2-pw/2));top=eb.bottom+8;if(top+ph>vh-8)top=Math.max(8,eb.top-ph-8)}
+  skpop.style.left=left+'px';skpop.style.top=top+'px';
 }
-const pfs=ROSTER.map((r,i)=>Object.assign({},r,{id:i,x:0,y:GY,s:1,st:'idle',t:0,p:null}));
-let pcs=[];
-let tnHint='';
-function renderTourneySel(){ // pick who enters, draw who meets whom, and preview the bracket
-  if(!TNP.length)tnFill();sel.classList.remove('gt');sel.classList.add('tn');modeBtns.forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));
-  document.querySelectorAll('[data-tns]').forEach(b=>b.classList.toggle('on',+b.dataset.tns===TNS));
-  const st=document.getElementById('start');st.textContent='เริ่มทัวร์นาเมนต์';st.disabled=TNP.length!==TNS;document.getElementById('rnd').textContent='สุ่มจับคู่';
-  rosterEl.innerHTML=ROSTER.map((r,i)=>{const k=TNP.indexOf(i);
-    return `<button class="ch ${k>=0?'p0':''}" data-ch="${i}" style="color:${k>=0?r.col:'inherit'}" aria-pressed="${k>=0}">
-      ${k>=0?`<span class="tag">คู่ ${(k>>1)+1}</span>`:''}
-      <canvas width="${104*dpr}" height="${130*dpr}"></canvas>
-      <span style="color:var(--ink)"><span class="n" style="color:${r.col}">${r.name}</span><br><span class="d">${r.style} · ${r.desc}</span>
-      <span class="ms">${LABELS.map(([kk,,s,a,b])=>`<span>${s}</span><span class="meter"><i style="width:${pct(r,kk,a,b)}%;background:${r.col}"></i></span>`).join('')}</span>${skIcons(r)}</span>
-    </button>`}).join('');
-  pcs=[...rosterEl.querySelectorAll('canvas')].map(c=>c.getContext('2d'));
-  const order=TNP.slice();while(order.length<TNS)order.push(null);
-  document.getElementById('tnPrev').innerHTML=bracketSVG(tnRounds(order),null);
-  document.getElementById('hint').textContent=(tnHint||`เลือกผู้เข้าแข่งแล้ว ${TNP.length}/${TNS} คน · แตะตัวละครเพื่อเพิ่มหรือเอาออก · กด "สุ่มจับคู่" เพื่อสุ่มว่าใครเจอใคร`);tnHint='';
+function renderInfo(){
+  const r=ROSTER[infoI],kit=KITS[r.ult];
+  byId('infoN').textContent=r.name;byId('infoN').style.color=r.col;byId('infoS').textContent=`${r.style} · ${r.desc}`;
+  byId('infoSk').innerHTML=[0,1,2].map(k=>`<button class="skr" data-sk="${r.ult}:${k}" style="--c:${r.col}" aria-expanded="false"><span>${kit.skLabels?kit.skLabels[k]:k===2?'ท่าไม้ตาย':'สกิล '+(k+1)}</span>${SKTXT[r.ult][k][0]}</button>`).join('');
+  byId('infoMs').innerHTML=LABELS.map(([k,full,s,a,b])=>`<span title="${full}">${s}</span><span class="meter" role="img" aria-label="${full} ${pct(r,k,a,b)}%"><i style="width:${pct(r,k,a,b)}%;background:${r.col}"></i></span>`).join('');
 }
-function syncFab(){const st=document.getElementById('start'),fb=document.getElementById('startFab');if(fb){fb.textContent=st.textContent;fb.disabled=st.disabled}} // the floating copy of the start button
 function renderRoster(){
-  closeSk();
-  if(MODE==='tourney'){renderTourneySel();return}sel.classList.remove('tn');
-  const gt=MODE==='gauntlet';sel.classList.toggle('gt',gt);modeBtns.forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));
-  document.getElementById('start').textContent=gt?'เริ่มสู้':'ขึ้นสังเวียน';document.getElementById('start').disabled=false;document.getElementById('rnd').textContent=gt?'สุ่มตัวเอก':'สุ่มคู่ชก';
-  document.getElementById('s0l').textContent=gt?'ตัวเอก':'ฝั่งซ้าย';
-  rosterEl.innerHTML=ROSTER.map((r,i)=>{
-    const at=gt?(picks[0]===i?0:-1):picks.indexOf(i),both=!gt&&picks[0]===i&&picks[1]===i;
-    return `<button class="ch ${at>=0?'p'+at:''}" data-ch="${i}" style="color:${at>=0?r.col:'inherit'}" aria-pressed="${at>=0}">
-      ${at>=0?`<span class="tag">${gt?'ตัวเอก':both?'ซ้าย+ขวา':at?'ขวา':'ซ้าย'}</span>`:''}
-      <canvas width="${104*dpr}" height="${130*dpr}"></canvas>
-      <span style="color:var(--ink)"><span class="n" style="color:${r.col}">${r.name}</span><br><span class="d">${r.style} · ${r.desc}</span>
-      <span class="ms">${LABELS.map(([k,,s,a,b])=>`<span>${s}</span><span class="meter"><i style="width:${pct(r,k,a,b)}%;background:${r.col}"></i></span>`).join('')}</span>${skIcons(r)}</span>
-    </button>`}).join('');
+  closeSk();const gt=MODE==='gauntlet',tn=MODE==='tourney',st=byId('start');
+  const fc=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.ch:null; // keep keyboard focus on the card just pressed
+  sel.dataset.mode=MODE;byId('selSub').textContent=MODE_NAME[MODE];
+  if(tn&&!TNP.length)tnFill();
+  rosterEl.innerHTML=ROSTER.map((r,i)=>{let tag='';
+    if(tn){const k=TNP.indexOf(i);if(k>=0)tag=`คู่ ${(k>>1)+1}`}
+    else if(gt){if(picks[0]===i)tag='ตัวเอก'}
+    else{const a=picks[0]===i,b=picks[1]===i;if(a||b)tag=a&&b?'ซ้าย+ขวา':a?'ซ้าย':'ขวา'}
+    return `<button class="ch${tag?' pk':''}${!tn&&infoI===i?' cur':''}" data-ch="${i}" style="--c:${r.col}" aria-pressed="${!!tag}"><canvas width="${104*dpr}" height="${130*dpr}" aria-hidden="true"></canvas><span class="n" style="color:${r.col}">${r.name}</span>${tag?`<span class="tag">${tag}</span>`:''}</button>`}).join('');
   pcs=[...rosterEl.querySelectorAll('canvas')].map(c=>c.getContext('2d'));
-  [0,1].forEach(i=>{const r=mk(i,picks[i]),el=document.getElementById('s'+i);el.textContent=r.name;el.style.color=r.col;
+  if(fc!=null)focusIn(rosterEl.querySelector(`[data-ch="${fc}"]`));
+  if(tn){
+    document.querySelectorAll('[data-tns]').forEach(b=>b.classList.toggle('on',+b.dataset.tns===TNS));
+    st.textContent='เริ่มทัวร์นาเมนต์';st.disabled=TNP.length!==TNS;byId('rnd').textContent='สุ่มจับคู่';
+    const order=TNP.slice();while(order.length<TNS)order.push(null);
+    byId('tnPrev').innerHTML=bracketSVG(tnRounds(order),null);
+    byId('hint').textContent=tnHint||`เลือกผู้เข้าแข่งแล้ว ${TNP.length}/${TNS} คน · แตะนักดาบเพื่อเพิ่มหรือเอาออก · กด "สุ่มจับคู่" เพื่อสุ่มว่าใครเจอใคร`;tnHint='';
+    return;
+  }
+  st.disabled=false;st.textContent='ขึ้นสังเวียน';byId('rnd').textContent=gt?'สุ่มตัวเอก':'สุ่มคู่ชก';
+  byId('s0l').textContent=gt?'ตัวเอก':'ฝั่งซ้าย';
+  [0,1].forEach(i=>{const r=mk(i,picks[i]),el=byId('s'+i),b=document.querySelector(`[data-slot="${i}"]`);
+    el.textContent=r.name;el.style.color=r.col;
     if(gt&&i===1){el.textContent=`สุ่มทั้ง ${ROSTER.length-1} ตัว`;el.style.color='var(--mute)'}
-    document.querySelector(`[data-slot="${i}"]`).classList.toggle('act',gt?i===0:slot===i)});
-  if(gt){const rec=gtRecords()[ROSTER[picks[0]].name];document.getElementById('hint').textContent=`แตะเลือกตัวเอก 1 ตัว แล้วสู้กับทุกตัวที่เหลือแบบสุ่มลำดับ ชนะ 2 ใน 3 ยก แพ้เมื่อไรจบ ล้มครบคือเคลียร์`+(rec?` · สถิติ ${ROSTER[picks[0]].name}: ดีสุด ${rec.best} ตัว, เคลียร์ ${rec.clears} ครั้ง`:'')}
-  else document.getElementById('hint').textContent=`แตะตัวละครเพื่อวางไว้ฝั่ง${slot?'ขวา':'ซ้าย'} · เลือกตัวเดียวกันทั้งสองฝั่งก็ได้ (ร่างแฝดจะเปลี่ยนสี)`;
+    b.disabled=gt&&i===1;b.classList.toggle('act',gt?i===0:slot===i);b.setAttribute('aria-pressed',String(gt?i===0:slot===i))});
+  renderInfo();
+  if(gt){const rec=gtRecords()[ROSTER[picks[0]].name];byId('hint').textContent=`แตะเลือกตัวเอก 1 ตัว แล้วสู้กับทุกตัวที่เหลือแบบสุ่มลำดับ ชนะ 2 ใน 3 ยก แพ้เมื่อไรจบ ล้มครบคือเคลียร์`+(rec?` · สถิติ ${ROSTER[picks[0]].name}: ดีสุด ${rec.best} ตัว, เคลียร์ ${rec.clears} ครั้ง`:'')}
+  else byId('hint').textContent=`แตะนักดาบเพื่อวางไว้ฝั่ง${slot?'ขวา':'ซ้าย'} · เลือกตัวเดียวกันทั้งสองฝั่งก็ได้ (ร่างแฝดจะเปลี่ยนสี)`;
 }
+function drawPortrait(c,f){
+  ctx=c;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);
+  const sc=c.canvas.height/285;c.setTransform(sc,0,0,sc,0,0);const cw=c.canvas.width/sc;
+  const g=c.createRadialGradient(cw/2,175,10,cw/2,175,140);g.addColorStop(0,f.col+'44');g.addColorStop(1,f.col+'00');c.fillStyle=g;c.fillRect(0,0,cw,285);
+  c.setTransform(sc,0,0,sc,0,(272-GY)*sc);f.x=cw/2;
+  drawFighter(f);
+}
+const infoCtx=infoCv.getContext('2d');
 function drawPortraits(){
-  pcs.forEach((c,i)=>{
-    const f=pfs[i];f.st=picks.includes(i)?'win':'idle';
-    ctx=c;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);
-    const sc=c.canvas.height/285;c.setTransform(sc,0,0,sc,0,0);const cw=c.canvas.width/sc;
-    const g=c.createRadialGradient(cw/2,175,10,cw/2,175,140);g.addColorStop(0,f.col+'44');g.addColorStop(1,f.col+'00');c.fillStyle=g;c.fillRect(0,0,cw,285);
-    c.setTransform(sc,0,0,sc,0,(272-GY)*sc);f.x=cw/2;
-    drawFighter(f);
-  });
+  pcs.forEach((c,i)=>{const f=pfs[i];f.st=picked(i)?'win':'idle';drawPortrait(c,f)});
+  if(MODE!=='tourney')drawPortrait(infoCtx,pfs[infoI]);
   ctx=mainCtx;
 }
 function openSelect(){
-  recStop();selecting=true;document.body.classList.add('picking');sel.hidden=false;cv.style.display='none';if(paused)togglePause();slot=0;renderRoster();
+  recStop();closePause(true);slot=0;infoI=picks[0];showScr('sel');renderRoster();
 }
-const stageEl=document.querySelector('.stage'),fsBtn=document.getElementById('fs');
-const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
-if(stageEl.requestFullscreen||stageEl.webkitRequestFullscreen)fsBtn.hidden=false;
-fsBtn.addEventListener('click',()=>{try{const r=(stageEl.requestFullscreen||stageEl.webkitRequestFullscreen).call(stageEl);if(r&&r.catch)r.catch(()=>{fsBtn.hidden=true})}catch(e){fsBtn.hidden=true}});
-document.getElementById('fsx').addEventListener('click',()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}});
 function startMatch(){
-  setTimeout(()=>{try{stageEl.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},30);
-  selecting=false;document.body.classList.remove('picking');sel.hidden=true;cv.style.display='';
-  document.body.classList.remove('gt','tn');GT=null;TN=null;
-  if(MODE==='gauntlet')gtStart(picks[0]);else if(MODE==='tourney'){if(TNP.length!==TNS)return;tnStart()}else newMatch()
+  if(MODE==='tourney'&&TNP.length!==TNS)return;
+  GT=null;TN=null;document.body.classList.remove('gt','tn');showScr('fight');
+  if(MODE==='gauntlet')gtStart(picks[0]);else if(MODE==='tourney')tnStart();else newMatch();
+  syncAct();focusIn(byId('go'));
 }
 rosterEl.addEventListener('click',e=>{
-  const sk=e.target.closest('[data-sk]');if(sk){e.preventDefault();openSk(sk);return}closeSk();
-  const b=e.target.closest('[data-ch]');if(!b)return;const i=+b.dataset.ch,o=1-slot;
+  const b=e.target.closest('[data-ch]');if(!b)return;const i=+b.dataset.ch;
+  if(MODE==='tourney'){const k=TNP.indexOf(i);if(k>=0)TNP.splice(k,1);else if(TNP.length<TNS)TNP.push(i);else tnHint=`ครบ ${TNS} คนแล้ว แตะคนที่เลือกไว้เพื่อเอาออกก่อน`;renderRoster();return}
+  infoI=i;
   if(MODE==='gauntlet'){picks[0]=i;renderRoster();return}
-  if(MODE==='tourney'){const k=TNP.indexOf(i);if(k>=0)TNP.splice(k,1);else if(TNP.length<TNS)TNP.push(i);else{tnHint=`ครบ ${TNS} คนแล้ว แตะคนที่เลือกไว้เพื่อเอาออกก่อน`}renderRoster();return}
-  picks[slot]=i;slot=o;renderRoster();
+  picks[slot]=i;slot=1-slot;renderRoster();
 });
-rosterEl.addEventListener('keydown',e=>{const sk=e.target.closest('[data-sk]');if(sk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();openSk(sk)}if(e.key==='Escape')closeSk()});
-addEventListener('scroll',()=>{if(skOpen)closeSk()},{passive:true});addEventListener('resize',()=>{if(skOpen)closeSk()});
+byId('info').addEventListener('click',e=>{const sk=e.target.closest('[data-sk]');if(sk)openSk(sk)});
+addEventListener('resize',()=>{if(skOpen)closeSk()});
 document.addEventListener('pointerdown',e=>{if(skOpen&&!e.target.closest('#skpop')&&!e.target.closest('[data-sk]'))closeSk()});
-document.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{slot=+b.dataset.slot;renderRoster()}));
-document.getElementById('tnSave').addEventListener('click',e=>{const o=TNP.slice();while(o.length<TNS)o.push(null);saveBracket(tnRounds(o),`ทัวร์นาเมนต์ ${TNS} คน`,'สายการแข่งขัน รอบแรก',e.currentTarget)});
-document.getElementById('bkSave').addEventListener('click',e=>{if(!TN)return;const done=TN.r>=TN.rounds.length;
-  saveBracket(TN.rounds,`ทัวร์นาเมนต์ ${TN.size} คน`,done?`แชมป์: ${ROSTER[TN.champ].name}`:`คู่ต่อไป: ${tnLabel()}`,e.currentTarget,done?null:{r:TN.r,m:TN.m})});
-document.getElementById('startFab').addEventListener('click',()=>document.getElementById('start').click());
-new MutationObserver(syncFab).observe(document.getElementById('start'),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled']});
-document.getElementById('tnRnd').addEventListener('click',()=>{TNP=[];tnFill();renderRoster()});
+document.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{slot=+b.dataset.slot;infoI=picks[slot];renderRoster()}));
+byId('tnRnd').addEventListener('click',()=>{TNP=[];tnFill();renderRoster()});
 document.querySelectorAll('[data-tns]').forEach(b=>b.addEventListener('click',()=>{TNS=+b.dataset.tns;try{localStorage.setItem('sd-tns',TNS)}catch(e){}tnFill();renderRoster()}));
-document.getElementById('rnd').addEventListener('click',()=>{if(MODE==='tourney'){shuffle(TNP);renderRoster();return}
-  const a=RI(0,ROSTER.length-1);let b=RI(0,ROSTER.length-2);if(b>=a)b++;picks=MODE==='gauntlet'?[a,picks[1]]:[a,b];renderRoster();
+byId('rnd').addEventListener('click',()=>{if(MODE==='tourney'){shuffle(TNP);renderRoster();return}
+  const a=RI(0,ROSTER.length-1);let b=RI(0,ROSTER.length-2);if(b>=a)b++;picks=MODE==='gauntlet'?[a,picks[1]]:[a,b];infoI=a;renderRoster();
 });
-document.getElementById('start').addEventListener('click',startMatch);
+byId('start').addEventListener('click',startMatch);
 const hpBtns=[...document.querySelectorAll('[data-hpm]')];
-const showHpm=()=>hpBtns.forEach(b=>b.classList.toggle('on',+b.dataset.hpm===HPM));showHpm();
+const showHpm=()=>hpBtns.forEach(b=>{const on=+b.dataset.hpm===HPM;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});showHpm();
 hpBtns.forEach(b=>b.addEventListener('click',()=>{HPM=+b.dataset.hpm;try{localStorage.setItem('sd-hpm2',HPM)}catch(e){}showHpm()}));
 
-document.getElementById('new').addEventListener('click',openSelect);
-addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body&&!selecting){e.preventDefault();togglePause()}});
-const sndBtn=document.getElementById('sndBtn'),musBtn=document.getElementById('musBtn');
-function showSnd(){sndBtn.textContent=SND.on?'เสียงเอฟเฟกต์: เปิด':'เสียงเอฟเฟกต์: ปิด';musBtn.textContent=SND.music?'ดนตรี: เปิด':'ดนตรี: ปิด';sndBtn.classList.toggle('on',SND.on);musBtn.classList.toggle('on',SND.music);
-  try{localStorage.setItem('sd-snd',JSON.stringify(SND))}catch(e){}if(AC){SFXG.gain.value=SND.on?1:0;MUSG.gain.value=SND.music?.32:0}}
-sndBtn.addEventListener('click',()=>{initAudio();SND.on=!SND.on;showSnd()});musBtn.addEventListener('click',()=>{initAudio();SND.music=!SND.music;showSnd()});showSnd();
-/* ---------- clip recorder: records the arena with its sound until the player stops it ---------- */
-const recBtn=document.getElementById('rec'),clipEl=document.getElementById('clip');
-let REC=null,clipURL=null;
-const recMime=(()=>{if(!window.MediaRecorder||!cv.captureStream)return null;for(const m of ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}return ''})();
-if(recMime!==null)recBtn.hidden=false;
-function recLabel(){recBtn.classList.toggle('arm',!!(REC&&REC.armed));if(!REC){recBtn.textContent='● อัดคลิป';recBtn.classList.remove('on');return}
-  if(REC.armed){recBtn.classList.remove('on');recBtn.textContent='● พร้อมอัด · เริ่มเมื่อกดเริ่มสู้';return}recBtn.classList.add('on');
-  const sec=Math.floor((performance.now()-REC.t0)/1000);recBtn.textContent=`■ หยุดอัด ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`}
-function recArm(){REC={armed:true};clipEl.hidden=true;recLabel()} // armed: recording begins when เริ่มสู้ is pressed
-function recStart(){
-  initAudio();const st=cv.captureStream(60);let dest=null;
-  if(AC&&OUT){try{dest=AC.createMediaStreamDestination();OUT.connect(dest);dest.stream.getAudioTracks().forEach(t=>st.addTrack(t))}catch(e){dest=null}}
-  let mr=null;try{mr=recMime?new MediaRecorder(st,{mimeType:recMime,videoBitsPerSecond:6e6}):new MediaRecorder(st)}catch(e){try{mr=new MediaRecorder(st)}catch(e2){}}
-  if(!mr){st.getTracks().forEach(t=>t.stop());recBtn.hidden=true;return}
-  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{if(dest)try{OUT.disconnect(dest)}catch(e){}st.getTracks().forEach(t=>t.stop());const type=(mr.mimeType||recMime||'video/webm').split(';')[0];if(chunks.length)showClip(new Blob(chunks,{type}),type)};
-  mr.start(500);REC={mr,t0:performance.now(),stopAt:0,iv:setInterval(recLabel,250)};clipEl.hidden=true;recLabel();
+/* ---------- ต่อสู้: ปุ่มเริ่มสู้ / จบแมตช์ บนสนาม ไอคอนอัดคลิปและหยุดมุมขวาล่าง ---------- */
+const actEl=byId('act'),readyMsg=byId('readyMsg'),goBtn=byId('go'),newBtn=byId('new'),tnViewBtn=byId('tnView');
+const END=['over','gtend','gtnext','tnnext','tnend'];
+function setReady(t,b){readyMsg.textContent=t;goBtn.textContent=b;byId('bkGo').textContent=b}
+function syncAct(){ // the start / next-match buttons show only while the arena waits for the player
+  const ph=G.phase,end=END.includes(ph),show=SCR==='fight'&&(ph==='ready'||end)&&byId('pm').hidden;
+  if(actEl.hidden===show){actEl.hidden=!show;if(show&&(document.activeElement===document.body||document.activeElement===byId('pause')))focusIn(goBtn)}
+  if(show){actEl.classList.toggle('ready',!end);newBtn.hidden=!end;tnViewBtn.hidden=!(end&&G.tn&&TN)}
 }
-function recStop(){if(!REC)return;const r=REC;REC=null;clearInterval(r.iv);clearTimeout(r.to);if(r.mr)try{r.mr.stop()}catch(e){}recLabel()}
-recBtn.addEventListener('click',()=>REC?recStop():recArm());
-function dropClip(){clipEl.hidden=true;const v=clipEl.querySelector('video');if(v){v.removeAttribute('src');v.load()}clipEl.innerHTML='';if(clipURL){URL.revokeObjectURL(clipURL);clipURL=null}} // frees the clip from memory
-function showClip(blob,type){
-  if(clipURL)URL.revokeObjectURL(clipURL);clipURL=URL.createObjectURL(blob);
-  const ext=type.includes('mp4')?'mp4':'webm',d=new Date(),p=n=>String(n).padStart(2,'0'),name=`stickman-duel-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
-  let file=null,canShare=false;try{file=new File([blob],name,{type});canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
-  clipEl.innerHTML=`<b>คลิปพร้อมแล้ว</b><video src="${clipURL}" controls playsinline></video><div class="row2">${canShare?'<button id="clipShare" class="big">แชร์ / บันทึกลงรูปภาพ</button>':''}<a class="btn" href="${clipURL}" download="${name}">ดาวน์โหลดไฟล์</a><button id="clipX">ลบคลิป</button></div>`;
-  clipEl.hidden=false;
-  if(canShare)document.getElementById('clipShare').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
-  document.getElementById('clipX').onclick=dropClip;
-  try{clipEl.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
-}
-const readyEl=document.getElementById('ready');
 function goPress(){if(G.phase==='gtend'&&GT){gtStart(GT.hero);return}
   if(G.phase==='tnend'){openSelect();return} // จัดทัวร์ใหม่: back to the draw
   if(G.phase==='tnnext'&&TN){const M=tnCur();picks=[M.a,M.b];newMatch();renderBracket();return}
   if(G.phase==='over'){newMatch();return} // สู้ต่อ: set up the next match, then wait for เริ่มสู้
   if(G.phase==='gtnext'&&GT){picks=[GT.hero,GT.queue[GT.idx]];newMatch();return}
-  if(G.phase!=='ready')return;if(REC&&REC.armed)recStart();G.phase='intro';G.pt=0;G.locked=true;renderCards();betLine();if(paused)togglePause()}
-goBtn.addEventListener('click',goPress);goBar.addEventListener('click',goPress);
+  if(G.phase!=='ready')return;if(REC&&REC.armed)recStart();G.phase='intro';G.pt=0;G.locked=true;if(paused)closePause()}
+goBtn.addEventListener('click',goPress);
+newBtn.addEventListener('click',openSelect);
+tnViewBtn.addEventListener('click',()=>{renderBracket();showScr('bk');focusIn(byId('bkGo'))});
+/* ---------- ตารางทัวร์นาเมนต์ (between matches): the one place to save the bracket as a picture ---------- */
+byId('bkGo').addEventListener('click',()=>{const ph=G.phase;goPress();if(ph!=='tnend'){showScr('fight');focusIn(goBtn)}});
+byId('bkSave').addEventListener('click',e=>{if(!TN)return;const done=TN.r>=TN.rounds.length;
+  saveBracket(TN.rounds,`ทัวร์นาเมนต์ ${TN.size} คน`,done?`แชมป์: ${ROSTER[TN.champ].name}`:`คู่ต่อไป: ${tnLabel()}`,e.currentTarget,done?null:{r:TN.r,m:TN.m})});
+
+/* ---------- เมนูหยุด ---------- */
+let paused=false,speed=2,last=performance.now(),acc=0;
+try{const v=+localStorage.getItem('sd-speed');if(v===.5||v===1||v===2)speed=v}catch(e){}
+const pmEl=byId('pm'),spBtns=[...document.querySelectorAll('[data-sp]')];
+const showSpeed=()=>spBtns.forEach(b=>{const on=+b.dataset.sp===speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});showSpeed();
+spBtns.forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;showSpeed()}));
+function pmLine(){
+  const rd=G.round?` · ยก ${G.round}`:'';
+  if(G.gt&&GT)return `ไล่ล้มทุกตัว · ด่าน ${Math.min(GT.idx+1,GT.queue.length)} / ${GT.queue.length}${rd}`;
+  if(G.tn&&TN)return `ทัวร์นาเมนต์ ${TN.size} คน`+(TN.r<TN.rounds.length?` · ${tnLabel()}`:'')+rd;
+  return 'ดวลอิสระ'+rd;
+}
+function openPause(){
+  if(SCR!=='fight'||!G.phase)return;closeClipPause();paused=true;byId('pmSub').textContent=pmLine();showSpeed();pmEl.hidden=false;syncAct();focusIn(byId('pmGo'));
+}
+function closePause(quiet){if(pmEl.hidden&&!paused)return;paused=false;pmEl.hidden=true;if(!quiet){syncAct();focusIn(byId('pause'))}}
+function togglePause(){pmEl.hidden?openPause():closePause()}
+byId('pause').addEventListener('click',openPause);
+byId('pmGo').addEventListener('click',()=>closePause());
+byId('pmSet').addEventListener('click',()=>openSettings('fight'));
+byId('pmSel').addEventListener('click',openSelect);
+byId('pmHome').addEventListener('click',openHome);
+addEventListener('keydown',e=>{
+  if(e.code==='Space'&&e.target===document.body&&SCR==='fight'){e.preventDefault();togglePause();return} // the old shortcut: Space pauses
+  if(e.key!=='Escape')return;
+  if(skOpen){closeSk();return}
+  if(!byId('clip').hidden){dropClip();return}
+  if(SCR==='fight'&&!pmEl.hidden){closePause();return}
+  if(SCR==='sel'||SCR==='set'||SCR==='bk')goBack(SCR);
+});
+
+/* ---------- ตั้งค่า (บันทึกอัตโนมัติ) ---------- */
+function openSettings(from){setFrom=from;showScr('set');showSnd();showFs();byId('spDef').value=String(defSpeed());focusIn(document.querySelector('#set .back'))}
+const defSpeed=()=>{try{const v=+localStorage.getItem('sd-speed');if(v===.5||v===1||v===2)return v}catch(e){}return 2};
+byId('spDef').addEventListener('change',e=>{speed=+e.target.value;try{localStorage.setItem('sd-speed',speed)}catch(e2){}showSpeed()});
+const sfxR=byId('sfxVol'),musR=byId('musVol');
+function showSnd(){
+  SND.on=SND.sv>0;SND.music=SND.mv>0; // on/off stay in the save, so the sound code and an older page still read it right
+  sfxR.value=SND.sv;musR.value=SND.mv;byId('sfxV').textContent=SND.sv+'%';byId('musV').textContent=SND.mv+'%';
+  try{localStorage.setItem('sd-snd',JSON.stringify(SND))}catch(e){}
+  if(AC){SFXG.gain.value=sfxGain();MUSG.gain.value=musGain()}
+}
+sfxR.addEventListener('input',()=>{initAudio();SND.sv=+sfxR.value;showSnd()});
+musR.addEventListener('input',()=>{initAudio();SND.mv=+musR.value;showSnd()});
+showSnd();
+/* เต็มจอ: the whole page; iPhone Safari has no fullscreen for pages, so the switch says so */
+const fsChk=byId('fsChk'),docEl=document.documentElement,fsOK=!!(docEl.requestFullscreen||docEl.webkitRequestFullscreen);
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function showFs(){fsChk.checked=fsOn();fsChk.disabled=!fsOK;byId('fsNo').hidden=fsOK}
+fsChk.addEventListener('change',()=>{
+  try{if(fsChk.checked){const r=(docEl.requestFullscreen||docEl.webkitRequestFullscreen).call(docEl);if(r&&r.catch)r.catch(showFs)}
+    else{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(showFs)}}catch(e){showFs()}
+});
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,showFs));
+
+/* ---------- clip recorder: records the arena with its sound until the player stops it ---------- */
+const recBtn=byId('rec'),recT=byId('recT'),clipEl=byId('clip'),clipBox=byId('clipBox');
+let REC=null,clipURL=null,clipPaused=false;
+const recMime=(()=>{if(!window.MediaRecorder||!cv.captureStream)return null;for(const m of ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}return ''})();
+if(recMime!==null)recBtn.hidden=false;
+function recLabel(){
+  const arm=!!(REC&&REC.armed),on=!!(REC&&!REC.armed);recBtn.classList.toggle('arm',arm);recBtn.classList.toggle('on',on);
+  recBtn.setAttribute('aria-label',on?'หยุดอัดคลิป':arm?'ยกเลิกการอัด':'อัดคลิป');recT.hidden=!REC;
+  if(arm)recT.textContent='พร้อมอัด · เริ่มเมื่อกดเริ่มสู้';
+  else if(on){const sec=Math.floor((performance.now()-REC.t0)/1000);recT.textContent=`● ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`}
+}
+function recArm(){REC={armed:true};recLabel()} // armed: recording begins when เริ่มสู้ is pressed
+function recStart(){
+  initAudio();const st=cv.captureStream(60);let dest=null;
+  if(AC&&OUT){try{dest=AC.createMediaStreamDestination();OUT.connect(dest);dest.stream.getAudioTracks().forEach(t=>st.addTrack(t))}catch(e){dest=null}}
+  let mr=null;try{mr=recMime?new MediaRecorder(st,{mimeType:recMime,videoBitsPerSecond:6e6}):new MediaRecorder(st)}catch(e){try{mr=new MediaRecorder(st)}catch(e2){}}
+  if(!mr){st.getTracks().forEach(t=>t.stop());REC=null;recBtn.hidden=true;recLabel();return}
+  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{if(dest)try{OUT.disconnect(dest)}catch(e){}st.getTracks().forEach(t=>t.stop());const type=(mr.mimeType||recMime||'video/webm').split(';')[0];if(chunks.length)showClip(new Blob(chunks,{type}),type)};
+  mr.start(500);REC={mr,t0:performance.now(),stopAt:0,iv:setInterval(recLabel,250)};recLabel();
+}
+function recStop(){if(!REC)return;const r=REC;REC=null;clearInterval(r.iv);clearTimeout(r.to);if(r.mr)try{r.mr.stop()}catch(e){}recLabel()}
+// before a match (or between matches) the icon arms the recorder; during a fight it records straight away
+recBtn.addEventListener('click',()=>REC?recStop():(G.phase==='ready'||END.includes(G.phase)?recArm():recStart()));
+function closeClipPause(){if(clipPaused){clipPaused=false;if(pmEl.hidden)paused=false}}
+function dropClip(){ // frees the clip from memory
+  const back=clipEl.contains(document.activeElement);clipEl.hidden=true;const v=clipBox.querySelector('video');if(v){v.removeAttribute('src');v.load()}clipBox.innerHTML='';
+  if(clipURL){URL.revokeObjectURL(clipURL);clipURL=null}closeClipPause();if(back)focusIn(SCR==='fight'?recBtn:null);
+}
+function showClip(blob,type){
+  if(clipURL)URL.revokeObjectURL(clipURL);clipURL=URL.createObjectURL(blob);
+  const ext=type.includes('mp4')?'mp4':'webm',d=new Date(),p=n=>String(n).padStart(2,'0'),name=`stickman-duel-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
+  let file=null,canShare=false;try{file=new File([blob],name,{type});canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+  clipBox.innerHTML=`<h2 id="clipT">คลิปพร้อมแล้ว</h2><video src="${clipURL}" controls playsinline></video><div class="acts">${canShare?'<button id="clipShare" class="gold">แชร์ / บันทึกลงรูปภาพ</button>':''}<a class="btn" href="${clipURL}" download="${name}">ดาวน์โหลดไฟล์</a><button id="clipX">ลบคลิป</button></div>`;
+  clipEl.hidden=false;if(SCR==='fight'&&!paused){paused=true;clipPaused=true} // the match waits while the clip is open
+  if(canShare)byId('clipShare').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+  byId('clipX').onclick=dropClip;focusIn(byId('clipShare')||clipBox.querySelector('a'));
+}
+
+/* ---------- game loop ---------- */
 function loop(now){
   const dt=Math.min(64,now-last);last=now;
-  {const show=!selecting&&['ready','gtend','over','gtnext','tnnext','tnend'].includes(G.phase);readyEl.hidden=goBar.hidden=goMsg.hidden=!show}
-  if(selecting){G.f++;drawPortraits();requestAnimationFrame(loop);return}
+  syncAct();
+  if(selecting){G.f++;if(SCR==='sel')drawPortraits();requestAnimationFrame(loop);return}
   if(!paused){acc+=dt*speed*(G.slowT>0?.3:1);let n=0;while(acc>=FPS&&n<10){step();acc-=FPS;n++}if(n>=10)acc=0}
   render();requestAnimationFrame(loop);
 }
