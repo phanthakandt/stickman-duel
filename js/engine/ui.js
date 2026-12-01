@@ -31,6 +31,7 @@ function openHome(){
   focusIn(modeBtns.find(b=>b.dataset.mode===MODE)); // the mode played last time is the one already in hand
 }
 byId('toSet').addEventListener('click',()=>openSettings('home'));
+if(calm)try{document.querySelector('.hero').pauseAnimations()}catch(e){} // the swaying hat and fluttering headband hold still for reduced motion
 
 /* ---------- เลือกนักดาบ / เตรียมแข่ง (ตามโหมด) ---------- */
 const LABELS=[['agg','ความดุดัน','บุก',.4,.85],['pb','การป้องกัน','กัน',.15,.55],['agi','การหลบหลีก','หลบ',.05,.3],['spd','ความเร็ว','เร็ว',2.1,3.2],['pow','พลังโจมตี','แรง',.9,1.2]];
