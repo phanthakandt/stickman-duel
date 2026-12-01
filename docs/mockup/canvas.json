@@ -1,0 +1,90 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Fight.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "3 · ต่อสู้",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "1 · หน้าแรก",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Pause.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "4 · เมนูหยุด",
+      "w": 1280,
+      "x": 0,
+      "y": 840
+    },
+    "Reward.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "5 · ระหว่างด่าน: เลือก 1 จาก 3",
+      "w": 1280,
+      "x": 1360,
+      "y": 840
+    },
+    "Rotate.dc.html": {
+      "h": 844,
+      "title": "7 · มือถือแนวตั้ง: ให้หมุนจอ",
+      "w": 390,
+      "x": 4080,
+      "y": 0
+    },
+    "Select.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "2 · เลือกนักดาบ",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "Settings.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "6 · ตั้งค่า",
+      "w": 1280,
+      "x": 2720,
+      "y": 840
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-01T12:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 4470,
+      "text": "Sword Saint: Path of Blades — โครงหน้าจอแนวนอน",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Select.dc.html",
+    "Fight.dc.html",
+    "Pause.dc.html",
+    "Reward.dc.html",
+    "Settings.dc.html",
+    "Rotate.dc.html"
+  ],
+  "pages": [],
+  "title": "Sword Saint: Path of Blades — UI mockup"
+}

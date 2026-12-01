@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ตั้งค่า</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Kanit:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#f6eadb;text-decoration:none}a:hover{color:#ffc94a}
+button{font:inherit;color:inherit;cursor:pointer}
+input[type=range]{accent-color:#ffc94a;width:100%;height:28px}
+</style>
+</helmet>
+<div style="width:1280px;height:720px;box-sizing:border-box;background:#16110e;font-family:Kanit,sans-serif;color:#f6eadb;display:flex;flex-direction:column;padding:20px 32px 28px;gap:18px">
+<header style="display:flex;align-items:center;gap:16px">
+<a href="Main.dc.html" aria-label="กลับ" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#221a15;box-shadow:0 0 0 2px #3d2d22"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span style="font-size:26px;font-weight:700">ตั้งค่า</span>
+<span style="margin-left:auto;font-size:13px;color:#b9a796">บันทึกอัตโนมัติ</span>
+</header>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;flex:1">
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:16px;background:#221a15;box-shadow:0 0 0 2px #3d2d22">
+<h2 style="margin:0;font-size:20px">เสียง</h2>
+<label style="display:flex;flex-direction:column;gap:2px;font-size:15px">เสียงเอฟเฟกต์ · 80%<input type="range" min="0" max="100" value="80"></label>
+<label style="display:flex;flex-direction:column;gap:2px;font-size:15px">เสียงเพลง · 50%<input type="range" min="0" max="100" value="50"></label>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:16px;background:#221a15;box-shadow:0 0 0 2px #3d2d22">
+<h2 style="margin:0;font-size:20px">ภาพ</h2>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px">คุณภาพภาพ</span>
+<div role="group" aria-label="คุณภาพภาพ" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+<sc-for list="{{qs}}" as="q" hint-placeholder-count="4"><button type="button" onClick="{{q.pick}}" aria-pressed="{{q.on}}" style="{{q.style}}">{{q.label}}</button></sc-for>
+</div></div>
+<label style="display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px">เต็มจอ<input type="checkbox" checked style="width:24px;height:24px;accent-color:#ffc94a"></label>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:16px;background:#221a15;box-shadow:0 0 0 2px #3d2d22">
+<h2 style="margin:0;font-size:20px">เกม</h2>
+<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px">ความเร็วเริ่มต้น<select style="min-height:44px;padding:0 12px;border-radius:10px;border:0;background:#16110e;color:#f6eadb;font:inherit"><option>ปกติ 1×</option><option>ช้า 0.5×</option><option>เร็ว 2×</option></select></label>
+<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px">ภาษา<select style="min-height:44px;padding:0 12px;border-radius:10px;border:0;background:#16110e;color:#f6eadb;font:inherit"><option>ไทย</option><option>English</option></select></label>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:16px;background:#221a15;box-shadow:0 0 0 2px #3d2d22">
+<h2 style="margin:0;font-size:20px">ข้อมูลเซฟ</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<button type="button" style="min-height:48px;border:0;border-radius:12px;background:#16110e;box-shadow:0 0 0 2px #3d2d22;font-size:15px">ส่งออกเซฟ</button>
+<button type="button" style="min-height:48px;border:0;border-radius:12px;background:#16110e;box-shadow:0 0 0 2px #3d2d22;font-size:15px">นำเข้าเซฟ</button>
+</div>
+<button type="button" style="min-height:48px;border:0;border-radius:12px;background:#3a1416;color:#ff8a9a;font-size:15px">ล้างเซฟทั้งหมด</button>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: 0 }; }
+  renderVals() {
+    const qs = ['อัตโนมัติ', 'สูง', 'กลาง', 'ต่ำ'].map((label, i) => {
+      const on = this.state.q === i;
+      return { label, on: on ? 'true' : 'false', pick: () => this.setState({ q: i }),
+        style: 'min-height:44px;border:0;border-radius:10px;font-size:15px;font-weight:600;background:' + (on ? '#f6eadb;color:#1a120c' : '#16110e;box-shadow:0 0 0 2px #3d2d22') };
+    });
+    return { qs };
+  }
+}
+</script>
+</body>
+</html>
