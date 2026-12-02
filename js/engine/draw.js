@@ -206,6 +206,10 @@ function drawMsg(){
   ctx.restore();
 }
 function render(){
+  if(ctx===mainCtx){ // follow the arena's on-screen size (not while a clip is recording: the video keeps one size)
+    if(fitWant&&!(typeof REC!=='undefined'&&REC&&!REC.armed))fitCanvas();
+    mainCtx.setTransform(RS,0,0,RS,0,0);
+  }
   const ct=G.camT||{x:W/2,y:H/2,z:1};G.cam=G.cam||{x:W/2,y:H/2,z:1};const cm=G.cam;
   const tz=ct.z,tx=Math.max(W/2/tz,Math.min(W-W/2/tz,ct.x)),ty=Math.max(H/2/tz,Math.min(H-H/2/tz,ct.y));
   cm.z+=(tz-cm.z)*.08;cm.x+=(tx-cm.x)*.08;cm.y+=(ty-cm.y)*.08;

@@ -391,19 +391,35 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 const W=960,H=540,GY=468,FPS=1000/60;
 const cv=document.getElementById('cv'),mainCtx=cv.getContext('2d');let ctx=mainCtx;
 const dpr=Math.min(2,window.devicePixelRatio||1);
+/* render scale: canvas pixels per game unit. The game is laid out in W×H units; the canvas itself follows the size it is
+   shown at (× devicePixelRatio, capped at 2) so a fullscreen arena is drawn at full resolution instead of being stretched.
+   Capped at RS_MAX_W pixels wide (2560 = 1440p) so a 4K screen does not draw 16× the pixels. Only the drawing changes:
+   game logic stays in W×H units and never reads RS. */
+const RS_MAX_W=2560;let RS=dpr,fitWant=true;
 cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
+function fitCanvas(){
+  fitWant=false;const cw=cv.clientWidth;if(!(cw>0))return false;
+  const pr=Math.min(2,window.devicePixelRatio||1),s=Math.max(1,Math.min(RS_MAX_W,cw*pr)/W);
+  if(Math.abs(s-RS)/RS<.02)return false;
+  RS=s;cv.width=Math.round(W*s);cv.height=Math.round(H*s);bg.width=cv.width;bg.height=cv.height;drawBg();return true;
+}
+function wantFit(){fitWant=true}
+if(typeof ResizeObserver==='function')new ResizeObserver(wantFit).observe(cv);
+window.addEventListener('resize',wantFit);document.addEventListener('fullscreenchange',wantFit);document.addEventListener('webkitfullscreenchange',wantFit);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1));
 const FONT='Bungee, Kanit, sans-serif';
 
 /* ---------- background ---------- */
 const bg=document.createElement('canvas');bg.width=W*dpr;bg.height=H*dpr;
+const STARS=[]; // star field, rolled once (same Math.random calls as before) and reused when the background is redrawn at a new size
 function drawBg(){
-  const b=bg.getContext('2d');b.setTransform(dpr,0,0,dpr,0,0);
+  const b=bg.getContext('2d');b.setTransform(RS,0,0,RS,0,0);
   let g=b.createLinearGradient(0,0,0,400);
   g.addColorStop(0,'#1b2142');g.addColorStop(.5,'#8a3b3e');g.addColorStop(.85,'#e8823f');g.addColorStop(1,'#ffbf5a');
   b.fillStyle=g;b.fillRect(0,0,W,H);
-  for(let i=0;i<60;i++){b.fillStyle=`rgba(255,240,220,${R(.2,.7)})`;b.fillRect(R(0,W),R(0,150),1.5,1.5)}
+  if(!STARS.length)for(let i=0;i<60;i++){const a=R(.2,.7),x=R(0,W),y=R(0,150);STARS.push([a,x,y])}
+  for(const [a,x,y] of STARS){b.fillStyle=`rgba(255,240,220,${a})`;b.fillRect(x,y,1.5,1.5)}
   const sg=b.createRadialGradient(W/2,330,10,W/2,330,220);sg.addColorStop(0,'#fff0b8');sg.addColorStop(.3,'#ffd27a99');sg.addColorStop(1,'#ffd27a00');
   b.fillStyle=sg;b.fillRect(0,100,W,300);b.fillStyle='#ffe7a3';b.beginPath();b.arc(W/2,340,62,0,7);b.fill();
   [[300,'#7a3536',.012,48],[345,'#4f2026',.02,34],[385,'#2e1418',.035,20]].forEach(([y,c,f,a])=>{
@@ -1307,6 +1323,10 @@ function drawMsg(){
   ctx.restore();
 }
 function render(){
+  if(ctx===mainCtx){ // follow the arena's on-screen size (not while a clip is recording: the video keeps one size)
+    if(fitWant&&!(typeof REC!=='undefined'&&REC&&!REC.armed))fitCanvas();
+    mainCtx.setTransform(RS,0,0,RS,0,0);
+  }
   const ct=G.camT||{x:W/2,y:H/2,z:1};G.cam=G.cam||{x:W/2,y:H/2,z:1};const cm=G.cam;
   const tz=ct.z,tx=Math.max(W/2/tz,Math.min(W-W/2/tz,ct.x)),ty=Math.max(H/2/tz,Math.min(H-H/2/tz,ct.y));
   cm.z+=(tz-cm.z)*.08;cm.x+=(tx-cm.x)*.08;cm.y+=(ty-cm.y)*.08;
