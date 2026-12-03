@@ -25,7 +25,7 @@ function gameScripts(htmlFile) { // [{code, file}] in page order; inline scripts
     if (src) { const f = path.join(dir, src[1]); out.push({ code: fs.readFileSync(f, 'utf8'), file: f }); }
     else if (m[2].trim()) out.push({ code: m[2], file: htmlFile + '#inline' + out.length });
   }
-  return out;
+  return out.filter(s => !/[\\/]js[\\/]lib[\\/]/.test(s.file) && !/^\/\* js\/lib\//.test(s.code)); // skip third-party libraries (PixiJS): drawing only, no game logic
 }
 // a stand-in for every DOM object: any property gives back the same object, calling or constructing it does too
 function domProxy() {

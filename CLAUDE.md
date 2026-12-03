@@ -28,9 +28,11 @@
 ## โครงสร้างไฟล์
 ```
 index.html               HTML + CSS ของทุกหน้าจอ (ตาม docs/mockup/) + <script src> ตามลำดับ (ลำดับสำคัญ ห้ามสลับ)
+js/lib/pixi.min.js       PixiJS v8 (WebGL) ห่อในฟังก์ชันไว้ไม่ให้ตัวแปรรั่ว มีแค่ window.PIXI · ห้ามแก้มือ · sim.js ข้ามโฟลเดอร์ js/lib/
 js/engine/core.js        ค่าคงที่ ผืนผ้าใบ ฉากหลัง ระบบลงทะเบียน (defineFighter, addHook, defineState) resetF ท่าทาง ท่าฟันพื้นฐาน (ATK) และ forms
 js/engine/audio.js       Web Audio: ตัวช่วยสังเคราะห์เสียง เสียงกลางใน SFX ดนตรี และ sfx()
 js/engine/fx.js          อนุภาค ตัวเลขเด้ง ข้อความ เส้นแสง เอฟเฟกต์ที่ใช้ร่วมกัน ระบบวาดขาวดำของท่าที่ถูกยืม (monoRun, monoLayer, monoBuffed)
+js/engine/gfx.js         เลเยอร์ WebGL (GFX): ใส่ของลง GFX.world ในพิกัด W×H แล้ว render() เรียก GFX.flush() วาดทับผืน 2D ตรงจุดนั้น (หลังอนุภาค ก่อนหมอก/ตัวเลข) ถ้า WebGL ใช้ไม่ได้ GFX.ok=false
 js/engine/status.js      สถานะกลาง: พิษ ช้า สับสน ผนึกสกิล ตรึง หายจากสนาม ล่องหน ifr dashing
 js/engine/combat.js      strike ปัด คริ ko เลือด (hurtHp/healHp) ท่าไม้ตาย (startUlt/runUlt/ultHit) resist สกิล (castSkill/skillHit) การยืมท่า (KIT) ร่างแยก
 js/engine/ai.js          DODGE incoming tryDodge brain

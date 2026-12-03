@@ -389,10 +389,12 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
   <div><b>หมุนจอเป็นแนวนอน</b><span>เกมนี้เล่นแนวนอนเท่านั้น</span></div>
 </div>
 
-<!-- the game: classic scripts sharing one global scope, loaded in this order (engine, the 22 fighters in roster order, ui, main) -->
+<!-- the game: classic scripts sharing one global scope, loaded in this order (PixiJS library, engine, the 22 fighters in roster order, ui, main) -->
+<script src="js/lib/pixi.min.js"></script>
 <script src="js/engine/core.js"></script>
 <script src="js/engine/audio.js"></script>
 <script src="js/engine/fx.js"></script>
+<script src="js/engine/gfx.js"></script>
 <script src="js/engine/status.js"></script>
 <script src="js/engine/combat.js"></script>
 <script src="js/engine/ai.js"></script>
