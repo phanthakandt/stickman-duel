@@ -32,7 +32,7 @@ js/lib/pixi.min.js       PixiJS v8 (WebGL) ห่อในฟังก์ชั�
 js/engine/core.js        ค่าคงที่ ผืนผ้าใบ ฉากหลัง ระบบลงทะเบียน (defineFighter, addHook, defineState) resetF ท่าทาง ท่าฟันพื้นฐาน (ATK) และ forms
 js/engine/audio.js       Web Audio: ตัวช่วยสังเคราะห์เสียง เสียงกลางใน SFX ดนตรี และ sfx()
 js/engine/fx.js          อนุภาค ตัวเลขเด้ง ข้อความ เส้นแสง เอฟเฟกต์ที่ใช้ร่วมกัน ระบบวาดขาวดำของท่าที่ถูกยืม (monoRun, monoLayer, monoBuffed)
-js/engine/gfx.js         เลเยอร์ WebGL (GFX): ใส่ของลง GFX.world ในพิกัด W×H แล้ว render() เรียก GFX.flush() วาดทับผืน 2D ตรงจุดนั้น (หลังอนุภาค ก่อนหมอก/ตัวเลข) ถ้า WebGL ใช้ไม่ได้ GFX.ok=false
+js/engine/gfx.js         เลเยอร์ WebGL (GFX): `GFX.bake(key,w,h,fn)` วาดรูปครั้งเดียว `GFX.spr(tex,x,y,rot,alpha,add)` วางทุกเฟรมใน draw() (พิกัด W×H) render() เรียก GFX.flush() หลัง ufx/fxs · เช็ก `GFX.ok` ก่อน ถ้าไม่มี WebGL ให้วาด 2D แบบเดิม · ของที่ยืม (`this.mono`) ใช้สี gray()
 js/engine/status.js      สถานะกลาง: พิษ ช้า สับสน ผนึกสกิล ตรึง หายจากสนาม ล่องหน ifr dashing
 js/engine/combat.js      strike ปัด คริ ko เลือด (hurtHp/healHp) ท่าไม้ตาย (startUlt/runUlt/ultHit) resist สกิล (castSkill/skillHit) การยืมท่า (KIT) ร่างแยก
 js/engine/ai.js          DODGE incoming tryDodge brain
@@ -46,6 +46,7 @@ tools/sim.js             จำลองการแข่งแบบ headless 
 tools/baseline/*.json    ผลจำลองอ้างอิง (6775c06 = ก่อนแยกไฟล์ · c8c47a2 = หลังย้อนพฤกษา ใช้เทียบงานที่ไม่ควรเปลี่ยนผลเกม)
 tools/bundle.js          รวมทุกไฟล์เป็น dist/stickman-duel.html ไฟล์เดียว
 tools/browser-test.js    ทดสอบใน Chrome headless
+tools/perf.js            วัดเวลาวาดต่อเฟรมระหว่างอัลติ (`--nogpu 1` เทียบกับการวาด 2D เดิม) ใช้เทียบก่อน/หลังย้ายไป GPU
 ```
 - ทุกไฟล์เป็น **classic script** (ไม่ใช่ ES module) เพื่อให้เปิดจาก `file://` ได้ ตัวแปร `const/let/function` ระดับบนแชร์กันทุกไฟล์
 - ชื่อระดับบนใหม่ต้องไม่ชนกับ property ของ `window` (เช่น `top`, `name`, `status`, `parent`, `location`, `open`, `close`) — browser-test ตรวจให้

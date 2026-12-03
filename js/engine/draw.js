@@ -231,6 +231,7 @@ function render(){
     ctx.restore();
   });
   {const mu=drawSplit(ufx,u=>u.draw()),mf=drawSplit(fxs,drawFx);if(mu.length||mf.length)monoLayer(()=>{mu.forEach(u=>u.draw());mf.forEach(drawFx)})}
+  GFX.flush(); // the WebGL layer: what effects queued with GFX.spr() this frame, in the effects' place (under particles)
   
   parts.forEach(p=>{
     ctx.globalAlpha=Math.min(1,p.life/12);
@@ -239,7 +240,6 @@ function render(){
     else{ctx.fillStyle=p.col;ctx.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r)}
   });
   ctx.globalAlpha=1;
-  GFX.flush(); // the WebGL layer (empty for now), drawn over particles and under fog and damage numbers
   {const tp=props.filter(u=>u.top),m=[];tp.forEach(u=>u.mono?m.push(u):u.top());if(m.length)monoLayer(()=>m.forEach(u=>u.top()))} // fog drifts over the fighters
   ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
   pops.forEach(p=>{const c=p.big===2,sc=p.big&&p.t<6?(c?2.2-p.t*.2:1.6-p.t*.1):1;ctx.font=(c?64:p.big===3?38:p.big?30:22)*sc+'px '+FONT;ctx.globalAlpha=c?Math.min(1,(45-p.t)/12):1-p.t/45;

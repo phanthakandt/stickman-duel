@@ -1,14 +1,20 @@
-/* GFX: the WebGL (PixiJS) layer, the start of moving drawing onto the GPU (docs/design.md section 7).
-   For now it is preparation only: nothing draws into it, so the game looks and plays exactly as before.
+/* GFX: the WebGL (PixiJS) layer, for moving drawing onto the GPU step by step (docs/design.md section 7).
 
    How it fits in:
    - Pixi renders into its own off-screen WebGL canvas, the same pixel size as `cv`.
-   - render() calls GFX.flush() at one point in the frame. If GFX.world has anything in it, Pixi draws it with
-     the 2D context's current transform (RS, camera, shake), then the result is copied onto the 2D canvas there.
-     So GPU drawings sit in the right layer, show up in recorded clips, and use the same W×H game units.
-   - If WebGL is missing or fails, GFX.ok stays false and everything keeps drawing in 2D as before.
-   - The rule about Math.random still holds: nothing here draws random numbers. */
-const GFX={ok:false,r:null,world:null,canvas:null,
+   - render() calls GFX.flush() right after the effects (ufx/fxs) are drawn. Whatever was queued this frame is
+     drawn with the 2D context's current transform (RS, camera, shake) and copied onto the 2D canvas there,
+     so GPU drawings sit in the right layer, show up in recorded clips and use the same W×H game units.
+   - If WebGL is missing or fails, GFX.ok stays false: callers check it and keep their old 2D drawing.
+   - Nothing here draws random numbers (the order of Math.random calls is the game's result).
+
+   Drawing (immediate mode, like ctx: call it every frame from a draw() while the thing should show):
+     const tex=GFX.bake(key,w,h,c=>{...})   // a picture drawn once with 2D commands, centred on (0,0), w×h game units
+     GFX.spr(tex,x,y,rot,alpha,add,sx,sy)   // place it this frame; add=true blends like 'lighter'
+   Borrowed (mirror) effects: bake a second picture with gray() colours. */
+const GFX={ok:false,r:null,canvas:null,world:null,
+  passes:null,             // [normal, add]: each is {c:Container, pool:[Sprite], n:used this frame}
+  texs:{},BAKE:3,          // baked pictures by key; drawn at 3 px per game unit (sharp up to 1440p)
   async init(){
     if(typeof PIXI==='undefined'||GFX.r)return;
     try{
@@ -16,16 +22,40 @@ const GFX={ok:false,r:null,world:null,canvas:null,
       if(PIXI.AccessibilitySystem)PIXI.extensions.remove(PIXI.AccessibilitySystem);
       const r=await PIXI.autoDetectRenderer({preference:'webgl',width:cv.width,height:cv.height,resolution:1,
         backgroundAlpha:0,antialias:true,premultipliedAlpha:true,hello:false});
-      GFX.r=r;GFX.canvas=r.canvas;GFX.world=new PIXI.Container();GFX.ok=true;
+      GFX.r=r;GFX.canvas=r.canvas;GFX.world=new PIXI.Container();
+      GFX.passes=[0,1].map(add=>{const c=new PIXI.Container();GFX.world.addChild(c);return {c,pool:[],n:0,add}});
+      GFX.ok=true;
+      // warm up once (compile shaders, blend modes) so the first effect of a match does not hitch
+      const w=GFX.spr(PIXI.Texture.WHITE,0,0,0,.001,false),v=GFX.spr(PIXI.Texture.WHITE,0,0,0,.001,true);
+      for(const p of GFX.passes){p.c.visible=true}r.render({container:GFX.world});w.visible=v.visible=false;for(const p of GFX.passes)p.n=0;
     }catch(e){GFX.ok=false;console.warn('GFX: WebGL unavailable, drawing in 2D',e&&e.message)}
   },
-  // copy what is in GFX.world onto ctx, at ctx's current transform (does nothing while world is empty)
+  bake(key,w,h,fn){
+    let t=GFX.texs[key];if(t)return t;
+    const S=GFX.BAKE,c=document.createElement('canvas');c.width=Math.ceil(w*S);c.height=Math.ceil(h*S);
+    const x=c.getContext('2d');x.setTransform(S,0,0,S,c.width/2,c.height/2);fn(x);
+    t=PIXI.Texture.from(c);return GFX.texs[key]=t;
+  },
+  spr(tex,x,y,rot,alpha,add,sx,sy){
+    const p=GFX.passes[add?1:0];let s=p.pool[p.n];
+    if(!s){s=new PIXI.Sprite(tex);s.anchor.set(.5);if(add)s.blendMode='add';p.c.addChild(s);p.pool.push(s)}
+    p.n++;s.visible=true;if(s.texture!==tex)s.texture=tex;
+    const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);
+    return s;
+  },
+  // draw this frame's queue onto ctx at ctx's current transform: the normal pass, then the 'lighter' pass
   flush(){
-    if(!GFX.ok||!GFX.world.children.length)return;
-    const r=GFX.r;if(r.width!==cv.width||r.height!==cv.height)r.resize(cv.width,cv.height);
-    const m=ctx.getTransform();GFX.world.setFromMatrix(new PIXI.Matrix(m.a,m.b,m.c,m.d,m.e,m.f));
-    r.render({container:GFX.world,clear:true});
-    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(GFX.canvas,0,0);ctx.restore();
+    if(!GFX.ok)return;
+    let any=false;for(const p of GFX.passes){for(let i=p.n;i<p.pool.length&&p.pool[i].visible;i++)p.pool[i].visible=false;p.c.visible=p.n>0;if(p.n)any=true}
+    if(any){
+      const r=GFX.r;if(r.width!==cv.width||r.height!==cv.height)r.resize(cv.width,cv.height);
+      const m=ctx.getTransform();GFX.world.setFromMatrix(new PIXI.Matrix(m.a,m.b,m.c,m.d,m.e,m.f));
+      const [nm,ad]=GFX.passes;
+      for(const p of [nm,ad]){if(!p.n)continue;
+        nm.c.visible=p===nm;ad.c.visible=p===ad;r.render({container:GFX.world,clear:true});
+        ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation=p.add?'lighter':'source-over';ctx.drawImage(GFX.canvas,0,0);ctx.restore()}
+    }
+    for(const p of GFX.passes)p.n=0;
   },
 };
 GFX.init();
