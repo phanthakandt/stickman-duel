@@ -9,7 +9,22 @@ function ghostDraw(f,g,a){ // a see-through copy of him with a soft glow of his 
   if(a<=.01)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.55;const gr=ctx.createRadialGradient(g.x,g.y-80,6,g.x,g.y-80,80);
   gr.addColorStop(0,f.col+'88');gr.addColorStop(1,f.col+'00');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(g.x,g.y-80,60,95,0,0,7);ctx.fill();ctx.restore();
   ctx.save();ctx.globalAlpha=a;drawFighter(g);ctx.restore()}
+// clock faces as pictures drawn once (GPU layer): the rings, hour marks and hands each had a shadowBlur glow redrawn
+// every frame, and the ultimate's dial has 60 marks. Sizes are rounded to whole units so each size is drawn once.
+const CLOCK_GLOW=8.4;
+function clockTex(kind,col,r,ticks){const g=CLOCK_GLOW,m=g*2.2;
+  return GFX.bake('clock|'+kind+'|'+col+'|'+r+'|'+ticks,kind==='dial'?2*r+2*m:kind==='dot'?6+2*m:3+2*m,kind==='dial'?2*r+2*m:kind==='hour'?r+2*m:kind==='min'?1.6*r+2*m:6+2*m,c=>{
+    c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*GFX.BAKE;
+    if(kind==='dial'){c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.lineWidth=1;c.globalAlpha=.5;c.beginPath();c.arc(0,0,r*.84,0,TAU);c.stroke();c.globalAlpha=1;
+      for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;c.lineWidth=k%(ticks/4)===0?3:1.6;c.beginPath();c.moveTo(Math.sin(an)*r*(1-l),-Math.cos(an)*r*(1-l));c.lineTo(Math.sin(an)*r*.97,-Math.cos(an)*r*.97);c.stroke()}}
+    else if(kind==='hour'){c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(0,-r*.5);c.stroke()}
+    else if(kind==='min'){c.strokeStyle='#ffffff';c.lineWidth=1.8;c.beginPath();c.moveTo(0,r*.12);c.lineTo(0,-r*.8);c.stroke()}
+    else{c.fillStyle=col;c.beginPath();c.arc(0,0,3,0,TAU);c.fill()}});
+}
 function clockFace(x,y,r,col,a,h1,h2,ticks=12){ // a ring of hour marks with two hands
+  if(GFX.ok){r=Math.round(r);if(a<=.003||r<1)return; // the hands' pictures are centred on the pivot, so the hour hand's spans r*.5 each way
+    GFX.nowSpr(clockTex('dial',col,r,ticks),x,y,0,a);GFX.nowSpr(clockTex('hour',col,r,ticks),x,y,h1,a);GFX.nowSpr(clockTex('min',col,r,ticks),x,y,h2,a);GFX.nowSpr(clockTex('dot',col,0,0),x,y,0,a);
+    const e=r+CLOCK_GLOW*2.2;GFX.nowDraw(x-e,y-e,x+e,y+e);return}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=12;ctx.lineWidth=2.5;
   ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=a*.5;ctx.beginPath();ctx.arc(x,y,r*.84,0,TAU);ctx.stroke();ctx.globalAlpha=a;
   for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;ctx.lineWidth=k%(ticks/4)===0?3:1.6;ctx.beginPath();ctx.moveTo(x+Math.sin(an)*r*(1-l),y-Math.cos(an)*r*(1-l));ctx.lineTo(x+Math.sin(an)*r*.97,y-Math.cos(an)*r*.97);ctx.stroke()}

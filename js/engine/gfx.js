@@ -43,6 +43,26 @@ const GFX={ok:false,r:null,canvas:null,world:null,
     const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);
     return s;
   },
+  // drawn right away, in its own place among the 2D drawing (keeps the layer order exactly; also works inside monoLayer):
+  //   GFX.nowSpr(tex,x,y,rot,alpha,sx,sy) ... GFX.nowDraw(x0,y0,x1,y1)  — the box is in game units, only it is copied
+  // all 'now' sprites are additive ('lighter'); the shared queue (spr/flush) is left alone
+  nowSpr(tex,x,y,rot,alpha,sx,sy){
+    let N=GFX.nowL;if(!N){N=GFX.nowL={c:new PIXI.Container(),pool:[],n:0}}
+    let s=N.pool[N.n];if(!s){s=new PIXI.Sprite(tex);s.anchor.set(.5);s.blendMode='add';N.c.addChild(s);N.pool.push(s)}
+    N.n++;s.visible=true;if(s.texture!==tex)s.texture=tex;
+    const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);
+  },
+  nowDraw(x0,y0,x1,y1){
+    const N=GFX.nowL;if(!N||!N.n)return;
+    for(let i=N.n;i<N.pool.length&&N.pool[i].visible;i++)N.pool[i].visible=false;N.n=0;
+    const cw=ctx.canvas.width,ch=ctx.canvas.height,m=ctx.getTransform(),r=GFX.r;
+    let ax=1e9,ay=1e9,bx=-1e9,by=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f;ax=Math.min(ax,px);ay=Math.min(ay,py);bx=Math.max(bx,px);by=Math.max(by,py)}
+    ax=Math.max(0,Math.floor(ax));ay=Math.max(0,Math.floor(ay));bx=Math.min(cw,Math.ceil(bx));by=Math.min(ch,Math.ceil(by));if(bx<=ax||by<=ay)return;
+    if(r.width!==cw||r.height!==ch)r.resize(cw,ch);
+    N.c.setFromMatrix(new PIXI.Matrix(m.a,m.b,m.c,m.d,m.e,m.f));r.render({container:N.c,clear:true});
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(GFX.canvas,ax,ay,bx-ax,by-ay,ax,ay,bx-ax,by-ay);ctx.restore();
+  },
   // greyscale a whole 2D layer on the GPU (what monoLayer draws: borrowed moves), like the 2D filter
   // 'grayscale(1) contrast(1.15)' but once per layer instead of once per drawing command; returns the result canvas
   gray(src){
