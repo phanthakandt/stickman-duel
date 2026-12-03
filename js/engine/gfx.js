@@ -44,13 +44,14 @@ const GFX={ok:false,r:null,canvas:null,world:null,
     return s;
   },
   // drawn right away, in its own place among the 2D drawing (keeps the layer order exactly; also works inside monoLayer):
-  //   GFX.nowSpr(tex,x,y,rot,alpha,sx,sy) ... GFX.nowDraw(x0,y0,x1,y1)  — the box is in game units, only it is copied
+  //   GFX.nowSpr(tex,x,y,rot,alpha,sx,sy,tint) ... GFX.nowDraw(x0,y0,x1,y1)  — the box is in game units, only it is copied
+  //   tint: a colour that multiplies the picture (bake it white once and use it for every colour), default none
   // all 'now' sprites are additive ('lighter'); the shared queue (spr/flush) is left alone
-  nowSpr(tex,x,y,rot,alpha,sx,sy){
+  nowSpr(tex,x,y,rot,alpha,sx,sy,tint){
     let N=GFX.nowL;if(!N){N=GFX.nowL={c:new PIXI.Container(),pool:[],n:0}}
     let s=N.pool[N.n];if(!s){s=new PIXI.Sprite(tex);s.anchor.set(.5);s.blendMode='add';N.c.addChild(s);N.pool.push(s)}
     N.n++;s.visible=true;if(s.texture!==tex)s.texture=tex;
-    const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);
+    const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);s.tint=tint||0xffffff;
   },
   nowDraw(x0,y0,x1,y1){
     const N=GFX.nowL;if(!N||!N.n)return;

@@ -1,6 +1,10 @@
 /* ศึกสติ๊กแมน · พฤกษาพนาลี (grove) — สายพงไพร: เรียกต้นไม้กระแทก หญ้าพันธนาการ */
 /* ---------- forest: trees and vines that last 5 s then crumble ---------- */
 const PROP_LIFE=300;
+// glowing leaves as pictures drawn once (GPU layer): each leaf used to redraw a shadowBlur glow every frame (36+ during the ultimate)
+// one white picture per radius step of 4, tinted to the fighter's colour on the GPU, so every colour (alt, mirror) shares the same 7 small pictures
+const LEAF_GLOW=18,leafTex=rb=>GFX.bake('groveLeaf|'+rb,2*(rb+LEAF_GLOW*1.6),2*(rb+LEAF_GLOW*1.6),c=>{
+  c.shadowColor='#fff';c.shadowBlur=LEAF_GLOW*GFX.BAKE;c.fillStyle='#fff';c.beginPath();c.arc(0,0,rb,0,7);c.fill()});
 function tree(f,x,h,heal){
   const segs=[],leaves=[];let seed=Math.random()*1000;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
   const grow=(x0,y0,a,len,w,d)=>{const x1=x0+Math.sin(a)*len,y1=y0-Math.cos(a)*len;segs.push([x0,y0,x1,y1,w]);
@@ -16,9 +20,13 @@ function tree(f,x,h,heal){
     draw(){const g=Math.min(1,this.t/10),a=Math.min(1,(this.life-this.t)/40),sw=Math.sin(G.f*.04+x)*.03;
       ctx.save();ctx.translate(x,GY);ctx.rotate(sw);ctx.scale(.6+.4*g,g*(1+.08*Math.sin(Math.min(1,this.t/14)*Math.PI)));ctx.globalAlpha=a;ctx.lineCap='round';
       segs.forEach(([x0,y0,x1,y1,w])=>{ctx.strokeStyle='rgba(255,236,220,.18)';ctx.lineWidth=w+3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.strokeStyle='#0c0908';ctx.lineWidth=w;ctx.stroke()});
-      ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=18;
-      leaves.forEach(([lx,ly,r])=>{ctx.fillStyle=f.col+(heal?'88':'66');ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.fill()});
-      ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;
+      if(GFX.ok){const la=heal?0x88/255:0x66/255;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+        leaves.forEach(([lx,ly,r])=>{const rb=Math.max(4,Math.round(r/4)*4),e=r+LEAF_GLOW*1.6;GFX.nowSpr(leafTex(rb),lx,ly,0,la,r/rb,r/rb,f.col);
+          x0=Math.min(x0,lx-e);y0=Math.min(y0,ly-e);x1=Math.max(x1,lx+e);y1=Math.max(y1,ly+e)});
+        GFX.nowDraw(x0,y0,x1,y1)}
+      else{ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=LEAF_GLOW;
+        leaves.forEach(([lx,ly,r])=>{ctx.fillStyle=f.col+(heal?'88':'66');ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.fill()});
+        ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0}
       leaves.forEach(([lx,ly,r])=>{ctx.fillStyle='#0b1f10';ctx.globalAlpha=a*.75;ctx.beginPath();ctx.arc(lx+r*.15,ly+r*.15,r*.72,0,7);ctx.fill()});
       if(heal){ctx.globalAlpha=a*(.35+.2*Math.sin(G.f*.1));ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(0,-h*.6,10,0,-h*.6,h*.8);gg.addColorStop(0,'#9dffb066');gg.addColorStop(1,'#9dffb000');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(0,-h*.6,h*.8,0,7);ctx.fill()}
       ctx.restore()}};

@@ -3,7 +3,8 @@
    NODE_PATH=<playwright-core>/node_modules node tools/perf.js [key ...] [--html ไฟล์] [--scale 2] [--nogpu 1] [--out ไฟล์.json]
    --nogpu 1 = ปิดเลเยอร์ GPU (GFX.ok=false) ให้ทุกอย่างวาดแบบ 2D เดิม ใช้เทียบก่อน/หลังย้ายไป GPU
    ไม่ใส่ key = วัดทุกตัวที่มีเวท · ผลเป็น ms ต่อเฟรม (เฉลี่ย / p95 / สูงสุด) เฉพาะเฟรมที่ท่าไม้ตายของตัวนั้นกำลังทำงาน
-   ตัวเลขเป็นค่าเปรียบเทียบในเครื่องเดียวกัน (headless วาดด้วย CPU) ใช้เทียบก่อน/หลังแก้ ไม่ใช่ fps จริงบนมือถือ */
+   ตัวเลขเป็นค่าเปรียบเทียบในเครื่องเดียวกัน (headless วาดด้วย CPU) ใช้เทียบก่อน/หลังแก้ ไม่ใช่ fps จริงบนมือถือ
+   หลัง render() อ่านพิกเซล 1 จุด (getImageData) เพื่อรอให้วาดเสร็จจริง ไม่อย่างนั้นจะจับได้แค่เวลาจดคำสั่งวาด */
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright-core');
 const ROOT = path.join(__dirname, '..');
@@ -15,7 +16,7 @@ const RUN = `((i,j)=>{paused=true;picks=[i,j];G={f:0};fxs=[];GT=null;TN=null;new
   for(let t=0;t<4000;t++){const f=F[0],o=F[1];
     if(!got&&G.phase==='fight'){f.en=100;f.ultCd=0;if(f.hp>35)f.hp=35;o.hp=100}
     const on=G.ult&&G.ult.f===f;if(on)got=1;else if(got&&!G.ult)break;
-    step();const t0=performance.now();render();if(on)ms.push(performance.now()-t0)}
+    step();const t0=performance.now();render();ctx.getImageData(0,0,1,1);if(on)ms.push(performance.now()-t0)}
   ms.sort((a,b)=>a-b);const avg=ms.reduce((a,b)=>a+b,0)/(ms.length||1);
   return {n:ms.length,avg,p95:ms[Math.floor(ms.length*.95)]||0,max:ms[ms.length-1]||0}})`;
 
