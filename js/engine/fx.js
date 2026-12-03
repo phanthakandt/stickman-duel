@@ -14,8 +14,44 @@ function arcFx(f,A){sfx('slash',A.aw||1);
   const cx=f.x+f.s*(Math.sin(la)*36+gx+A.lunge*3),cy=hipY-Math.cos(la)*36+gy;
   fxs.push({ty:'arc',x:cx,y:cy,s:f.s,a0:A.A[3],a1:A.B[3],r:BLADE+12,col:f.col,sf:A.sf,aw:A.aw||1,t:0,life:A.sf+12});
 }
+/* dash streak on the GPU: the band and its 11 speed lines each redrew a shadowBlur 30 glow every frame (the heaviest thing in a dash).
+   A blurred bar is (along the bar) × (across the bar), so each part is baked once as a white picture of those two profiles,
+   stretched to the dash's length and tinted on the GPU. The profiles come from the browser's own shadowBlur, so the glow matches.
+   Shared by every colour and length: 35 small pictures in all (2.6 MB), however many dashes there are. */
+const STREAK_M=50,STREAK_H=18+2*STREAK_M, // glow margin round a bar, height of the glow pictures (game units)
+  STREAK_P={},
+  // the browser's shadowBlur 30 of a bar h tall (across=1) or of a bar's end (across=0), sampled at bake resolution over -span/2..span/2
+  streakProf=(h,across,span)=>{const k=h+'|'+across+'|'+span;if(STREAK_P[k])return STREAK_P[k];
+    const S=GFX.BAKE,n=Math.ceil(span*S),c=document.createElement('canvas');c.width=across?4:n;c.height=across?n:4;const x=c.getContext('2d'),O=20000;
+    x.shadowColor='#fff';x.shadowBlur=30*S;if(across){x.shadowOffsetY=O;x.fillRect(-2000,n/2-h*S/2-O,4000,h*S)}else{x.shadowOffsetX=O;x.fillRect(-20000-O,-2000,20000+n/2,4000)}
+    const d=x.getImageData(across?2:0,across?0:2,across?1:n,across?n:1).data,p=[];for(let i=0;i<n;i++)p.push(d[i*4+3]/255);
+    return STREAK_P[k]=v=>p[Math.max(0,Math.min(n-1,Math.floor((v+span/2)*S)))]},
+  barFill=(y,h)=>Math.max(0,Math.min(1,(h/2-Math.abs(y))*GFX.BAKE+.5)),
+  // white picture w×h game units: pixel alpha = fx(along: 0..1 over the width) × fy(across: game units from the middle)
+  streakTex=(key,w,h,fx,fy)=>GFX.bake('streak|'+key,w,h,c=>{const cw=c.canvas.width,ch=c.canvas.height,im=c.createImageData(cw,ch),d=im.data;
+    const ax=[],ay=[];for(let i=0;i<cw;i++)ax.push(fx((i+.5)/cw));for(let j=0;j<ch;j++)ay.push(fy((j+.5)/ch*h-h/2));
+    for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const k=(j*cw+i)*4;d[k]=d[k+1]=d[k+2]=255;d[k+3]=Math.round(255*Math.min(1,ax[i]*ay[j]))}
+    c.putImageData(im,0,0)});
+function streakGPU(x0,x1,y,col,a){
+  const len=Math.abs(x1-x0),dir=x1>=x0?1:-1,cx=(x0+x1)/2,ab=Math.max(1,Math.ceil(a*10)),M=STREAK_M,H=STREAK_H;
+  // band (18a tall, its height shrinks as it fades: glow pictures in 10 steps): glow = ramp up to 0.7 of the length, flat, then the bright end's falloff
+  const gy=streakProf(18*ab/10,1,H),r=len*.7,flat=len-r-M;
+  GFX.nowSpr(streakTex('ramp'+ab,32,H,u=>u,gy),x0+dir*r/2,y,0,a,dir*r/32,1,col);
+  if(flat>0)GFX.nowSpr(streakTex('flat'+ab,4,H,()=>1,gy),x0+dir*(r+flat/2),y,0,a,dir*flat/4,1,col);
+  const ex=streakProf(0,0,2*M);GFX.nowSpr(streakTex('end'+ab,M/2,H,u=>ex((u-.5)*2*M),gy),x1,y,0,a,dir*4,1,col); // smooth, so baked 4× narrower and stretched back
+  // the fill: colour part (ramps in, then gives way to white) and the white end
+  GFX.nowSpr(streakTex('fill',64,24,u=>u<.7?u/.7:1-(u-.7)/.3,y=>barFill(y,18)),cx,y,0,a,dir*len/64,a,col);
+  GFX.nowSpr(streakTex('white',64,24,u=>u<.7?0:(u-.7)/.3,y=>barFill(y,18)),cx,y,0,a,dir*len/64,a);
+  // the white core (3 tall) and ten faint speed lines (1.5 tall, half as bright): white bars with the colour's glow
+  const g3=streakTex('glow3',4,H,()=>1,streakProf(3,1,H)),g15=streakTex('glow1.5',4,H,()=>1,streakProf(1.5,1,H)),tf=streakTex('bar',4,6,()=>1,y=>barFill(y,1.5));
+  GFX.nowSpr(g3,cx,y,0,a,len/4,1,col);GFX.nowSpr(tf,cx,y,0,a,len/4,2);
+  const xm=Math.min(x0,x1),l=len*.7;
+  for(let i=0;i<10;i++){const xs=xm+i*17%60,yy=y+(i-5)*14+.75;GFX.nowSpr(g15,xs+l/2,yy,0,a*.5,l/4,1,col);GFX.nowSpr(tf,xs+l/2,yy,0,a*.5,l/4,1)}
+  GFX.nowDraw(xm-M,y-70-M,Math.max(x0,x1)+M,y+60+M);
+}
 function streak(x0,x1,y,col){sfx('dash');return{t:0,upd(){if(++this.t>26)this.dead=1},draw(){
-  const a=1-this.t/26,g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,col+'00');g.addColorStop(.7,col);g.addColorStop(1,'#ffffff');
+  const a=1-this.t/26;if(GFX.ok){if(a>0&&x1!==x0)streakGPU(x0,x1,y,col,a);return}
+  const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,col+'00');g.addColorStop(.7,col);g.addColorStop(1,'#ffffff');
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.fillStyle=g;ctx.shadowColor=col;ctx.shadowBlur=30;
   ctx.fillRect(Math.min(x0,x1),y-9*a,Math.abs(x1-x0),18*a);ctx.fillStyle='#fff';ctx.fillRect(Math.min(x0,x1),y-1.5,Math.abs(x1-x0),3);
   for(let i=0;i<10;i++){const yy=y+(i-5)*14;ctx.globalAlpha=a*.5;ctx.fillRect(Math.min(x0,x1)+i*17%60,yy,Math.abs(x1-x0)*.7,1.5)}
