@@ -37,7 +37,15 @@ function monoRun(on,fn){if(!on)return fn();const a=parts.length,b=fxs.length,c=u
   for(let i=a;i<parts.length;i++)monoPart(parts[i]);for(let i=b;i<fxs.length;i++)fxs[i].mono=1;for(let i=c;i<ufx.length;i++)ufx[i].mono=1;for(let i=d;i<props.length;i++)props[i].mono=1}return r}
 const FILTER_OK=(()=>{try{const t=document.createElement('canvas');t.width=t.height=2;const x=t.getContext('2d');x.filter='grayscale(1)';x.fillStyle='#f00';x.fillRect(0,0,2,2);const d=x.getImageData(0,0,1,1).data;return Math.abs(d[0]-d[1])<8}catch(e){return false}})();
 let MA=null,MB=null;
-function monoLayer(draw){ // draws in greyscale: canvas filter where supported, otherwise a desaturating scratch layer
+function monoLayer(draw){ // draws in greyscale: on the GPU (one pass per layer) when WebGL works, else canvas filter, else a desaturating scratch layer
+  if(typeof GFX!=='undefined'&&GFX.ok){
+    const ga=ctx.globalAlpha;if(!MA){MA=document.createElement('canvas');MB=document.createElement('canvas')}
+    if(MA.width!==cv.width||MA.height!==cv.height){MA.width=cv.width;MA.height=cv.height}
+    const a=MA.getContext('2d'),m=ctx.getTransform(),keep=ctx;
+    a.setTransform(1,0,0,1,0,0);a.globalAlpha=1;a.globalCompositeOperation='source-over';a.clearRect(0,0,MA.width,MA.height);a.setTransform(m);
+    ctx=a;try{draw()}finally{ctx=keep}
+    const out=GFX.gray(MA);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=ga;ctx.globalCompositeOperation='source-over';ctx.drawImage(out,0,0);ctx.restore();return;
+  }
   if(FILTER_OK){ctx.save();ctx.filter='grayscale(1) contrast(1.15)';try{draw()}finally{ctx.restore()}return}
   const ga=ctx.globalAlpha;if(!MA){MA=document.createElement('canvas');MB=document.createElement('canvas')}
   for(const c of [MA,MB])if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}

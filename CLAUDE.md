@@ -32,7 +32,7 @@ js/lib/pixi.min.js       PixiJS v8 (WebGL) ห่อในฟังก์ชั�
 js/engine/core.js        ค่าคงที่ ผืนผ้าใบ ฉากหลัง ระบบลงทะเบียน (defineFighter, addHook, defineState) resetF ท่าทาง ท่าฟันพื้นฐาน (ATK) และ forms
 js/engine/audio.js       Web Audio: ตัวช่วยสังเคราะห์เสียง เสียงกลางใน SFX ดนตรี และ sfx()
 js/engine/fx.js          อนุภาค ตัวเลขเด้ง ข้อความ เส้นแสง เอฟเฟกต์ที่ใช้ร่วมกัน ระบบวาดขาวดำของท่าที่ถูกยืม (monoRun, monoLayer, monoBuffed)
-js/engine/gfx.js         เลเยอร์ WebGL (GFX): `GFX.bake(key,w,h,fn)` วาดรูปครั้งเดียว `GFX.spr(tex,x,y,rot,alpha,add)` วางทุกเฟรมใน draw() (พิกัด W×H) render() เรียก GFX.flush() หลัง ufx/fxs · เช็ก `GFX.ok` ก่อน ถ้าไม่มี WebGL ให้วาด 2D แบบเดิม · ของที่ยืม (`this.mono`) ใช้สี gray()
+js/engine/gfx.js         เลเยอร์ WebGL (GFX): `GFX.bake(key,w,h,fn)` วาดรูปครั้งเดียว `GFX.spr(tex,x,y,rot,alpha,add)` วางทุกเฟรมใน draw() (พิกัด W×H) render() เรียก GFX.flush() หลัง ufx/fxs · เช็ก `GFX.ok` ก่อน ถ้าไม่มี WebGL ให้วาด 2D แบบเดิม · ของที่ยืม (`this.mono`) ใช้สี gray() · `GFX.gray(canvas)` ทำขาวดำทั้งชั้นให้ `monoLayer`
 js/engine/status.js      สถานะกลาง: พิษ ช้า สับสน ผนึกสกิล ตรึง หายจากสนาม ล่องหน ifr dashing
 js/engine/combat.js      strike ปัด คริ ko เลือด (hurtHp/healHp) ท่าไม้ตาย (startUlt/runUlt/ultHit) resist สกิล (castSkill/skillHit) การยืมท่า (KIT) ร่างแยก
 js/engine/ai.js          DODGE incoming tryDodge brain

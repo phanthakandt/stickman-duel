@@ -43,6 +43,19 @@ const GFX={ok:false,r:null,canvas:null,world:null,
     const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);
     return s;
   },
+  // greyscale a whole 2D layer on the GPU (what monoLayer draws: borrowed moves), like the 2D filter
+  // 'grayscale(1) contrast(1.15)' but once per layer instead of once per drawing command; returns the result canvas
+  gray(src){
+    let g=GFX.grayL;
+    if(!g||g.w!==src.width||g.h!==src.height){
+      if(g){g.c.destroy({children:true});g.tex.destroy(true)}
+      const tex=new PIXI.Texture({source:new PIXI.CanvasSource({resource:src})}),sp=new PIXI.Sprite(tex),f=new PIXI.ColorMatrixFilter(),c=new PIXI.Container();
+      const k=1.15,o=.5-.5*k,l=[.2126*k,.7152*k,.0722*k,0,o];f.matrix=[...l,...l,...l,0,0,0,1,0];
+      sp.filters=[f];c.addChild(sp);g=GFX.grayL={c,tex,w:src.width,h:src.height};
+    }else g.tex.source.update();
+    const r=GFX.r;if(r.width!==src.width||r.height!==src.height)r.resize(src.width,src.height);
+    r.render({container:g.c,clear:true});return GFX.canvas;
+  },
   // draw this frame's queue onto ctx at ctx's current transform: the normal pass, then the 'lighter' pass
   flush(){
     if(!GFX.ok)return;
