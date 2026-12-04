@@ -15,11 +15,18 @@ function fireTick(f,o){
   if(f.burn>0){f.burn--;const src=f.burnSrc||f;if(G.f%3===0)flame(src,f.x+R(-16,16),f.y-R(20,125),R(-.5,.5),-R(1,2.4),R(2.5,5),RI(14,24));
     if(f.burn%30===0&&!G.ult&&G.phase==='fight'&&f.st!=='ko'){hurtHp(f,2);pop(f.x+R(-12,12),f.y-130,'2',src.col);if(f.hp<=0)ko(src,f)}}
 }
+// the fire shell round the body and the three sparks on the flame crown as pictures drawn once (IMG, stamped with
+// drawImage in their own layer): both redrew a shadowBlur glow every frame, the sparks all match long.
+function breathTex(kind,col){const sh=kind==='shell',g=(sh?14:8)*.7,m=g*2.2;
+  return IMG.get('breath|'+kind+'|'+col,sh?92+2*m:3.6+2*m,sh?172+2*m:3.6+2*m,(c,S)=>{c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*S;
+    if(sh){c.globalAlpha=.8;c.strokeStyle='#ffe2a8';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,46,86,0,0,7);c.stroke()}else{c.fillStyle=col;c.beginPath();c.arc(0,0,1.8,0,7);c.fill()}});
+}
 defineFighter({id:7,key:'breath',
   name:'เพลิงกัลป์',stance:'katsugi',alt:['#8fd4ff','#245a8a'],col:'#ff7a1a',dark:'#a8380a',acc:'flame',style:'สายเผาผลาญ',desc:'จุดไฟดาบและกาย เผาศัตรูทีละน้อย',agg:0.68,pb:0.26,agi:0.12,jumpy:.1,spd:2.6,pow:1.22,
   pose:[.08,6,-4,4.3,.6,.12,-.5,-.7],
   drawAcc:{head(D){const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
     {const fw=k=>Math.sin(G.f*.35+k*1.7)*3;shape([[hx+s*11,hy-4],[hx+s*8+fw(0),hy-26],[hx+s*2,hy-13],[hx-s*2+fw(1),hy-31],[hx-s*6,hy-13],[hx-s*13+fw(2),hy-27],[hx-s*12,hy-6]],body);
+    if(IMG_ON){const t=breathTex('spark',f.col);[[8,-26,0],[-2,-31,1],[-13,-27,2]].forEach(([dx,dy,k])=>IMG.put(t,hx+s*dx+fw(k),hy+dy,0,1,true));return}
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=f.col;ctx.shadowColor=f.col;ctx.shadowBlur=8;[[8,-26,0],[-2,-31,1],[-13,-27,2]].forEach(([dx,dy,k])=>{ctx.beginPath();ctx.arc(hx+s*dx+fw(k),hy+dy,1.8,0,7);ctx.fill()});ctx.restore()}}},
   icon:'<path d="M12 22c-4 0-7-3-7-7c0-4 4-6 4-11c3 2 4 4 4 6c1-1 2-2 2-4c2 2 4 5 4 9c0 4-3 7-7 7z"/>',
   sktxt:[['ดาบเพลิง','จุดไฟที่ดาบ 7 วินาที ฟันโดนแล้วคู่ต่อสู้ติดไฟ เสียเลือดต่อเนื่อง'],['กายเพลิง','ลุกเป็นไฟทั้งตัว 7 วินาที รับดาเมจน้อยลง 25% และเผาคู่ต่อสู้ที่เข้ามาใกล้'],['ลมหายใจกัลป์','พ่นไฟเป็นสายยาวใส่คู่ต่อสู้ แล้วทิ้งให้ติดไฟอีก 5 วินาที']],
@@ -57,6 +64,7 @@ defineFighter({id:7,key:'breath',
     const gg=ctx.createRadialGradient(0,0,10,0,0,AURA);gg.addColorStop(0,f.col+'77');gg.addColorStop(1,f.col+'00');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(0,0,AURA,AURA*.2,0,0,7);ctx.fill();
     ctx.globalAlpha=fa*(.5+.3*Math.sin(G.f*.3));ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,AURA,AURA*.2,0,0,7);ctx.stroke();
     const ag=ctx.createRadialGradient(hip[0],hip[1]-30,6,hip[0],hip[1]-30,110);ag.addColorStop(0,f.col+'88');ag.addColorStop(1,f.col+'00');ctx.globalAlpha=fl*fa;ctx.fillStyle=ag;ctx.beginPath();ctx.arc(hip[0],hip[1]-30,110,0,7);ctx.fill();
+    if(IMG_ON){ctx.restore();IMG.put(breathTex('shell',f.col),hip[0],hip[1]-38,0,fa*(.55+.25*Math.sin(G.f*.5))/.8,true);return}
     ctx.globalAlpha=fa*(.55+.25*Math.sin(G.f*.5));ctx.strokeStyle='#ffe2a8';ctx.lineWidth=2.5;ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(hip[0],hip[1]-38,46,86,0,0,7);ctx.stroke();ctx.restore()}},
     buffed:f=>f.fireBody>0||f.fireBlade>0,
   },

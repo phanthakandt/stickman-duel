@@ -6,6 +6,13 @@ function puffImg(col){ // a soft fog puff, pre-rendered once per colour so many 
   if(PUFF[col])return PUFF[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
   g.addColorStop(0,'rgba(226,232,238,.9)');g.addColorStop(.45,col+'66');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,128,128);return PUFF[col]=c}
 function puff(col,x,y,r,a){if(a<=0||r<=0)return;ctx.globalAlpha=a;ctx.drawImage(puffImg(col),x-r,y-r*.7,r*2,r*1.4)}
+// the seal ring over a silenced foe and the core of the fog orb as pictures drawn once (IMG, stamped with drawImage):
+// both redrew a shadowBlur glow every frame.
+function mistTex(kind,col){const seal=kind==='seal',g=(seal?12:14)*.7,m=g*2.2;
+  return IMG.get('mist|'+kind+'|'+col,seal?29+2*m:8+2*m,seal?29+2*m:8+2*m,(c,S)=>{c.shadowColor=col;c.shadowBlur=g*S;
+    if(seal){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(0,0,13,0,7);c.stroke();c.beginPath();c.moveTo(-9,-9);c.lineTo(9,9);c.stroke()}
+    else{c.globalCompositeOperation='lighter';c.fillStyle='#ffffff';c.beginPath();c.arc(0,0,4,0,7);c.fill()}});
+}
 function mistCloud(f){ // fog that clings to the caster: drawn over them, so they fade into it
   const P=Array.from({length:13},(_,i)=>({dx:R(-95,95),dy:-R(10,175),r:R(55,95),ph:R(0,6),sp:R(.015,.03)}));let cx=f.x;
   return{t:0,acc:0,hacc:0,upd(){this.t++;cx+=(f.x-cx)*.12;
@@ -31,6 +38,7 @@ function mistOrb(f,o,x,y){ // a drifting knot of fog that homes in on the foe's 
       if(d<26||this.t>70){this.dead=1;sfx('poof');for(let i=0;i<18;i++){const an=R(0,6.28),v=R(1,3);parts.push({x:this.x,y:this.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.6,life:RI(20,34),col:Math.random()<.5?'#e6edf2':f.col,r:R(2.5,4.5),fl:1})}
         if(d<60&&skillHit(f,o,6,o.x,o.y-120,2,this.x-Math.sign(vx||1)*30)==='hit'){sfx('confuse');confuse(f,o,CONFUSE_T);afflict(f,o,0,90)}}},
     draw(){ctx.save();for(let k=0;k<5;k++){const an=this.t*.25+k*1.26;puff(f.col,this.x+Math.cos(an)*9,this.y+Math.sin(an)*6,20+k*2,.75)}
+      if(IMG_ON){ctx.restore();IMG.put(mistTex('orb',f.col),this.x,this.y,0,.9,true);return}
       ctx.globalAlpha=.9;ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffffff';ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(this.x,this.y,4,0,7);ctx.fill();ctx.restore()}}}
 function fogField(f,o,x0,life){ // the ultimate's fog: rolls out from the caster over the whole arena and lingers
   const P=Array.from({length:30},(_,i)=>({x:R(-60,W+60),y:GY-R(-10,i<12?70:230),r:R(80,150),v:R(.15,.45)*(Math.random()<.5?-1:1),ph:R(0,6)}));
@@ -42,8 +50,9 @@ function fogField(f,o,x0,life){ // the ultimate's fog: rolls out from the caster
       P.forEach(p=>{const near=Math.max(0,Math.min(1,(reach-Math.abs(p.x-x0))/140));puff(f.col,p.x,p.y+Math.sin(G.f*.02+p.ph)*10,p.r*(.9+.1*Math.sin(G.f*.03+p.ph)),near*out*.42)});ctx.restore()}}}
 function sealMark(f,o){ // over the foe while the fog lasts: a broken seal ring, they can use no skill
   return{t:0,upd(){this.t++;if(!(o.silence>0)||o.st==='ko')this.dead=1},draw(){},top(){if(hiddenFx(o))return;const a=Math.min(1,this.t/12,o.silence/20),x=o.x,y=o.y-196+Math.sin(G.f*.08)*3;
-    ctx.save();ctx.globalAlpha=a;ctx.shadowColor=f.col;ctx.shadowBlur=12;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x-9,y-9);ctx.lineTo(x+9,y+9);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#ffc94a';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+4,y);ctx.lineTo(x,y+6);ctx.lineTo(x-4,y);ctx.closePath();ctx.globalAlpha=a*.5;ctx.fill();
+    if(IMG_ON){IMG.put(mistTex('seal',f.col),x,y,0,a);ctx.save()}
+    else{ctx.save();ctx.globalAlpha=a;ctx.shadowColor=f.col;ctx.shadowBlur=12;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-9,y-9);ctx.lineTo(x+9,y+9);ctx.stroke();ctx.shadowBlur=0}ctx.fillStyle='#ffc94a';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+4,y);ctx.lineTo(x,y+6);ctx.lineTo(x-4,y);ctx.closePath();ctx.globalAlpha=a*.5;ctx.fill();
     for(let k=0;k<4;k++){const u=((G.f*.6+k*25)%100)/100;puff(f.col,x+R(-1,1)+(k-1.5)*14,o.y-8-u*30,22,a*.35*(1-u))}ctx.restore()}}}
 defineFighter({id:17,key:'mist',
   name:'ม่านหมอกทมิฬ',stance:'kiri',alt:['#c9b27a','#6a5526'],col:'#9fb6c8',dark:'#33475a',acc:'veil',style:'สายหมอกมายา',desc:'ซ่อนกายในหมอกพิษ ทำศัตรูสับสน ผนึกสกิล',agg:.66,pb:.3,agi:.2,jumpy:.12,spd:2.8,pow:.9,

@@ -12,6 +12,25 @@
      const tex=GFX.bake(key,w,h,c=>{...})   // a picture drawn once with 2D commands, centred on (0,0), w×h game units
      GFX.spr(tex,x,y,rot,alpha,add,sx,sy)   // place it this frame; add=true blends like 'lighter'
    Borrowed (mirror) effects: bake a second picture with gray() colours. */
+/* IMG: pictures drawn once with 2D commands (glows included) and stamped with ctx.drawImage afterwards. No WebGL pass,
+   so it suits small things drawn every frame in their own layer (a blade's glow, an eye, a halo): a GPU 'now' pass per
+   item costs more than the shadowBlur it replaces. Works everywhere ctx draws (portraits, monoLayer) and without WebGL.
+     const im=IMG.get(key,w,h,fn,S?)   // w×h game units centred on (0,0); S = pixels per unit (default 2: glows are soft)
+     IMG.put(im,x,y,rot,alpha,add,sx,sy) · IMG.putM(im,a,b,c,d,e,f,alpha,add)  // add=true: 'lighter'
+   Kept under IMG.MAX bytes: the least recently used pictures are dropped and redrawn when needed again. */
+let IMG_ON=true; // false = draw these glows the old way (shadowBlur), for comparing; tools/perf.js --nogpu turns it off
+const IMG={m:new Map(),bytes:0,MAX:48e6,
+  get(key,w,h,fn,S=2){let im=IMG.m.get(key);if(im){IMG.m.delete(key);IMG.m.set(key,im);return im}
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*S));c.height=Math.max(1,Math.ceil(h*S));
+    const x=c.getContext('2d');x.setTransform(S,0,0,S,c.width/2,c.height/2);fn(x,S);
+    im={c,w:c.width/S,h:c.height/S,b:c.width*c.height*4};IMG.m.set(key,im);IMG.bytes+=im.b;
+    for(const [k,o] of IMG.m){if(IMG.bytes<=IMG.MAX||o===im)break;IMG.m.delete(k);IMG.bytes-=o.b}
+    return im},
+  put(im,x,y,rot,alpha,add,sx=1,sy=1){if(alpha<=0)return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);
+    ctx.globalAlpha*=alpha;if(add)ctx.globalCompositeOperation='lighter';ctx.drawImage(im.c,-im.w/2,-im.h/2,im.w,im.h);ctx.restore()},
+  putM(im,a,b,c,d,e,f,alpha,add){if(alpha<=0)return;ctx.save();ctx.transform(a,b,c,d,e,f);
+    ctx.globalAlpha*=alpha;if(add)ctx.globalCompositeOperation='lighter';ctx.drawImage(im.c,-im.w/2,-im.h/2,im.w,im.h);ctx.restore()},
+};
 const GFX={ok:false,r:null,canvas:null,world:null,
   passes:null,             // [normal, add]: each is {c:Container, pool:[Sprite], n:used this frame}
   texs:{},BAKE:3,          // baked pictures by key; drawn at 3 px per game unit (sharp up to 1440p)
@@ -44,25 +63,35 @@ const GFX={ok:false,r:null,canvas:null,world:null,
     return s;
   },
   // drawn right away, in its own place among the 2D drawing (keeps the layer order exactly; also works inside monoLayer):
-  //   GFX.nowSpr(tex,x,y,rot,alpha,sx,sy,tint) ... GFX.nowDraw(x0,y0,x1,y1)  — the box is in game units, only it is copied
+  //   GFX.nowSpr(tex,x,y,rot,alpha,sx,sy,tint) ... GFX.nowDraw(x0,y0,x1,y1,over?)  — the box is in game units, only it is copied
   //   tint: a colour that multiplies the picture (bake it white once and use it for every colour), default none
-  // all 'now' sprites are additive ('lighter'); the shared queue (spr/flush) is left alone
+  // 'now' sprites add light ('lighter') unless nowDraw(...,true); the shared queue (spr/flush) is left alone
+  // whether 'now' drawing can be used where ctx draws now: WebGL works and ctx is the arena-sized canvas (or monoLayer's
+  // scratch canvas of the same size). The roster portraits are other sizes: they keep 2D, or the renderer would resize every frame
+  here(){return GFX.ok&&ctx.canvas.width===cv.width&&ctx.canvas.height===cv.height},
   nowSpr(tex,x,y,rot,alpha,sx,sy,tint){
     let N=GFX.nowL;if(!N){N=GFX.nowL={c:new PIXI.Container(),pool:[],n:0}}
     let s=N.pool[N.n];if(!s){s=new PIXI.Sprite(tex);s.anchor.set(.5);s.blendMode='add';N.c.addChild(s);N.pool.push(s)}
     N.n++;s.visible=true;if(s.texture!==tex)s.texture=tex;
-    const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);s.tint=tint||0xffffff;
+    const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.skew.set(0,0);s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);s.tint=tint||0xffffff;
+    return s;
   },
-  nowDraw(x0,y0,x1,y1){
+  // the same with any 2D transform: the picture's centre goes to (e,f) and a,b,c,d (as in ctx.transform) map its game units
+  nowSprM(tex,a,b,c,d,e,f,alpha,tint){
+    const s=GFX.nowSpr(tex,0,0,0,alpha,1,1,tint),k=1/GFX.BAKE;s.setFromMatrix(new PIXI.Matrix(a*k,b*k,c*k,d*k,e,f));
+  },
+  // over=true: drawn like ordinary 2D drawing (source-over) instead of adding light
+  nowDraw(x0,y0,x1,y1,over){
     const N=GFX.nowL;if(!N||!N.n)return;
-    for(let i=N.n;i<N.pool.length&&N.pool[i].visible;i++)N.pool[i].visible=false;N.n=0;
+    for(let i=N.n;i<N.pool.length&&N.pool[i].visible;i++)N.pool[i].visible=false;
+    for(let i=0;i<N.n;i++)N.pool[i].blendMode=over?'normal':'add';N.n=0;
     const cw=ctx.canvas.width,ch=ctx.canvas.height,m=ctx.getTransform(),r=GFX.r;
     let ax=1e9,ay=1e9,bx=-1e9,by=-1e9;
     for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f;ax=Math.min(ax,px);ay=Math.min(ay,py);bx=Math.max(bx,px);by=Math.max(by,py)}
     ax=Math.max(0,Math.floor(ax));ay=Math.max(0,Math.floor(ay));bx=Math.min(cw,Math.ceil(bx));by=Math.min(ch,Math.ceil(by));if(bx<=ax||by<=ay)return;
     if(r.width!==cw||r.height!==ch)r.resize(cw,ch);
     N.c.setFromMatrix(new PIXI.Matrix(m.a,m.b,m.c,m.d,m.e,m.f));r.render({container:N.c,clear:true});
-    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(GFX.canvas,ax,ay,bx-ax,by-ay,ax,ay,bx-ax,by-ay);ctx.restore();
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=over?'source-over':'lighter';ctx.drawImage(GFX.canvas,ax,ay,bx-ax,by-ay,ax,ay,bx-ax,by-ay);ctx.restore();
   },
   // greyscale a whole 2D layer on the GPU (what monoLayer draws: borrowed moves), like the 2D filter
   // 'grayscale(1) contrast(1.15)' but once per layer instead of once per drawing command; returns the result canvas

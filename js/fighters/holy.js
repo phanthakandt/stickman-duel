@@ -1,6 +1,21 @@
 /* ศึกสติ๊กแมน · เทวาพิพากษ์ (holy) — สายเทวะศักดิ์สิทธิ์: พลีเลือดแลกพร ดาบยักษ์แห่งแสง พันธสัญญาที่เก็บทุกบาดแผล */
 /* ---------- holy (เทวาพิพากษ์): a vow paid in his own blood, a giant blade of light, and a covenant that holds every wound and every blessing for later ---------- */
 const HOLY_REGEN_T=300,HOLY_TICK=20,HOLY_SAC=8,HOLY_HEAL=32,HOLY_RES=.3,HOLY_RES_T=300,GIANT_D=17,COV_T=360,COV_HEAL_X=2;
+// the halo, the covenant's hexagon and the giant blade of light as pictures drawn once (IMG, stamped with drawImage in
+// their own layer): each redrew a shadowBlur glow every frame, and the halo is on him all match long.
+function holyTex(kind,col){const g=(kind==='halo'?16:kind==='hex'?14:30)*.7,m=g*2.2;
+  if(kind==='halo')return IMG.get('holy|halo|'+col,30+2*m,9+2*m,(c,S)=>{c.globalCompositeOperation='lighter';c.shadowColor=col.split('|')[1]||col;c.shadowBlur=g*S;
+    c.strokeStyle=col.split('|')[0];c.lineWidth=3;c.beginPath();c.ellipse(0,0,15,4.5,0,0,7);c.stroke()});
+  if(kind==='hex')return IMG.get('holy|hex|'+col,172+2*m,172+2*m,(c,S)=>{c.shadowColor=col;c.shadowBlur=g*S;c.strokeStyle=col;c.lineWidth=2.5;
+    c.beginPath();for(let k=0;k<6;k++){const an=k*1.047;c.lineTo(Math.cos(an)*86,Math.sin(an)*86)}c.closePath();c.stroke()});
+  return IMG.get('holy|blade|'+col,88+2*m,GIANT_L+39+2*m,(c,S)=>{c.translate(0,-(GIANT_L-39)/2); // the blade's own frame: pommel at -39, tip at L
+    c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*S;const L=GIANT_L;
+    const gr=c.createLinearGradient(0,0,0,L);gr.addColorStop(0,'#ffffff');gr.addColorStop(.5,col);gr.addColorStop(1,col+'66');c.fillStyle=gr;
+    c.beginPath();c.moveTo(-16,30);c.lineTo(16,30);c.lineTo(10,L-30);c.lineTo(0,L);c.lineTo(-10,L-30);c.closePath();c.fill();
+    c.fillStyle='#fff';c.fillRect(-44,18,88,12);c.fillRect(-6,-26,12,44);c.beginPath();c.arc(0,-30,9,0,7);c.fill();c.shadowBlur=0;
+    c.globalAlpha=.8;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(0,40);c.lineTo(0,L-20);c.stroke()});
+}
+const GIANT_L=330;
 function holyAura(f){ // a pale-gold shell while magic is warded off at 70%
   return{t:0,upd(){this.t++;if(!(f.holyRes>0)||f.st==='ko')this.dead=1},draw(){},top(){if(f.banished>0||f.vanish>0)return;const a=Math.min(1,this.t/10,f.holyRes/20),cy=f.y-80;
     ctx.save();ctx.globalAlpha=a*.5;const g=ctx.createRadialGradient(f.x,cy,10,f.x,cy,78);g.addColorStop(0,f.col+'00');g.addColorStop(.75,f.col+'22');g.addColorStop(1,f.col+'88');ctx.fillStyle=g;
@@ -9,7 +24,9 @@ function holyAura(f){ // a pale-gold shell while magic is warded off at 70%
 function covBarrier(f){ // the covenant: a hexagonal ward of runes; what strikes it, and what heals him, sinks into it and waits
   return{t:0,upd(){this.t++;if(!(f.covenant>0)||f.st==='ko')this.dead=1},draw(){},top(){if(f.banished>0||f.vanish>0)return;const a=Math.min(1,this.t/12),cx=f.x,cy=f.y-82,r=86+Math.sin(G.f*.07)*3;
     ctx.save();ctx.globalAlpha=a*.22;ctx.fillStyle=f.col;ctx.beginPath();for(let k=0;k<6;k++){const an=k*1.047+G.f*.01;ctx.lineTo(cx+Math.cos(an)*r*.8,cy+Math.sin(an)*r)}ctx.closePath();ctx.fill();
-    ctx.globalAlpha=a*.9;ctx.strokeStyle=f.col;ctx.lineWidth=2.5;ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
+    if(IMG_ON){const th=G.f*.01,q=r/86;ctx.restore();ctx.save(); // the hexagon spins, then is squeezed to 80% wide, as before
+      IMG.putM(holyTex('hex',f.col),.8*q*Math.cos(th),q*Math.sin(th),-.8*q*Math.sin(th),q*Math.cos(th),cx,cy,a*.9)}
+    else{ctx.globalAlpha=a*.9;ctx.strokeStyle=f.col;ctx.lineWidth=2.5;ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0}
     ctx.font='600 13px Kanit, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const runes='ᚠᚢᚦᚨᚱᚲᚷᚹ';
     for(let k=0;k<8;k++){const an=-G.f*.02+k*.785;ctx.fillStyle=k%2?'#ffffff':f.col;ctx.globalAlpha=a*.75;ctx.fillText(runes[k],cx+Math.cos(an)*r*.62,cy+Math.sin(an)*r*.78)}
     const secs=Math.ceil(f.covenant/60),y=f.y-200;ctx.globalAlpha=a;ctx.font='700 15px Kanit, sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#120a07';
@@ -31,18 +48,21 @@ function covRelease(f){ // the covenant ends: the healing comes back doubled, th
   if(D>0){f.hp=Math.max(0,f.hp-D/HPM);pop(f.x-24,f.y-150,'-'+Math.round(D),'#ff7b6b',2);f.fl=3}
   f.gh=Math.max(f.gh||0,f.hp);if(f.hp<=0&&f.st!=='ko'&&foe)ko(foe,f)}
 function giantSword(f,o){ // a blade of light five times his height swings down from behind him
-  const px=f.x-f.s*20,py=f.y-60,L=330;let a0=-2.5,a=a0,hit=0;
+  const px=f.x-f.s*20,py=f.y-60,L=GIANT_L;let a0=-2.5,a=a0,hit=0;
   return{t:0,upd(){this.t++;const u=Math.min(1,Math.max(0,(this.t-6)/12));a=a0+(.35-a0)*(1-Math.pow(1-u,3));
       if(this.t===8)sfx('giant');
       if(!hit&&this.t===14){hit=1;G.shake=Math.max(G.shake,10);const reach=(o.x-px)*f.s;if(reach>-30&&reach<L+40&&!hiddenFx(o)){const r=skillHit(f,o,GIANT_D,o.x,o.y-90,10,px);if(r==='hit'){flashFx(o.x,o.y-90,110);slashFx(o.x,o.y-90,-.6*f.s,f.col)}}
         sparks(px+f.s*Math.sin(.35)*L,py+Math.cos(.35)*L*.2+40,30,8);dust(px+f.s*L*.8)}
       if(this.t>40)this.dead=1},
-    draw(){const fade=this.t<6?this.t/6:this.t>28?Math.max(0,1-(this.t-28)/12):1;ctx.save();ctx.translate(px,py);ctx.scale(f.s,1);ctx.rotate(a);ctx.globalAlpha=fade;
+    draw(){const fade=this.t<6?this.t/6:this.t>28?Math.max(0,1-(this.t-28)/12):1;
+      if(IMG_ON){const co=Math.cos(a),si=Math.sin(a),s=f.s,cy=(L-39)/2; // translate(px,py) · scale(s,1) · rotate(a), picture centred at (0,cy)
+        IMG.putM(holyTex('blade',f.col),s*co,si,-s*si,co,px-s*si*cy,py+co*cy,fade,true)}
+      else{ctx.save();ctx.translate(px,py);ctx.scale(f.s,1);ctx.rotate(a);ctx.globalAlpha=fade;
       ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=30;
       const g=ctx.createLinearGradient(0,0,0,L);g.addColorStop(0,'#ffffff');g.addColorStop(.5,f.col);g.addColorStop(1,f.col+'66');ctx.fillStyle=g;
       ctx.beginPath();ctx.moveTo(-16,30);ctx.lineTo(16,30);ctx.lineTo(10,L-30);ctx.lineTo(0,L);ctx.lineTo(-10,L-30);ctx.closePath();ctx.fill();
       ctx.fillStyle='#fff';ctx.fillRect(-44,18,88,12);ctx.fillRect(-6,-26,12,44);ctx.beginPath();ctx.arc(0,-30,9,0,7);ctx.fill();ctx.shadowBlur=0;
-      ctx.globalAlpha=fade*.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,40);ctx.lineTo(0,L-20);ctx.stroke();ctx.restore();
+      ctx.globalAlpha=fade*.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,40);ctx.lineTo(0,L-20);ctx.stroke();ctx.restore()}
       if(this.t>=8&&this.t<=20){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35*(1-(this.t-8)/12);ctx.strokeStyle=f.col;ctx.lineWidth=26;ctx.beginPath();
         const s0=f.s>0?-Math.PI/2-a0:-Math.PI/2+a0;ctx.arc(px,py,L*.85,f.s>0?Math.PI/2-a:Math.PI/2+a,f.s>0?Math.PI/2-a0:Math.PI/2+a0,f.s>0);ctx.stroke();ctx.restore()}}}}
 defineFighter({id:20,key:'holy',
@@ -50,7 +70,9 @@ defineFighter({id:20,key:'holy',
   pose:[.02,12,-22,3.14,.55,.1,-.4,-.6],
   drawAcc:{head(D){const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
     {ctx.save();const hy2=hy-26+Math.sin(G.f*.06)*2; // a ring of light floating over his head, with faint rays
-    ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=16;ctx.strokeStyle=flash?'#fff':f.col;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(hx-s*1,hy2,15,4.5,0,0,7);ctx.stroke();
+    ctx.globalCompositeOperation='lighter';ctx.strokeStyle=flash?'#fff':f.col;
+    if(IMG_ON){IMG.put(holyTex('halo',(flash?'#fff':f.col)+'|'+f.col),hx-s*1,hy2,0,1,true);ctx.lineWidth=3}
+    else{ctx.shadowColor=f.col;ctx.shadowBlur=16;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(hx-s*1,hy2,15,4.5,0,0,7);ctx.stroke()}
     ctx.shadowBlur=0;ctx.globalAlpha=.35+.15*Math.sin(G.f*.1);ctx.lineWidth=1.5;for(let k=0;k<5;k++){const an=-1.05+k*.52;ctx.beginPath();ctx.moveTo(hx+Math.sin(an)*18,hy2-Math.cos(an)*6);ctx.lineTo(hx+Math.sin(an)*28,hy2-Math.cos(an)*14);ctx.stroke()}ctx.restore()}}},
   icon:'<ellipse cx="12" cy="4" rx="6" ry="2"/><path d="M12 8v14M7 12h10"/>',
   sktxt:[['พรโลหิตเทวา','คุกเข่าให้แสงศักดิ์สิทธิ์ทะลวงร่าง เสียเลือดตัวเองทีเดียวก่อน แล้วแสงจะค่อยๆ ฟื้นเลือดต่อเนื่องราว 5 วินาที รวมแล้วมากกว่าที่เสียไปหลายเท่า พร้อมเกราะแสงที่ลดดาเมจจากเวทลง 70% ตลอดช่วงนั้น'],['ดาบเทวะพิพากษ์','ชูดาบขึ้นฟ้า ดาบยักษ์แห่งแสงสูงกว่าตัวห้าเท่าปรากฏด้านหลังแล้วฟันลงมาใส่ศัตรูข้างหน้า'],['คำลวงแห่งพันธสัญญา','สร้างเกราะหกเหลี่ยมแห่งพันธสัญญา 6 วินาที ทุกดาเมจที่โดนและทุกฮีลที่ได้จะถูกเก็บไว้ในอีกมิติ เลือดจึงไม่ลดไม่เพิ่ม เปิดท่ามาพร้อมพรโลหิตเทวา 1 ครั้งในตัว และถ้าใช้สกิล 1 ซ้ำระหว่างนั้น ฮีลจะถูกนับเข้าพันธสัญญาเต็มก้อน เมื่อหมดเวลา ทุกอย่างกลับคืนมา ฮีลคูณ 2 ส่วนดาเมจคืนมาเท่าเดิม']],

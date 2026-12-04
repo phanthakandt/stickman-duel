@@ -21,6 +21,16 @@ const NOACC={};
 ACC.band={back(D){const {s,hx,hy,wv}=D;
   ctx.strokeStyle='#1c1515';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx-s*10,hy-4);ctx.quadraticCurveTo(hx-s*24,hy-8+wv,hx-s*36,hy+wv*1.5);ctx.stroke()},
   head(D){const {hx,hy}=D;ctx.fillStyle='#1c1515';ctx.fillRect(hx-12,hy-7,24,4)}};
+// the blade's glow and the eye as pictures drawn once (IMG, plain 2D drawImage): both redrew a shadowBlur glow every frame
+// for both fighters all match long. The glow strength is rounded to steps of 2 (about 20 blade pictures per colour, kept
+// under IMG's memory cap).
+function bladeTex(lw,q,col){const g=q*.7,m=g*2.2,L=BLADE-7;
+  return IMG.get('blade|'+lw+'|'+q+'|'+col,L+lw+2*m,8+lw+2*m,c=>{c.shadowColor=col;c.shadowBlur=g*2;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';
+    c.beginPath();c.moveTo(-L/2,0);c.quadraticCurveTo(52-7-L/2,4,L/2,0);c.stroke()});
+}
+function eyeTex(ko,col){const g=8*.7,m=g*2.2,w=ko?6:7,h=ko?1.5:2.5;
+  return IMG.get('eye|'+(ko?1:0)+'|'+col,w+2*m,h+2*m,c=>{c.shadowColor=col;c.shadowBlur=g*4;c.fillStyle=col;c.fillRect(-w/2,-h/2,w,h)},4);
+}
 function drawFighter(f){
   const [tg,k]=target(f);if(!f.p)f.p={...tg};
   if(!(f.frozen>0))K.forEach(key=>f.p[key]+=(tg[key]-f.p[key])*k); // frozen: pose locks in place
@@ -67,9 +77,11 @@ function drawFighter(f){
   ctx.strokeStyle='#000';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...at(5,-8));ctx.lineTo(...at(5,8));ctx.stroke();
   ctx.strokeStyle=f.col;ctx.lineWidth=1.5;ctx.stroke();
   const charge=f.st==='special'&&f.t<22,pulse=.75+Math.sin(G.f*.15+f.id)*.25;
-  ctx.shadowColor=f.col;ctx.shadowBlur=charge?12+f.t*1.2:active(f)?28:16*pulse;
+  const bb=charge?12+f.t*1.2:active(f)?28:16*pulse;
   ctx.beginPath();ctx.moveTo(...at(7));ctx.quadraticCurveTo(...at(52,4*s),...tip);
-  ctx.strokeStyle=f.col;ctx.lineWidth=charge?8:6;ctx.stroke();
+  if(IMG_ON){const lw=charge?8:6,q=Math.round(bb/2)*2,cd=(7+BLADE)/2; // the blade's glow: a picture in the sword's own frame (along, across)
+    IMG.putM(bladeTex(lw,q,f.col),dv[0],dv[1],s*nv[0],s*nv[1],g[0]+dv[0]*cd,g[1]+dv[1]*cd,1)}
+  else{ctx.shadowColor=f.col;ctx.shadowBlur=bb;ctx.strokeStyle=f.col;ctx.lineWidth=charge?8:6;ctx.stroke()}
   ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.stroke();
   if(f.st==='ultpose'&&G.ult){const T=G.ult.t;ctx.save();ctx.globalCompositeOperation='lighter';
     ctx.shadowColor=f.col;ctx.shadowBlur=40;ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(...at(7));ctx.quadraticCurveTo(...at(52,4*s),...tip);ctx.stroke();ctx.shadowBlur=0;
@@ -84,9 +96,12 @@ function drawFighter(f){
   layer('drawCrown',D); // above the head (the rage eye)
   if(ac.head)ac.head(D); // the fighter's own head wear
   layer('drawOver',D); // marks and shells over the body (frost marks, blood shell)
-  ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=flash?'#000':f.col;
-  if(ac.noEye);else if(f.st==='ko')ctx.fillRect(hx+s*4-3,hy-1,6,1.5);else ctx.fillRect(s>0?hx+2:hx-9,hy-2,7,2.5); // the clock face has no eye
-  ctx.shadowBlur=0;
+  if(ac.noEye); // the clock face has no eye
+  else if(!flash&&IMG_ON){const ko=f.st==='ko'; // the eye's glow, a picture
+    IMG.put(eyeTex(ko,f.col),ko?hx+s*4:(s>0?hx+5.5:hx-5.5),ko?hy-.25:hy-.75,0,1)}
+  else{ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=flash?'#000':f.col;
+    if(f.st==='ko')ctx.fillRect(hx+s*4-3,hy-1,6,1.5);else ctx.fillRect(s>0?hx+2:hx-9,hy-2,7,2.5);
+    ctx.shadowBlur=0}
   layer('drawFront',D); // in front of everything (a block of ice)
   ctx.restore();
 }

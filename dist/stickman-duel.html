@@ -4086,6 +4086,25 @@ const monoBuffed=f=>isMirror(f)&&(hooks('buffed').some(h=>h.fn(f))||f.st==='skil
      const tex=GFX.bake(key,w,h,c=>{...})   // a picture drawn once with 2D commands, centred on (0,0), w×h game units
      GFX.spr(tex,x,y,rot,alpha,add,sx,sy)   // place it this frame; add=true blends like 'lighter'
    Borrowed (mirror) effects: bake a second picture with gray() colours. */
+/* IMG: pictures drawn once with 2D commands (glows included) and stamped with ctx.drawImage afterwards. No WebGL pass,
+   so it suits small things drawn every frame in their own layer (a blade's glow, an eye, a halo): a GPU 'now' pass per
+   item costs more than the shadowBlur it replaces. Works everywhere ctx draws (portraits, monoLayer) and without WebGL.
+     const im=IMG.get(key,w,h,fn,S?)   // w×h game units centred on (0,0); S = pixels per unit (default 2: glows are soft)
+     IMG.put(im,x,y,rot,alpha,add,sx,sy) · IMG.putM(im,a,b,c,d,e,f,alpha,add)  // add=true: 'lighter'
+   Kept under IMG.MAX bytes: the least recently used pictures are dropped and redrawn when needed again. */
+let IMG_ON=true; // false = draw these glows the old way (shadowBlur), for comparing; tools/perf.js --nogpu turns it off
+const IMG={m:new Map(),bytes:0,MAX:48e6,
+  get(key,w,h,fn,S=2){let im=IMG.m.get(key);if(im){IMG.m.delete(key);IMG.m.set(key,im);return im}
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*S));c.height=Math.max(1,Math.ceil(h*S));
+    const x=c.getContext('2d');x.setTransform(S,0,0,S,c.width/2,c.height/2);fn(x,S);
+    im={c,w:c.width/S,h:c.height/S,b:c.width*c.height*4};IMG.m.set(key,im);IMG.bytes+=im.b;
+    for(const [k,o] of IMG.m){if(IMG.bytes<=IMG.MAX||o===im)break;IMG.m.delete(k);IMG.bytes-=o.b}
+    return im},
+  put(im,x,y,rot,alpha,add,sx=1,sy=1){if(alpha<=0)return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);
+    ctx.globalAlpha*=alpha;if(add)ctx.globalCompositeOperation='lighter';ctx.drawImage(im.c,-im.w/2,-im.h/2,im.w,im.h);ctx.restore()},
+  putM(im,a,b,c,d,e,f,alpha,add){if(alpha<=0)return;ctx.save();ctx.transform(a,b,c,d,e,f);
+    ctx.globalAlpha*=alpha;if(add)ctx.globalCompositeOperation='lighter';ctx.drawImage(im.c,-im.w/2,-im.h/2,im.w,im.h);ctx.restore()},
+};
 const GFX={ok:false,r:null,canvas:null,world:null,
   passes:null,             // [normal, add]: each is {c:Container, pool:[Sprite], n:used this frame}
   texs:{},BAKE:3,          // baked pictures by key; drawn at 3 px per game unit (sharp up to 1440p)
@@ -4118,25 +4137,35 @@ const GFX={ok:false,r:null,canvas:null,world:null,
     return s;
   },
   // drawn right away, in its own place among the 2D drawing (keeps the layer order exactly; also works inside monoLayer):
-  //   GFX.nowSpr(tex,x,y,rot,alpha,sx,sy,tint) ... GFX.nowDraw(x0,y0,x1,y1)  — the box is in game units, only it is copied
+  //   GFX.nowSpr(tex,x,y,rot,alpha,sx,sy,tint) ... GFX.nowDraw(x0,y0,x1,y1,over?)  — the box is in game units, only it is copied
   //   tint: a colour that multiplies the picture (bake it white once and use it for every colour), default none
-  // all 'now' sprites are additive ('lighter'); the shared queue (spr/flush) is left alone
+  // 'now' sprites add light ('lighter') unless nowDraw(...,true); the shared queue (spr/flush) is left alone
+  // whether 'now' drawing can be used where ctx draws now: WebGL works and ctx is the arena-sized canvas (or monoLayer's
+  // scratch canvas of the same size). The roster portraits are other sizes: they keep 2D, or the renderer would resize every frame
+  here(){return GFX.ok&&ctx.canvas.width===cv.width&&ctx.canvas.height===cv.height},
   nowSpr(tex,x,y,rot,alpha,sx,sy,tint){
     let N=GFX.nowL;if(!N){N=GFX.nowL={c:new PIXI.Container(),pool:[],n:0}}
     let s=N.pool[N.n];if(!s){s=new PIXI.Sprite(tex);s.anchor.set(.5);s.blendMode='add';N.c.addChild(s);N.pool.push(s)}
     N.n++;s.visible=true;if(s.texture!==tex)s.texture=tex;
-    const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);s.tint=tint||0xffffff;
+    const k=1/GFX.BAKE;s.position.set(x,y);s.rotation=rot||0;s.skew.set(0,0);s.alpha=alpha;s.scale.set((sx||1)*k,(sy||1)*k);s.tint=tint||0xffffff;
+    return s;
   },
-  nowDraw(x0,y0,x1,y1){
+  // the same with any 2D transform: the picture's centre goes to (e,f) and a,b,c,d (as in ctx.transform) map its game units
+  nowSprM(tex,a,b,c,d,e,f,alpha,tint){
+    const s=GFX.nowSpr(tex,0,0,0,alpha,1,1,tint),k=1/GFX.BAKE;s.setFromMatrix(new PIXI.Matrix(a*k,b*k,c*k,d*k,e,f));
+  },
+  // over=true: drawn like ordinary 2D drawing (source-over) instead of adding light
+  nowDraw(x0,y0,x1,y1,over){
     const N=GFX.nowL;if(!N||!N.n)return;
-    for(let i=N.n;i<N.pool.length&&N.pool[i].visible;i++)N.pool[i].visible=false;N.n=0;
+    for(let i=N.n;i<N.pool.length&&N.pool[i].visible;i++)N.pool[i].visible=false;
+    for(let i=0;i<N.n;i++)N.pool[i].blendMode=over?'normal':'add';N.n=0;
     const cw=ctx.canvas.width,ch=ctx.canvas.height,m=ctx.getTransform(),r=GFX.r;
     let ax=1e9,ay=1e9,bx=-1e9,by=-1e9;
     for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f;ax=Math.min(ax,px);ay=Math.min(ay,py);bx=Math.max(bx,px);by=Math.max(by,py)}
     ax=Math.max(0,Math.floor(ax));ay=Math.max(0,Math.floor(ay));bx=Math.min(cw,Math.ceil(bx));by=Math.min(ch,Math.ceil(by));if(bx<=ax||by<=ay)return;
     if(r.width!==cw||r.height!==ch)r.resize(cw,ch);
     N.c.setFromMatrix(new PIXI.Matrix(m.a,m.b,m.c,m.d,m.e,m.f));r.render({container:N.c,clear:true});
-    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(GFX.canvas,ax,ay,bx-ax,by-ay,ax,ay,bx-ax,by-ay);ctx.restore();
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=over?'source-over':'lighter';ctx.drawImage(GFX.canvas,ax,ay,bx-ax,by-ay,ax,ay,bx-ax,by-ay);ctx.restore();
   },
   // greyscale a whole 2D layer on the GPU (what monoLayer draws: borrowed moves), like the 2D filter
   // 'grayscale(1) contrast(1.15)' but once per layer instead of once per drawing command; returns the result canvas
@@ -4546,6 +4575,16 @@ const NOACC={};
 ACC.band={back(D){const {s,hx,hy,wv}=D;
   ctx.strokeStyle='#1c1515';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx-s*10,hy-4);ctx.quadraticCurveTo(hx-s*24,hy-8+wv,hx-s*36,hy+wv*1.5);ctx.stroke()},
   head(D){const {hx,hy}=D;ctx.fillStyle='#1c1515';ctx.fillRect(hx-12,hy-7,24,4)}};
+// the blade's glow and the eye as pictures drawn once (IMG, plain 2D drawImage): both redrew a shadowBlur glow every frame
+// for both fighters all match long. The glow strength is rounded to steps of 2 (about 20 blade pictures per colour, kept
+// under IMG's memory cap).
+function bladeTex(lw,q,col){const g=q*.7,m=g*2.2,L=BLADE-7;
+  return IMG.get('blade|'+lw+'|'+q+'|'+col,L+lw+2*m,8+lw+2*m,c=>{c.shadowColor=col;c.shadowBlur=g*2;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';
+    c.beginPath();c.moveTo(-L/2,0);c.quadraticCurveTo(52-7-L/2,4,L/2,0);c.stroke()});
+}
+function eyeTex(ko,col){const g=8*.7,m=g*2.2,w=ko?6:7,h=ko?1.5:2.5;
+  return IMG.get('eye|'+(ko?1:0)+'|'+col,w+2*m,h+2*m,c=>{c.shadowColor=col;c.shadowBlur=g*4;c.fillStyle=col;c.fillRect(-w/2,-h/2,w,h)},4);
+}
 function drawFighter(f){
   const [tg,k]=target(f);if(!f.p)f.p={...tg};
   if(!(f.frozen>0))K.forEach(key=>f.p[key]+=(tg[key]-f.p[key])*k); // frozen: pose locks in place
@@ -4592,9 +4631,11 @@ function drawFighter(f){
   ctx.strokeStyle='#000';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...at(5,-8));ctx.lineTo(...at(5,8));ctx.stroke();
   ctx.strokeStyle=f.col;ctx.lineWidth=1.5;ctx.stroke();
   const charge=f.st==='special'&&f.t<22,pulse=.75+Math.sin(G.f*.15+f.id)*.25;
-  ctx.shadowColor=f.col;ctx.shadowBlur=charge?12+f.t*1.2:active(f)?28:16*pulse;
+  const bb=charge?12+f.t*1.2:active(f)?28:16*pulse;
   ctx.beginPath();ctx.moveTo(...at(7));ctx.quadraticCurveTo(...at(52,4*s),...tip);
-  ctx.strokeStyle=f.col;ctx.lineWidth=charge?8:6;ctx.stroke();
+  if(IMG_ON){const lw=charge?8:6,q=Math.round(bb/2)*2,cd=(7+BLADE)/2; // the blade's glow: a picture in the sword's own frame (along, across)
+    IMG.putM(bladeTex(lw,q,f.col),dv[0],dv[1],s*nv[0],s*nv[1],g[0]+dv[0]*cd,g[1]+dv[1]*cd,1)}
+  else{ctx.shadowColor=f.col;ctx.shadowBlur=bb;ctx.strokeStyle=f.col;ctx.lineWidth=charge?8:6;ctx.stroke()}
   ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.stroke();
   if(f.st==='ultpose'&&G.ult){const T=G.ult.t;ctx.save();ctx.globalCompositeOperation='lighter';
     ctx.shadowColor=f.col;ctx.shadowBlur=40;ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(...at(7));ctx.quadraticCurveTo(...at(52,4*s),...tip);ctx.stroke();ctx.shadowBlur=0;
@@ -4609,9 +4650,12 @@ function drawFighter(f){
   layer('drawCrown',D); // above the head (the rage eye)
   if(ac.head)ac.head(D); // the fighter's own head wear
   layer('drawOver',D); // marks and shells over the body (frost marks, blood shell)
-  ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=flash?'#000':f.col;
-  if(ac.noEye);else if(f.st==='ko')ctx.fillRect(hx+s*4-3,hy-1,6,1.5);else ctx.fillRect(s>0?hx+2:hx-9,hy-2,7,2.5); // the clock face has no eye
-  ctx.shadowBlur=0;
+  if(ac.noEye); // the clock face has no eye
+  else if(!flash&&IMG_ON){const ko=f.st==='ko'; // the eye's glow, a picture
+    IMG.put(eyeTex(ko,f.col),ko?hx+s*4:(s>0?hx+5.5:hx-5.5),ko?hy-.25:hy-.75,0,1)}
+  else{ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=flash?'#000':f.col;
+    if(f.st==='ko')ctx.fillRect(hx+s*4-3,hy-1,6,1.5);else ctx.fillRect(s>0?hx+2:hx-9,hy-2,7,2.5);
+    ctx.shadowBlur=0}
   layer('drawFront',D); // in front of everything (a block of ice)
   ctx.restore();
 }
@@ -4913,9 +4957,21 @@ defineFighter({id:0,key:'dash',
 </script>
 <script>/* js/fighters/rain.js */
 /* ศึกสติ๊กแมน · นีลนภา (rain) — สายตั้งรับ: ใจเย็น ตั้งดาบรอปัดแล้วสวน */
+// light blades as pictures drawn once (GPU layer): each falling blade redrew a shadowBlur glow every frame, and the
+// ultimate has about 15 at once. One picture per colour and blade size; borrowed (mirror) blades use a grey picture.
+// kind: 1 = skill blade, 2 = the great blade of skill 2, 'u' = ultimate blade. Without WebGL the old 2D drawing stays.
+const RAIN_BLADE={1:{len:80,lw:4,core:1.5,gh:8,gy:68,glw:3,blur:16},2:{len:160,lw:8,core:3,gh:16,gy:136,glw:6,blur:32},u:{len:90,lw:5,core:2,gh:9,gy:78,glw:3,blur:18}};
+function rainBladeTex(col,kind){const b=RAIN_BLADE[kind],g=b.blur*.7,m=g*2.2;
+  return GFX.bake('rainBlade|'+kind+'|'+col,b.gh*2+2*m,b.len+2*m,c=>{const t=-b.len/2,y=b.len/2,gy=y-b.gy;
+    c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*GFX.BAKE;c.strokeStyle=col;c.lineWidth=b.lw;
+    c.beginPath();c.moveTo(0,t);c.lineTo(0,y);c.stroke();c.strokeStyle='#fff';c.lineWidth=b.core;c.stroke();
+    c.lineWidth=b.glw;c.beginPath();c.moveTo(-b.gh,gy);c.lineTo(b.gh,gy);c.stroke()});
+}
+function rainBlade(u,col,kind,a){GFX.spr(rainBladeTex(u.mono?gray(col):col,kind),u.x,u.y-RAIN_BLADE[kind].len/2,0,a,true)}
 function dropSword(f,o,x,delay,dmg,sc=1){return{x,y:-80-delay,t:0,upd(){if(!this.hit){this.y+=24;if(this.y>=GY-40){this.hit=1;sparks(this.x,GY-40,10*sc,5*sc);if(sc>1){flashFx(this.x,GY-60,80*sc);G.shake=8}
       if(Math.abs(o.x-this.x)<42*sc)skillHit(f,o,dmg,this.x,GY-80,3*sc,null)}}else if(++this.t>14)this.dead=1},
-  draw(){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=this.hit?1-this.t/14:1;ctx.shadowColor=f.col;ctx.shadowBlur=16*sc;ctx.strokeStyle=f.col;ctx.lineWidth=4*sc;
+  draw(){if(GFX.ok){rainBlade(this,f.col,sc>1?2:1,this.hit?1-this.t/14:1);return}
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=this.hit?1-this.t/14:1;ctx.shadowColor=f.col;ctx.shadowBlur=16*sc;ctx.strokeStyle=f.col;ctx.lineWidth=4*sc;
     ctx.beginPath();ctx.moveTo(this.x,this.y-80*sc);ctx.lineTo(this.x,this.y);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*sc;ctx.stroke();
     ctx.lineWidth=3*sc;ctx.beginPath();ctx.moveTo(this.x-8*sc,this.y-68*sc);ctx.lineTo(this.x+8*sc,this.y-68*sc);ctx.stroke();ctx.restore()}}}
 defineFighter({id:1,key:'rain',
@@ -4935,7 +4991,8 @@ defineFighter({id:1,key:'rain',
   ult(f,o,e){ // นีลนภา: a sky of light blades falls on the target
     if(e===0){set(f,'ult');f.upose=RAISE;f.uk=.3}
     if(e>=8&&e<68&&e%4===0){const x=o.x+R(-70,70),dl=R(0,20);ufx.push({x,y:-80-dl,t:0,upd(){if(!this.hit){this.y+=26;if(this.y>=GY-40){this.hit=1;ultHit(f,o,2,0,this.x,GY-70)}}else if(++this.t>16)this.dead=1},
-      draw(){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=this.hit?1-this.t/16:1;ctx.shadowColor=f.col;ctx.shadowBlur=18;ctx.strokeStyle=f.col;ctx.lineWidth=5;
+      draw(){if(GFX.ok){rainBlade(this,f.col,'u',this.hit?1-this.t/16:1);return}
+        ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=this.hit?1-this.t/16:1;ctx.shadowColor=f.col;ctx.shadowBlur=18;ctx.strokeStyle=f.col;ctx.lineWidth=5;
         ctx.beginPath();ctx.moveTo(this.x,this.y-90);ctx.lineTo(this.x,this.y);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
         ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(this.x-9,this.y-78);ctx.lineTo(this.x+9,this.y-78);ctx.stroke();ctx.restore()}})}
     if(e===84){const x=o.x;ufx.push({t:0,upd(){if(++this.t>34)this.dead=1},draw(){const a=1-this.t/34,w=70*a+10;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -5200,11 +5257,18 @@ function fireTick(f,o){
   if(f.burn>0){f.burn--;const src=f.burnSrc||f;if(G.f%3===0)flame(src,f.x+R(-16,16),f.y-R(20,125),R(-.5,.5),-R(1,2.4),R(2.5,5),RI(14,24));
     if(f.burn%30===0&&!G.ult&&G.phase==='fight'&&f.st!=='ko'){hurtHp(f,2);pop(f.x+R(-12,12),f.y-130,'2',src.col);if(f.hp<=0)ko(src,f)}}
 }
+// the fire shell round the body and the three sparks on the flame crown as pictures drawn once (IMG, stamped with
+// drawImage in their own layer): both redrew a shadowBlur glow every frame, the sparks all match long.
+function breathTex(kind,col){const sh=kind==='shell',g=(sh?14:8)*.7,m=g*2.2;
+  return IMG.get('breath|'+kind+'|'+col,sh?92+2*m:3.6+2*m,sh?172+2*m:3.6+2*m,(c,S)=>{c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*S;
+    if(sh){c.globalAlpha=.8;c.strokeStyle='#ffe2a8';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,46,86,0,0,7);c.stroke()}else{c.fillStyle=col;c.beginPath();c.arc(0,0,1.8,0,7);c.fill()}});
+}
 defineFighter({id:7,key:'breath',
   name:'เพลิงกัลป์',stance:'katsugi',alt:['#8fd4ff','#245a8a'],col:'#ff7a1a',dark:'#a8380a',acc:'flame',style:'สายเผาผลาญ',desc:'จุดไฟดาบและกาย เผาศัตรูทีละน้อย',agg:0.68,pb:0.26,agi:0.12,jumpy:.1,spd:2.6,pow:1.22,
   pose:[.08,6,-4,4.3,.6,.12,-.5,-.7],
   drawAcc:{head(D){const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
     {const fw=k=>Math.sin(G.f*.35+k*1.7)*3;shape([[hx+s*11,hy-4],[hx+s*8+fw(0),hy-26],[hx+s*2,hy-13],[hx-s*2+fw(1),hy-31],[hx-s*6,hy-13],[hx-s*13+fw(2),hy-27],[hx-s*12,hy-6]],body);
+    if(IMG_ON){const t=breathTex('spark',f.col);[[8,-26,0],[-2,-31,1],[-13,-27,2]].forEach(([dx,dy,k])=>IMG.put(t,hx+s*dx+fw(k),hy+dy,0,1,true));return}
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=f.col;ctx.shadowColor=f.col;ctx.shadowBlur=8;[[8,-26,0],[-2,-31,1],[-13,-27,2]].forEach(([dx,dy,k])=>{ctx.beginPath();ctx.arc(hx+s*dx+fw(k),hy+dy,1.8,0,7);ctx.fill()});ctx.restore()}}},
   icon:'<path d="M12 22c-4 0-7-3-7-7c0-4 4-6 4-11c3 2 4 4 4 6c1-1 2-2 2-4c2 2 4 5 4 9c0 4-3 7-7 7z"/>',
   sktxt:[['ดาบเพลิง','จุดไฟที่ดาบ 7 วินาที ฟันโดนแล้วคู่ต่อสู้ติดไฟ เสียเลือดต่อเนื่อง'],['กายเพลิง','ลุกเป็นไฟทั้งตัว 7 วินาที รับดาเมจน้อยลง 25% และเผาคู่ต่อสู้ที่เข้ามาใกล้'],['ลมหายใจกัลป์','พ่นไฟเป็นสายยาวใส่คู่ต่อสู้ แล้วทิ้งให้ติดไฟอีก 5 วินาที']],
@@ -5242,6 +5306,7 @@ defineFighter({id:7,key:'breath',
     const gg=ctx.createRadialGradient(0,0,10,0,0,AURA);gg.addColorStop(0,f.col+'77');gg.addColorStop(1,f.col+'00');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(0,0,AURA,AURA*.2,0,0,7);ctx.fill();
     ctx.globalAlpha=fa*(.5+.3*Math.sin(G.f*.3));ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,AURA,AURA*.2,0,0,7);ctx.stroke();
     const ag=ctx.createRadialGradient(hip[0],hip[1]-30,6,hip[0],hip[1]-30,110);ag.addColorStop(0,f.col+'88');ag.addColorStop(1,f.col+'00');ctx.globalAlpha=fl*fa;ctx.fillStyle=ag;ctx.beginPath();ctx.arc(hip[0],hip[1]-30,110,0,7);ctx.fill();
+    if(IMG_ON){ctx.restore();IMG.put(breathTex('shell',f.col),hip[0],hip[1]-38,0,fa*(.55+.25*Math.sin(G.f*.5))/.8,true);return}
     ctx.globalAlpha=fa*(.55+.25*Math.sin(G.f*.5));ctx.strokeStyle='#ffe2a8';ctx.lineWidth=2.5;ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(hip[0],hip[1]-38,46,86,0,0,7);ctx.stroke();ctx.restore()}},
     buffed:f=>f.fireBody>0||f.fireBlade>0,
   },
@@ -5331,6 +5396,16 @@ function thorns(o,a,d){ // เกราะโลหิต: half of every blow th
   for(let i=0;i<10;i++){const u=i/10;parts.push({x:o.x+(t.x-o.x)*u+R(-6,6),y:o.y-90+R(-20,20),vx:Math.sign(t.x-o.x||1)*R(3,7),vy:R(-1.5,1.5),life:RI(10,18),col:Math.random()<.5?o.col:'#ff9aa4',r:R(2,3.5),sp:1})}
   pop(t.x,t.y-160,'สะท้อน '+Math.round(r),o.col);sfx('clash');if(t.hp<=0&&t.st!=='ko')ko(o,t)}
 function shatter(o){sfx('shatter');for(let i=0;i<24;i++){const a=R(0,6.28),v=R(2,7);parts.push({x:o.x+Math.cos(a)*30,y:o.y-90+Math.sin(a)*50,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:RI(16,30),col:Math.random()<.5?'#fff':o.col,r:R(1.5,3),sp:1})}pop(o.x,o.y-170,'เกราะแตก!',o.col,1)}
+// the blood shell and the rage eye as pictures drawn once (IMG, stamped with drawImage in their own layer):
+// both redrew a shadowBlur glow every frame.
+function roarTex(kind,col){const hex=kind.startsWith('hex'),g=(hex?18:14)*.7,m=g*2.2;
+  return IMG.get('roar|'+kind+'|'+col,hex?104+2*m:kind==='eye'?26+2*m:9+2*m,hex?184+2*m:kind==='eye'?20+2*m:9+2*m,(c,S)=>{
+    c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*S;c.lineCap=c.lineJoin='round';
+    if(hex){c.beginPath();for(let k=0;k<=6;k++){const a=k/6*Math.PI*2+Math.PI/6,px=Math.cos(a)*52,py=Math.sin(a)*92;k?c.lineTo(px,py):c.moveTo(px,py)}
+      if(kind==='hex'){c.globalAlpha=.75;c.strokeStyle=col;c.lineWidth=3;c.stroke()}else{c.globalAlpha=.12;c.fillStyle=col;c.fill()}} // drawn at the strength used in play: light added past full would be lost
+    else if(kind==='eye'){c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(-13,0);c.quadraticCurveTo(0,-10,13,0);c.quadraticCurveTo(0,10,-13,0);c.stroke()}
+    else{c.fillStyle='#ff6070';c.beginPath();c.arc(0,0,3.6,0,7);c.fill()}});
+}
 defineFighter({id:9,key:'roar',
   name:'โลหิตราชันย์',stance:'oni',alt:['#e8e8f0','#5a5a6a'],col:'#e0142e',dark:'#5c0612',acc:'horns',style:'สายคลั่งโลหิต',desc:'คมดาบคริแน่นอน เกราะโลหิต คำรามคลั่ง',agg:.8,pb:0.29,agi:0.13,jumpy:.08,spd:2.6,pow:1.09,
   pose:[.25,26,8,1.45,.7,.2,-.6,-.8],
@@ -5376,9 +5451,12 @@ defineFighter({id:9,key:'roar',
     drawGlow:D=>{const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
   if(f.rage>0){ctx.save();ctx.globalCompositeOperation='lighter';const rg=ctx.createRadialGradient(hip[0],hip[1]-30,6,hip[0],hip[1]-30,100);rg.addColorStop(0,f.col+'77');rg.addColorStop(1,f.col+'00');ctx.globalAlpha=.7+.3*Math.sin(G.f*.3);ctx.fillStyle=rg;ctx.beginPath();ctx.arc(hip[0],hip[1]-30,100,0,7);ctx.fill();ctx.restore()}},
     drawCrown:D=>{const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
+  if(f.rage>0&&IMG_ON){const ey=hy-46+Math.sin(G.f*.12)*2,ex=hx,k=(3.6+Math.sin(G.f*.3))/3.6;IMG.put(roarTex('eye',f.col),ex,ey,0,1,true);IMG.put(roarTex('pupil',f.col),ex,ey,0,1,true,k,k);return}
   if(f.rage>0){const ey=hy-46+Math.sin(G.f*.12)*2,ex=hx;ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.strokeStyle=f.col;ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(ex-13,ey);ctx.quadraticCurveTo(ex,ey-10,ex+13,ey);ctx.quadraticCurveTo(ex,ey+10,ex-13,ey);ctx.stroke();ctx.fillStyle='#ff6070';ctx.beginPath();ctx.arc(ex,ey,3.6+Math.sin(G.f*.3),0,7);ctx.fill();ctx.restore()}},
     drawOver:[200,D=>{const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
+  if(f.shield>0&&IMG_ON){const sa=Math.min(1,f.shieldT/30),cx=hip[0],cy=hip[1]-36;
+    IMG.put(roarTex('hex',f.col),cx,cy,0,sa*(.55+.2*Math.sin(G.f*.25))/.75,true);IMG.put(roarTex('hexFill',f.col),cx,cy,0,sa,true);return}
   if(f.shield>0){const sa=Math.min(1,f.shieldT/30);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=sa*(.55+.2*Math.sin(G.f*.25));ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.shadowColor=f.col;ctx.shadowBlur=18;
     ctx.beginPath();for(let k=0;k<=6;k++){const a=k/6*Math.PI*2+Math.PI/6,px=hip[0]+Math.cos(a)*52,py=hip[1]-36+Math.sin(a)*92;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();
     ctx.globalAlpha=sa*.12;ctx.fillStyle=f.col;ctx.fill();ctx.restore()}}],
@@ -5847,6 +5925,13 @@ function puffImg(col){ // a soft fog puff, pre-rendered once per colour so many 
   if(PUFF[col])return PUFF[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
   g.addColorStop(0,'rgba(226,232,238,.9)');g.addColorStop(.45,col+'66');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,128,128);return PUFF[col]=c}
 function puff(col,x,y,r,a){if(a<=0||r<=0)return;ctx.globalAlpha=a;ctx.drawImage(puffImg(col),x-r,y-r*.7,r*2,r*1.4)}
+// the seal ring over a silenced foe and the core of the fog orb as pictures drawn once (IMG, stamped with drawImage):
+// both redrew a shadowBlur glow every frame.
+function mistTex(kind,col){const seal=kind==='seal',g=(seal?12:14)*.7,m=g*2.2;
+  return IMG.get('mist|'+kind+'|'+col,seal?29+2*m:8+2*m,seal?29+2*m:8+2*m,(c,S)=>{c.shadowColor=col;c.shadowBlur=g*S;
+    if(seal){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(0,0,13,0,7);c.stroke();c.beginPath();c.moveTo(-9,-9);c.lineTo(9,9);c.stroke()}
+    else{c.globalCompositeOperation='lighter';c.fillStyle='#ffffff';c.beginPath();c.arc(0,0,4,0,7);c.fill()}});
+}
 function mistCloud(f){ // fog that clings to the caster: drawn over them, so they fade into it
   const P=Array.from({length:13},(_,i)=>({dx:R(-95,95),dy:-R(10,175),r:R(55,95),ph:R(0,6),sp:R(.015,.03)}));let cx=f.x;
   return{t:0,acc:0,hacc:0,upd(){this.t++;cx+=(f.x-cx)*.12;
@@ -5872,6 +5957,7 @@ function mistOrb(f,o,x,y){ // a drifting knot of fog that homes in on the foe's 
       if(d<26||this.t>70){this.dead=1;sfx('poof');for(let i=0;i<18;i++){const an=R(0,6.28),v=R(1,3);parts.push({x:this.x,y:this.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.6,life:RI(20,34),col:Math.random()<.5?'#e6edf2':f.col,r:R(2.5,4.5),fl:1})}
         if(d<60&&skillHit(f,o,6,o.x,o.y-120,2,this.x-Math.sign(vx||1)*30)==='hit'){sfx('confuse');confuse(f,o,CONFUSE_T);afflict(f,o,0,90)}}},
     draw(){ctx.save();for(let k=0;k<5;k++){const an=this.t*.25+k*1.26;puff(f.col,this.x+Math.cos(an)*9,this.y+Math.sin(an)*6,20+k*2,.75)}
+      if(IMG_ON){ctx.restore();IMG.put(mistTex('orb',f.col),this.x,this.y,0,.9,true);return}
       ctx.globalAlpha=.9;ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffffff';ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(this.x,this.y,4,0,7);ctx.fill();ctx.restore()}}}
 function fogField(f,o,x0,life){ // the ultimate's fog: rolls out from the caster over the whole arena and lingers
   const P=Array.from({length:30},(_,i)=>({x:R(-60,W+60),y:GY-R(-10,i<12?70:230),r:R(80,150),v:R(.15,.45)*(Math.random()<.5?-1:1),ph:R(0,6)}));
@@ -5883,8 +5969,9 @@ function fogField(f,o,x0,life){ // the ultimate's fog: rolls out from the caster
       P.forEach(p=>{const near=Math.max(0,Math.min(1,(reach-Math.abs(p.x-x0))/140));puff(f.col,p.x,p.y+Math.sin(G.f*.02+p.ph)*10,p.r*(.9+.1*Math.sin(G.f*.03+p.ph)),near*out*.42)});ctx.restore()}}}
 function sealMark(f,o){ // over the foe while the fog lasts: a broken seal ring, they can use no skill
   return{t:0,upd(){this.t++;if(!(o.silence>0)||o.st==='ko')this.dead=1},draw(){},top(){if(hiddenFx(o))return;const a=Math.min(1,this.t/12,o.silence/20),x=o.x,y=o.y-196+Math.sin(G.f*.08)*3;
-    ctx.save();ctx.globalAlpha=a;ctx.shadowColor=f.col;ctx.shadowBlur=12;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x-9,y-9);ctx.lineTo(x+9,y+9);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#ffc94a';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+4,y);ctx.lineTo(x,y+6);ctx.lineTo(x-4,y);ctx.closePath();ctx.globalAlpha=a*.5;ctx.fill();
+    if(IMG_ON){IMG.put(mistTex('seal',f.col),x,y,0,a);ctx.save()}
+    else{ctx.save();ctx.globalAlpha=a;ctx.shadowColor=f.col;ctx.shadowBlur=12;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-9,y-9);ctx.lineTo(x+9,y+9);ctx.stroke();ctx.shadowBlur=0}ctx.fillStyle='#ffc94a';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+4,y);ctx.lineTo(x,y+6);ctx.lineTo(x-4,y);ctx.closePath();ctx.globalAlpha=a*.5;ctx.fill();
     for(let k=0;k<4;k++){const u=((G.f*.6+k*25)%100)/100;puff(f.col,x+R(-1,1)+(k-1.5)*14,o.y-8-u*30,22,a*.35*(1-u))}ctx.restore()}}}
 defineFighter({id:17,key:'mist',
   name:'ม่านหมอกทมิฬ',stance:'kiri',alt:['#c9b27a','#6a5526'],col:'#9fb6c8',dark:'#33475a',acc:'veil',style:'สายหมอกมายา',desc:'ซ่อนกายในหมอกพิษ ทำศัตรูสับสน ผนึกสกิล',agg:.66,pb:.3,agi:.2,jumpy:.12,spd:2.8,pow:.9,
@@ -6085,6 +6172,21 @@ defineFighter({id:19,key:'volt',
 /* ศึกสติ๊กแมน · เทวาพิพากษ์ (holy) — สายเทวะศักดิ์สิทธิ์: พลีเลือดแลกพร ดาบยักษ์แห่งแสง พันธสัญญาที่เก็บทุกบาดแผล */
 /* ---------- holy (เทวาพิพากษ์): a vow paid in his own blood, a giant blade of light, and a covenant that holds every wound and every blessing for later ---------- */
 const HOLY_REGEN_T=300,HOLY_TICK=20,HOLY_SAC=8,HOLY_HEAL=32,HOLY_RES=.3,HOLY_RES_T=300,GIANT_D=17,COV_T=360,COV_HEAL_X=2;
+// the halo, the covenant's hexagon and the giant blade of light as pictures drawn once (IMG, stamped with drawImage in
+// their own layer): each redrew a shadowBlur glow every frame, and the halo is on him all match long.
+function holyTex(kind,col){const g=(kind==='halo'?16:kind==='hex'?14:30)*.7,m=g*2.2;
+  if(kind==='halo')return IMG.get('holy|halo|'+col,30+2*m,9+2*m,(c,S)=>{c.globalCompositeOperation='lighter';c.shadowColor=col.split('|')[1]||col;c.shadowBlur=g*S;
+    c.strokeStyle=col.split('|')[0];c.lineWidth=3;c.beginPath();c.ellipse(0,0,15,4.5,0,0,7);c.stroke()});
+  if(kind==='hex')return IMG.get('holy|hex|'+col,172+2*m,172+2*m,(c,S)=>{c.shadowColor=col;c.shadowBlur=g*S;c.strokeStyle=col;c.lineWidth=2.5;
+    c.beginPath();for(let k=0;k<6;k++){const an=k*1.047;c.lineTo(Math.cos(an)*86,Math.sin(an)*86)}c.closePath();c.stroke()});
+  return IMG.get('holy|blade|'+col,88+2*m,GIANT_L+39+2*m,(c,S)=>{c.translate(0,-(GIANT_L-39)/2); // the blade's own frame: pommel at -39, tip at L
+    c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*S;const L=GIANT_L;
+    const gr=c.createLinearGradient(0,0,0,L);gr.addColorStop(0,'#ffffff');gr.addColorStop(.5,col);gr.addColorStop(1,col+'66');c.fillStyle=gr;
+    c.beginPath();c.moveTo(-16,30);c.lineTo(16,30);c.lineTo(10,L-30);c.lineTo(0,L);c.lineTo(-10,L-30);c.closePath();c.fill();
+    c.fillStyle='#fff';c.fillRect(-44,18,88,12);c.fillRect(-6,-26,12,44);c.beginPath();c.arc(0,-30,9,0,7);c.fill();c.shadowBlur=0;
+    c.globalAlpha=.8;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(0,40);c.lineTo(0,L-20);c.stroke()});
+}
+const GIANT_L=330;
 function holyAura(f){ // a pale-gold shell while magic is warded off at 70%
   return{t:0,upd(){this.t++;if(!(f.holyRes>0)||f.st==='ko')this.dead=1},draw(){},top(){if(f.banished>0||f.vanish>0)return;const a=Math.min(1,this.t/10,f.holyRes/20),cy=f.y-80;
     ctx.save();ctx.globalAlpha=a*.5;const g=ctx.createRadialGradient(f.x,cy,10,f.x,cy,78);g.addColorStop(0,f.col+'00');g.addColorStop(.75,f.col+'22');g.addColorStop(1,f.col+'88');ctx.fillStyle=g;
@@ -6093,7 +6195,9 @@ function holyAura(f){ // a pale-gold shell while magic is warded off at 70%
 function covBarrier(f){ // the covenant: a hexagonal ward of runes; what strikes it, and what heals him, sinks into it and waits
   return{t:0,upd(){this.t++;if(!(f.covenant>0)||f.st==='ko')this.dead=1},draw(){},top(){if(f.banished>0||f.vanish>0)return;const a=Math.min(1,this.t/12),cx=f.x,cy=f.y-82,r=86+Math.sin(G.f*.07)*3;
     ctx.save();ctx.globalAlpha=a*.22;ctx.fillStyle=f.col;ctx.beginPath();for(let k=0;k<6;k++){const an=k*1.047+G.f*.01;ctx.lineTo(cx+Math.cos(an)*r*.8,cy+Math.sin(an)*r)}ctx.closePath();ctx.fill();
-    ctx.globalAlpha=a*.9;ctx.strokeStyle=f.col;ctx.lineWidth=2.5;ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
+    if(IMG_ON){const th=G.f*.01,q=r/86;ctx.restore();ctx.save(); // the hexagon spins, then is squeezed to 80% wide, as before
+      IMG.putM(holyTex('hex',f.col),.8*q*Math.cos(th),q*Math.sin(th),-.8*q*Math.sin(th),q*Math.cos(th),cx,cy,a*.9)}
+    else{ctx.globalAlpha=a*.9;ctx.strokeStyle=f.col;ctx.lineWidth=2.5;ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0}
     ctx.font='600 13px Kanit, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const runes='ᚠᚢᚦᚨᚱᚲᚷᚹ';
     for(let k=0;k<8;k++){const an=-G.f*.02+k*.785;ctx.fillStyle=k%2?'#ffffff':f.col;ctx.globalAlpha=a*.75;ctx.fillText(runes[k],cx+Math.cos(an)*r*.62,cy+Math.sin(an)*r*.78)}
     const secs=Math.ceil(f.covenant/60),y=f.y-200;ctx.globalAlpha=a;ctx.font='700 15px Kanit, sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#120a07';
@@ -6115,18 +6219,21 @@ function covRelease(f){ // the covenant ends: the healing comes back doubled, th
   if(D>0){f.hp=Math.max(0,f.hp-D/HPM);pop(f.x-24,f.y-150,'-'+Math.round(D),'#ff7b6b',2);f.fl=3}
   f.gh=Math.max(f.gh||0,f.hp);if(f.hp<=0&&f.st!=='ko'&&foe)ko(foe,f)}
 function giantSword(f,o){ // a blade of light five times his height swings down from behind him
-  const px=f.x-f.s*20,py=f.y-60,L=330;let a0=-2.5,a=a0,hit=0;
+  const px=f.x-f.s*20,py=f.y-60,L=GIANT_L;let a0=-2.5,a=a0,hit=0;
   return{t:0,upd(){this.t++;const u=Math.min(1,Math.max(0,(this.t-6)/12));a=a0+(.35-a0)*(1-Math.pow(1-u,3));
       if(this.t===8)sfx('giant');
       if(!hit&&this.t===14){hit=1;G.shake=Math.max(G.shake,10);const reach=(o.x-px)*f.s;if(reach>-30&&reach<L+40&&!hiddenFx(o)){const r=skillHit(f,o,GIANT_D,o.x,o.y-90,10,px);if(r==='hit'){flashFx(o.x,o.y-90,110);slashFx(o.x,o.y-90,-.6*f.s,f.col)}}
         sparks(px+f.s*Math.sin(.35)*L,py+Math.cos(.35)*L*.2+40,30,8);dust(px+f.s*L*.8)}
       if(this.t>40)this.dead=1},
-    draw(){const fade=this.t<6?this.t/6:this.t>28?Math.max(0,1-(this.t-28)/12):1;ctx.save();ctx.translate(px,py);ctx.scale(f.s,1);ctx.rotate(a);ctx.globalAlpha=fade;
+    draw(){const fade=this.t<6?this.t/6:this.t>28?Math.max(0,1-(this.t-28)/12):1;
+      if(IMG_ON){const co=Math.cos(a),si=Math.sin(a),s=f.s,cy=(L-39)/2; // translate(px,py) · scale(s,1) · rotate(a), picture centred at (0,cy)
+        IMG.putM(holyTex('blade',f.col),s*co,si,-s*si,co,px-s*si*cy,py+co*cy,fade,true)}
+      else{ctx.save();ctx.translate(px,py);ctx.scale(f.s,1);ctx.rotate(a);ctx.globalAlpha=fade;
       ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=30;
       const g=ctx.createLinearGradient(0,0,0,L);g.addColorStop(0,'#ffffff');g.addColorStop(.5,f.col);g.addColorStop(1,f.col+'66');ctx.fillStyle=g;
       ctx.beginPath();ctx.moveTo(-16,30);ctx.lineTo(16,30);ctx.lineTo(10,L-30);ctx.lineTo(0,L);ctx.lineTo(-10,L-30);ctx.closePath();ctx.fill();
       ctx.fillStyle='#fff';ctx.fillRect(-44,18,88,12);ctx.fillRect(-6,-26,12,44);ctx.beginPath();ctx.arc(0,-30,9,0,7);ctx.fill();ctx.shadowBlur=0;
-      ctx.globalAlpha=fade*.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,40);ctx.lineTo(0,L-20);ctx.stroke();ctx.restore();
+      ctx.globalAlpha=fade*.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,40);ctx.lineTo(0,L-20);ctx.stroke();ctx.restore()}
       if(this.t>=8&&this.t<=20){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35*(1-(this.t-8)/12);ctx.strokeStyle=f.col;ctx.lineWidth=26;ctx.beginPath();
         const s0=f.s>0?-Math.PI/2-a0:-Math.PI/2+a0;ctx.arc(px,py,L*.85,f.s>0?Math.PI/2-a:Math.PI/2+a,f.s>0?Math.PI/2-a0:Math.PI/2+a0,f.s>0);ctx.stroke();ctx.restore()}}}}
 defineFighter({id:20,key:'holy',
@@ -6134,7 +6241,9 @@ defineFighter({id:20,key:'holy',
   pose:[.02,12,-22,3.14,.55,.1,-.4,-.6],
   drawAcc:{head(D){const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
     {ctx.save();const hy2=hy-26+Math.sin(G.f*.06)*2; // a ring of light floating over his head, with faint rays
-    ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=16;ctx.strokeStyle=flash?'#fff':f.col;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(hx-s*1,hy2,15,4.5,0,0,7);ctx.stroke();
+    ctx.globalCompositeOperation='lighter';ctx.strokeStyle=flash?'#fff':f.col;
+    if(IMG_ON){IMG.put(holyTex('halo',(flash?'#fff':f.col)+'|'+f.col),hx-s*1,hy2,0,1,true);ctx.lineWidth=3}
+    else{ctx.shadowColor=f.col;ctx.shadowBlur=16;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(hx-s*1,hy2,15,4.5,0,0,7);ctx.stroke()}
     ctx.shadowBlur=0;ctx.globalAlpha=.35+.15*Math.sin(G.f*.1);ctx.lineWidth=1.5;for(let k=0;k<5;k++){const an=-1.05+k*.52;ctx.beginPath();ctx.moveTo(hx+Math.sin(an)*18,hy2-Math.cos(an)*6);ctx.lineTo(hx+Math.sin(an)*28,hy2-Math.cos(an)*14);ctx.stroke()}ctx.restore()}}},
   icon:'<ellipse cx="12" cy="4" rx="6" ry="2"/><path d="M12 8v14M7 12h10"/>',
   sktxt:[['พรโลหิตเทวา','คุกเข่าให้แสงศักดิ์สิทธิ์ทะลวงร่าง เสียเลือดตัวเองทีเดียวก่อน แล้วแสงจะค่อยๆ ฟื้นเลือดต่อเนื่องราว 5 วินาที รวมแล้วมากกว่าที่เสียไปหลายเท่า พร้อมเกราะแสงที่ลดดาเมจจากเวทลง 70% ตลอดช่วงนั้น'],['ดาบเทวะพิพากษ์','ชูดาบขึ้นฟ้า ดาบยักษ์แห่งแสงสูงกว่าตัวห้าเท่าปรากฏด้านหลังแล้วฟันลงมาใส่ศัตรูข้างหน้า'],['คำลวงแห่งพันธสัญญา','สร้างเกราะหกเหลี่ยมแห่งพันธสัญญา 6 วินาที ทุกดาเมจที่โดนและทุกฮีลที่ได้จะถูกเก็บไว้ในอีกมิติ เลือดจึงไม่ลดไม่เพิ่ม เปิดท่ามาพร้อมพรโลหิตเทวา 1 ครั้งในตัว และถ้าใช้สกิล 1 ซ้ำระหว่างนั้น ฮีลจะถูกนับเข้าพันธสัญญาเต็มก้อน เมื่อหมดเวลา ทุกอย่างกลับคืนมา ฮีลคูณ 2 ส่วนดาเมจคืนมาเท่าเดิม']],
@@ -6192,12 +6301,12 @@ function ghostDraw(f,g,a){ // a see-through copy of him with a soft glow of his 
   if(a<=.01)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.55;const gr=ctx.createRadialGradient(g.x,g.y-80,6,g.x,g.y-80,80);
   gr.addColorStop(0,f.col+'88');gr.addColorStop(1,f.col+'00');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(g.x,g.y-80,60,95,0,0,7);ctx.fill();ctx.restore();
   ctx.save();ctx.globalAlpha=a;drawFighter(g);ctx.restore()}
-// clock faces as pictures drawn once (GPU layer): the rings, hour marks and hands each had a shadowBlur glow redrawn
+// clock faces as pictures drawn once (IMG, stamped with drawImage in place): the rings, hour marks and hands each had a shadowBlur glow redrawn
 // every frame, and the ultimate's dial has 60 marks. Sizes are rounded to whole units so each size is drawn once.
 const CLOCK_GLOW=8.4;
 function clockTex(kind,col,r,ticks){const g=CLOCK_GLOW,m=g*2.2;
-  return GFX.bake('clock|'+kind+'|'+col+'|'+r+'|'+ticks,kind==='dial'?2*r+2*m:kind==='dot'?6+2*m:3+2*m,kind==='dial'?2*r+2*m:kind==='hour'?r+2*m:kind==='min'?1.6*r+2*m:6+2*m,c=>{
-    c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*GFX.BAKE;
+  return IMG.get('clock|'+kind+'|'+col+'|'+r+'|'+ticks,kind==='dial'?2*r+2*m:kind==='dot'?6+2*m:3+2*m,kind==='dial'?2*r+2*m:kind==='hour'?r+2*m:kind==='min'?1.6*r+2*m:6+2*m,(c,S)=>{
+    c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*S;
     if(kind==='dial'){c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.lineWidth=1;c.globalAlpha=.5;c.beginPath();c.arc(0,0,r*.84,0,TAU);c.stroke();c.globalAlpha=1;
       for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;c.lineWidth=k%(ticks/4)===0?3:1.6;c.beginPath();c.moveTo(Math.sin(an)*r*(1-l),-Math.cos(an)*r*(1-l));c.lineTo(Math.sin(an)*r*.97,-Math.cos(an)*r*.97);c.stroke()}}
     else if(kind==='hour'){c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(0,-r*.5);c.stroke()}
@@ -6205,9 +6314,8 @@ function clockTex(kind,col,r,ticks){const g=CLOCK_GLOW,m=g*2.2;
     else{c.fillStyle=col;c.beginPath();c.arc(0,0,3,0,TAU);c.fill()}});
 }
 function clockFace(x,y,r,col,a,h1,h2,ticks=12){ // a ring of hour marks with two hands
-  if(GFX.ok){r=Math.round(r);if(a<=.003||r<1)return; // the hands' pictures are centred on the pivot, so the hour hand's spans r*.5 each way
-    GFX.nowSpr(clockTex('dial',col,r,ticks),x,y,0,a);GFX.nowSpr(clockTex('hour',col,r,ticks),x,y,h1,a);GFX.nowSpr(clockTex('min',col,r,ticks),x,y,h2,a);GFX.nowSpr(clockTex('dot',col,0,0),x,y,0,a);
-    const e=r+CLOCK_GLOW*2.2;GFX.nowDraw(x-e,y-e,x+e,y+e);return}
+  if(IMG_ON){r=Math.round(r);if(a<=.003||r<1)return; // the hands' pictures are centred on the pivot
+    IMG.put(clockTex('dial',col,r,ticks),x,y,0,a,true);IMG.put(clockTex('hour',col,r,ticks),x,y,h1,a,true);IMG.put(clockTex('min',col,r,ticks),x,y,h2,a,true);IMG.put(clockTex('dot',col,0,0),x,y,0,a,true);return}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=12;ctx.lineWidth=2.5;
   ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=a*.5;ctx.beginPath();ctx.arc(x,y,r*.84,0,TAU);ctx.stroke();ctx.globalAlpha=a;
   for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;ctx.lineWidth=k%(ticks/4)===0?3:1.6;ctx.beginPath();ctx.moveTo(x+Math.sin(an)*r*(1-l),y-Math.cos(an)*r*(1-l));ctx.lineTo(x+Math.sin(an)*r*.97,y-Math.cos(an)*r*.97);ctx.stroke()}
