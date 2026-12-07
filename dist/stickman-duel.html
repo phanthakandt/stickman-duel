@@ -4645,11 +4645,13 @@ function stroke(pts,col,w){
   ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
   ctx.strokeStyle='#120a07';ctx.lineWidth=w+4;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();
 }
-function ik(S,T,a,b){
+function ik(S,T,a,b,s){ // the elbow takes the lower of the two ways; s (facing) breaks a near tie toward the front
   const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.max(Math.abs(a-b)+.01,Math.min(a+b-.01,Math.hypot(dx,dy)));
   const th=Math.atan2(dy,dx),al=Math.acos((a*a+d*d-b*b)/(2*a*d));
   const E1=[S[0]+a*Math.cos(th+al),S[1]+a*Math.sin(th+al)],E2=[S[0]+a*Math.cos(th-al),S[1]+a*Math.sin(th-al)];
-  const E=E1[1]>E2[1]?E1:E2,q=Math.hypot(T[0]-E[0],T[1]-E[1])||1;
+  // a hand straight below the shoulder leaves both elbows at the same height: "the lower one" then swaps sides every frame
+  // (สุวรรณรัตติกาล standing still before a round). Within 4 units of a tie the elbow goes to the front instead.
+  const E=s&&Math.abs(E1[1]-E2[1])<4?((E1[0]-S[0])*s>(E2[0]-S[0])*s?E1:E2):E1[1]>E2[1]?E1:E2,q=Math.hypot(T[0]-E[0],T[1]-E[1])||1;
   return [E,[E[0]+(T[0]-E[0])/q*b,E[1]+(T[1]-E[1])/q*b]];
 }
 const BLADE=98;
@@ -4695,8 +4697,8 @@ function drawFighter(f){
   const k1=seg(hip,p.t1,30),f1=seg(k1,p.s1,30),k2=seg(hip,p.t2,30),f2=seg(k2,p.s2,30);
   const g=[sh[0]+p.gx*s,sh[1]+p.gy];
   const dv=[Math.sin(p.sw)*s,Math.cos(p.sw)],nv=[-dv[1],dv[0]],at=(d,o=0)=>[g[0]+dv[0]*d+nv[0]*o,g[1]+dv[1]*d+nv[1]*o];
-  const [e1,h1]=ik(sh,g,24,22);let e2,h2;
-  if(f.st==='ultpose'){e2=seg(sh,-.12,24);h2=seg(e2,-.02,22)}else[e2,h2]=ik(sh,at(-15),24,22);
+  const [e1,h1]=ik(sh,g,24,22,s);let e2,h2;
+  if(f.st==='ultpose'){e2=seg(sh,-.12,24);h2=seg(e2,-.02,22)}else[e2,h2]=ik(sh,at(-15),24,22,s);
   const ultMe=G.ult&&G.ult.f===f,dkn=G.dark||0,ac=ACC[f.acc]||NOACC,D={f,s,hip,neck,head,hx:head[0],hy:head[1]};
   layer('drawAura',D); // behind everything (a body of fire)
   if(ultMe&&f.st==='ultpose'){const pu=.22+Math.sin(G.f*.2)*.06,ag=ctx.createRadialGradient(hip[0],hip[1]-20,4,hip[0],hip[1]-20,120);ag.addColorStop(0,f.col+'88');ag.addColorStop(1,f.col+'00');
