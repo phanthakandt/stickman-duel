@@ -145,6 +145,8 @@ function syncAct(){ // the start / next-match buttons show only while the arena 
   const ph=G.phase,end=END.includes(ph),show=SCR==='fight'&&(ph==='ready'||end)&&byId('pm').hidden;
   if(actEl.hidden===show){actEl.hidden=!show;if(show&&(document.activeElement===document.body||document.activeElement===byId('pause')))focusIn(goBtn)}
   if(show){actEl.classList.toggle('ready',!end);newBtn.hidden=!end;tnViewBtn.hidden=!(end&&G.tn&&TN)}
+  const np=G.run&&RUN?RUN.picks.length:0;cdBtn.hidden=!np; // เส้นทางนักดาบ: the cards picked so far, one tap away
+  if(np){byId('cdN').textContent=np;cdBtn.setAttribute('aria-label',`การ์ดที่เลือก ${np} ใบ`)}
 }
 function goPress(){if(G.phase==='gtend'&&GT){gtStart(GT.hero);return}
   if(G.phase==='runend'&&RUN){runBegin(RUN.hero);return}
@@ -155,6 +157,16 @@ function goPress(){if(G.phase==='gtend'&&GT){gtStart(GT.hero);return}
   if(G.phase==='gtnext'&&GT){picks=[GT.hero,GT.queue[GT.idx]];newMatch();return}
   if(G.phase!=='ready')return;if(REC&&REC.armed)recStart();G.phase='intro';G.pt=0;G.locked=true;if(paused)closePause()}
 goBtn.addEventListener('click',goPress);
+/* ---------- การ์ดที่เลือก (เส้นทางนักดาบ): the hero's picks, the same card twice shown once with ×2; the fight waits while it is open ---------- */
+const cdBtn=byId('cdBtn'),cdEl=byId('cd');let cdWas=false;
+function openCards(){if(!RUN||!RUN.picks.length)return;const h=ROSTER[RUN.hero],n={};RUN.picks.forEach(i=>n[i]=(n[i]||0)+1);
+  byId('cdSub').innerHTML=`<b style="color:${h.col}">${h.name}</b> · สะสม ${RUN.picks.length} ใบ`;
+  byId('cdList').innerHTML=Object.keys(n).map(i=>{const [t,rare,,gain,cost]=RUN_OPTS[i];
+    return `<div class="cdC${rare?' rare':''}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b>${t}${n[i]>1?`<small>×${n[i]}</small>`:''}</b><span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span></div>`}).join('');
+  cdWas=paused;paused=true;cdEl.hidden=false;focusIn(byId('cdGo'))}
+function closeCards(){if(cdEl.hidden)return;cdEl.hidden=true;paused=cdWas;focusIn(cdBtn)}
+cdBtn.addEventListener('click',openCards);
+byId('cdGo').addEventListener('click',closeCards);
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
@@ -181,7 +193,7 @@ function pmLine(){
   return 'ดวลอิสระ'+rd;
 }
 function openPause(){
-  if(SCR!=='fight'||!G.phase)return;closeClipPause();paused=true;byId('pmSub').textContent=pmLine();showSpeed();pmEl.hidden=false;syncAct();focusIn(byId('pmGo'));
+  if(SCR!=='fight'||!G.phase||!cdEl.hidden)return;closeClipPause();paused=true;byId('pmSub').textContent=pmLine();showSpeed();pmEl.hidden=false;syncAct();focusIn(byId('pmGo'));
 }
 function closePause(quiet){if(pmEl.hidden&&!paused)return;paused=false;pmEl.hidden=true;if(!quiet){syncAct();focusIn(byId('pause'))}}
 function togglePause(){pmEl.hidden?openPause():closePause()}
@@ -195,6 +207,7 @@ addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(skOpen){closeSk();return}
   if(!byId('clip').hidden){dropClip();return}
+  if(!cdEl.hidden){closeCards();return}
   if(SCR==='fight'&&!pmEl.hidden){closePause();return}
   if(SCR==='sel'||SCR==='set'||SCR==='bk')goBack(SCR);
 });
