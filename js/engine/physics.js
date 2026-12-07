@@ -38,7 +38,7 @@ function update(f,o,think,fast){
 /* ---------- flow ---------- */
 function startRound(){CL=[];F.forEach(resetF);projs=[];ufx=[];props=[];G.ult=null;G.camT=null;G.darkT=0;G.phase='intro';G.pt=0;G.timer=3600;G.winner=null}
 function newMatch(){
-  F=[mk(0,picks[0]),mk(1,picks[1])];G={f:G.f||0,round:1,phase:'ready',pt:0,timer:3600,hitstop:0,shake:0,slowT:0,msg:null,bet:null,locked:false,gt:!!GT,tn:!!TN};
+  F=[mk(0,picks[0]),mk(1,picks[1])];G={f:G.f||0,round:1,phase:'ready',pt:0,timer:3600,hitstop:0,shake:0,slowT:0,msg:null,bet:null,locked:false,gt:!!GT,tn:!!TN,run:!!RUN};
   parts=[];pops=[];startRound();G.phase='ready';G.msg=null;renderCards();betLine();
   if(GT){addLog(`— ด่าน ${GT.idx+1}/${GT.queue.length}: <b style="color:${F[0].col}">${F[0].name}</b> ปะทะ <b style="color:${F[1].col}">${F[1].name}</b> —`);
     setReady(GT.idx?`ด่าน ${GT.idx+1}/${GT.queue.length} · ${F[0].name} ปะทะ ${F[1].name}`:`ตัวเอก ${F[0].name} · ต้องล้มคู่ต่อสู้ ${GT.queue.length} ตัว ชนะ 2 ใน 3 ยก`,'เริ่มสู้!',false)}
@@ -47,7 +47,7 @@ function newMatch(){
 }
 function endRound(){
   if(F.some(f=>f.wins>=need())){
-    const w=F.find(f=>f.wins>=need());if(G.gt){gtResult(w);return}if(G.tn){tnResult(w);return}
+    const w=F.find(f=>f.wins>=need());if(G.gt){gtResult(w);return}if(G.tn){tnResult(w);return}if(G.run){runResult(w);return}
     G.phase='over';G.pt=0;G.msg=null;sfx('gong');G.win={f:w,title:'ผู้ชนะ',sub:`ชนะ ${w.wins} ต่อ ${F.find(f=>f!==w).wins} ยก`};setReady('','สู้ต่อ',true);
     addLog(`<b style="color:${w.col}">${w.name}</b> ชนะแมตช์ ${w.wins}–${F.find(f=>f!==w).wins}`+(G.bet!==null?(F[G.bet]===w?' · คุณทายถูก!':' · คุณทายผิด'):''));
     betLine(w);

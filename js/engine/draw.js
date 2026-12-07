@@ -186,7 +186,7 @@ function hud(){
   ctx.fillStyle='#120a07dd';ctx.fillRect(W/2-36,14,72,50);
   ctx.font='30px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='#f6eadb';ctx.fillText('∞',W/2,40);
-  ctx.font='600 13px Kanit, sans-serif';ctx.fillStyle='#b9a796';ctx.fillText(G.tn&&TN&&TN.r<TN.rounds.length?`${tnLabel()} · ยก ${G.round}`:G.gt&&GT?`ด่าน ${Math.min(GT.idx+1,GT.queue.length)}/${GT.queue.length} · ยก ${G.round}`:'ยกที่ '+G.round,W/2,76);
+  ctx.font='600 13px Kanit, sans-serif';ctx.fillStyle='#b9a796';ctx.fillText(G.tn&&TN&&TN.r<TN.rounds.length?`${tnLabel()} · ยก ${G.round}`:G.gt&&GT?`ด่าน ${Math.min(GT.idx+1,GT.queue.length)}/${GT.queue.length} · ยก ${G.round}`:G.run&&RUN?`${runLabel()} · ยก ${G.round}`:'ยกที่ '+G.round,W/2,76);
 }
 function ultTitle(){
   const U=G.ult,t=U.t,f=U.f;if(t<18||t>106)return;

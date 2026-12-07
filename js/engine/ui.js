@@ -2,7 +2,7 @@
    ไอคอนและคำอธิบายสกิล ระดับเสียง เต็มจอ การอัดคลิป และ game loop — ไม่มีตรรกะการต่อสู้ในไฟล์นี้ */
 const byId=id=>document.getElementById(id);
 /* ---------- screens: exactly one is shown at a time ---------- */
-const SCRS=['home','sel','fight','set','bk'];
+const SCRS=['home','sel','fight','set','bk','rw'];
 let SCR='home',setFrom='home';
 function showScr(k){
   closeSk();SCR=k;SCRS.forEach(s=>{byId(s).hidden=s!==k});
@@ -22,8 +22,8 @@ function renderCards(){}
 function betLine(){}
 
 /* ---------- หน้าแรก ---------- */
-const MODE_NAME={duel:'ดวลอิสระ',gauntlet:'ไล่ล้มทุกตัว',tourney:'ทัวร์นาเมนต์'};
-let MODE='duel';try{const m=localStorage.getItem('sd-mode');if(m==='gauntlet'||m==='tourney')MODE=m}catch(e){}
+const MODE_NAME={path:'เส้นทางนักดาบ',duel:'ดวลอิสระ',gauntlet:'ไล่ล้มทุกตัว',tourney:'ทัวร์นาเมนต์'};
+let MODE='duel';try{const m=localStorage.getItem('sd-mode');if(m==='path'||m==='gauntlet'||m==='tourney')MODE=m}catch(e){}
 const modeBtns=[...document.querySelectorAll('[data-mode]')];
 modeBtns.forEach(b=>b.addEventListener('click',()=>{MODE=b.dataset.mode;try{localStorage.setItem('sd-mode',MODE)}catch(e){}openSelect()}));
 function openHome(){
@@ -63,7 +63,7 @@ function renderInfo(){
   byId('infoMs').innerHTML=LABELS.map(([k,full,s,a,b])=>`<span title="${full}">${s}</span><span class="meter" role="img" aria-label="${full} ${pct(r,k,a,b)}%"><i style="width:${pct(r,k,a,b)}%;background:${r.col}"></i></span>`).join('');
 }
 function renderRoster(){
-  closeSk();const gt=MODE==='gauntlet',tn=MODE==='tourney',st=byId('start');
+  closeSk();const pth=MODE==='path',gt=MODE==='gauntlet'||pth,tn=MODE==='tourney',st=byId('start'); // gt: one hero (gauntlet or เส้นทางนักดาบ)
   const fc=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.ch:null; // keep keyboard focus on the card just pressed
   sel.dataset.mode=MODE;byId('selSub').textContent=MODE_NAME[MODE];
   if(tn&&!TNP.length)tnFill();
@@ -86,10 +86,11 @@ function renderRoster(){
   byId('s0l').textContent=gt?'ตัวเอก':'ฝั่งซ้าย';
   [0,1].forEach(i=>{const r=mk(i,picks[i]),el=byId('s'+i),b=document.querySelector(`[data-slot="${i}"]`);
     el.textContent=r.name;el.style.color=r.col;
-    if(gt&&i===1){el.textContent=`สุ่มทั้ง ${ROSTER.length-1} ตัว`;el.style.color='var(--mute)'}
+    if(gt&&i===1){el.textContent=pth?`สุ่ม ${RUN_N} ด่าน`:`สุ่มทั้ง ${ROSTER.length-1} ตัว`;el.style.color='var(--mute)'}
     b.disabled=gt&&i===1;b.classList.toggle('act',gt?i===0:slot===i);b.setAttribute('aria-pressed',String(gt?i===0:slot===i))});
   renderInfo();
-  if(gt){const rec=gtRecords()[ROSTER[picks[0]].name];byId('hint').textContent=`แตะเลือกตัวเอก 1 ตัว แล้วสู้กับทุกตัวที่เหลือแบบสุ่มลำดับ ชนะ 2 ใน 3 ยก แพ้เมื่อไรจบ ล้มครบคือเคลียร์`+(rec?` · สถิติ ${ROSTER[picks[0]].name}: ดีสุด ${rec.best} ตัว, เคลียร์ ${rec.clears} ครั้ง`:'')}
+  if(pth){const rec=runRecords()[ROSTER[picks[0]].name];byId('hint').textContent=`แตะเลือกนักดาบ 1 ตัว แล้วไล่สู้ ${RUN_N} ด่าน ศัตรูสุ่มไม่ซ้ำ บอสทุก ${RUN_BOSS} ด่าน ชนะ 2 ใน 3 ยก แพ้เมื่อไหร่จบรอบ`+(rec?` · สถิติดีสุด ${rec.best}/${RUN_N}${rec.clears?` · พิชิต ${rec.clears} ครั้ง`:''}`:'')}
+  else if(gt){const rec=gtRecords()[ROSTER[picks[0]].name];byId('hint').textContent=`แตะเลือกตัวเอก 1 ตัว แล้วสู้กับทุกตัวที่เหลือแบบสุ่มลำดับ ชนะ 2 ใน 3 ยก แพ้เมื่อไรจบ ล้มครบคือเคลียร์`+(rec?` · สถิติ ${ROSTER[picks[0]].name}: ดีสุด ${rec.best} ตัว, เคลียร์ ${rec.clears} ครั้ง`:'')}
   else byId('hint').textContent=`แตะนักดาบเพื่อวางไว้ฝั่ง${slot?'ขวา':'ซ้าย'} · เลือกตัวเดียวกันทั้งสองฝั่งก็ได้ (ร่างแฝดจะเปลี่ยนสี)`;
 }
 function drawPortrait(c,f){
@@ -110,8 +111,8 @@ function openSelect(){
 }
 function startMatch(){
   if(MODE==='tourney'&&TNP.length!==TNS)return;
-  GT=null;TN=null;document.body.classList.remove('gt','tn');showScr('fight');
-  if(MODE==='gauntlet')gtStart(picks[0]);else if(MODE==='tourney')tnStart();else newMatch();
+  GT=null;TN=null;RUN=null;document.body.classList.remove('gt','tn');showScr('fight');
+  if(MODE==='path')runStart(picks[0]);else if(MODE==='gauntlet')gtStart(picks[0]);else if(MODE==='tourney')tnStart();else newMatch();
   syncAct();focusIn(byId('go'));
 }
 rosterEl.addEventListener('click',e=>{
@@ -137,7 +138,7 @@ hpBtns.forEach(b=>b.addEventListener('click',()=>{HPM=+b.dataset.hpm;try{localSt
 
 /* ---------- ต่อสู้: ปุ่มเริ่มสู้ / จบแมตช์ บนสนาม ไอคอนอัดคลิปและหยุดมุมขวาล่าง ---------- */
 const actEl=byId('act'),readyMsg=byId('readyMsg'),goBtn=byId('go'),newBtn=byId('new'),tnViewBtn=byId('tnView');
-const END=['over','gtend','gtnext','tnnext','tnend'];
+const END=['over','gtend','gtnext','tnnext','tnend','runnext','runend'];
 function setReady(t,b){readyMsg.textContent=t;goBtn.textContent=b;byId('bkGo').textContent=b}
 function syncAct(){ // the start / next-match buttons show only while the arena waits for the player
   const ph=G.phase,end=END.includes(ph),show=SCR==='fight'&&(ph==='ready'||end)&&byId('pm').hidden;
@@ -145,12 +146,17 @@ function syncAct(){ // the start / next-match buttons show only while the arena 
   if(show){actEl.classList.toggle('ready',!end);newBtn.hidden=!end;tnViewBtn.hidden=!(end&&G.tn&&TN)}
 }
 function goPress(){if(G.phase==='gtend'&&GT){gtStart(GT.hero);return}
+  if(G.phase==='runend'&&RUN){runStart(RUN.hero);return}
+  if(G.phase==='runnext'&&RUN){renderRoute();showScr('rw');focusIn(byId('rwGo'));return} // between stages: the route screen, then the next stage
   if(G.phase==='tnend'){openSelect();return} // จัดทัวร์ใหม่: back to the draw
   if(G.phase==='tnnext'&&TN){const M=tnCur();picks=[M.a,M.b];newMatch();renderBracket();return}
   if(G.phase==='over'){newMatch();return} // สู้ต่อ: set up the next match, then wait for เริ่มสู้
   if(G.phase==='gtnext'&&GT){picks=[GT.hero,GT.queue[GT.idx]];newMatch();return}
   if(G.phase!=='ready')return;if(REC&&REC.armed)recStart();G.phase='intro';G.pt=0;G.locked=true;if(paused)closePause()}
 goBtn.addEventListener('click',goPress);
+/* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
+byId('rwGo').addEventListener('click',()=>{if(!RUN)return;picks=[RUN.hero,RUN.queue[RUN.idx]];newMatch();showScr('fight');focusIn(goBtn)});
+byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
 newBtn.addEventListener('click',openSelect);
 tnViewBtn.addEventListener('click',()=>{renderBracket();showScr('bk');focusIn(byId('bkGo'))});
 /* ---------- ตารางทัวร์นาเมนต์ (between matches): the one place to save the bracket as a picture ---------- */
@@ -166,6 +172,7 @@ const showSpeed=()=>spBtns.forEach(b=>{const on=+b.dataset.sp===speed;b.classLis
 spBtns.forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;showSpeed()}));
 function pmLine(){
   const rd=G.round?` · ยก ${G.round}`:'';
+  if(G.run&&RUN)return `เส้นทางนักดาบ · ${runLabel()}${rd}`;
   if(G.gt&&GT)return `ไล่ล้มทุกตัว · ด่าน ${Math.min(GT.idx+1,GT.queue.length)} / ${GT.queue.length}${rd}`;
   if(G.tn&&TN)return `ทัวร์นาเมนต์ ${TN.size} คน`+(TN.r<TN.rounds.length?` · ${tnLabel()}`:'')+rd;
   return 'ดวลอิสระ'+rd;

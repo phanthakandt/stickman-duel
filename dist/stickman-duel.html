@@ -178,6 +178,28 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 
 /* ---------- ตารางทัวร์นาเมนต์ ---------- */
 #bk{background:radial-gradient(ellipse at 50% 0,#3a1d17,#16110e 70%)}
+#rw{background:radial-gradient(ellipse at 50% 20%,#4a2418,#16110e 70%);align-items:center;text-align:center}
+#rw .rwTop{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+#rw .rwV{font:44px/1 Bungee,sans-serif;color:var(--gold)}
+#rw #rwSub{font-size:20px;font-weight:600}
+#rw .rwDots{display:flex;align-items:center;gap:8px;flex:none}
+#rw .rwDots span{display:block;width:12px;height:12px;border-radius:999px;background:#3d2d22}
+#rw .rwDots span.done{width:14px;height:14px;background:var(--gold)}
+#rw .rwDots span.boss{width:22px;height:22px;background:#5a1a20;box-shadow:0 0 0 2px #e0142e}
+#rw .rwDots span.boss.done{background:var(--gold);box-shadow:0 0 0 2px #e0142e}
+#rw .rwDots span.next{width:16px;height:16px;background:var(--bg);box-shadow:0 0 0 3px var(--gold)}
+#rw .rwDots span.boss.next{width:24px;height:24px;background:#5a1a20;box-shadow:0 0 0 3px var(--gold),0 0 0 6px #e0142e}
+#rw .rwBody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#rw .rwHero{margin:0;font-size:18px;color:var(--mute)}
+#rw .rwNext{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 40px;border-radius:18px;background:#221a15;box-shadow:0 0 0 2px #3d2d22}
+#rw .rwNext small{font-size:16px;color:var(--mute)}
+#rw .rwNext b{font-size:30px;line-height:1.2}
+#rw .rwNext span{font-size:15px;color:var(--mute)}
+#rw .rwNext small .bossTag{font-size:inherit;color:#ff8a9a;font-weight:700}
+#rw .foot{display:flex;gap:12px;justify-content:center;flex:none}
+#rw .foot .big{padding:0 40px}
+#rw .foot .row{min-height:56px;padding:0 22px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #3d2d22;font-size:17px}
+@media(max-height:500px){#rw .rwV{font-size:32px}#rw #rwSub{font-size:17px}#rw .rwNext{padding:12px 28px}#rw .rwNext b{font-size:24px}}
 #bk .bracket{flex:1;min-height:0}
 #bk .foot{display:flex;justify-content:center;flex:none}
 #bk .foot .big{padding:0 48px}
@@ -303,7 +325,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 </svg>
 <div class="logo"><div class="l1">SWORD<br>SAINT</div><div class="l2">PATH OF BLADES</div><div class="l3">ศึกสติ๊กแมน</div></div>
 <nav class="menu" aria-label="เมนูหลัก">
-  <button class="path gold" disabled><span class="t">เส้นทางนักดาบ <span class="soon">เร็วๆ นี้</span></span><span class="s">ไล่ด่าน · ชนะแล้วเลือก 1 จาก 3 · ปลดล็อกนักดาบ</span></button>
+  <button class="path gold" data-mode="path"><span class="t">เส้นทางนักดาบ</span><span class="s">ไล่ด่าน · ชนะแล้วเลือก 1 จาก 3 · ปลดล็อกนักดาบ</span></button>
   <div class="three"><button data-mode="duel">ดวลอิสระ</button><button data-mode="gauntlet">ไล่ล้มทุกตัว</button><button data-mode="tourney">ทัวร์นาเมนต์</button></div>
   <div class="two"><button class="deep" disabled>คลังนักดาบ <span class="soon">เร็วๆ นี้</span></button>
     <button class="deep" id="toSet"><span>ตั้งค่า</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
@@ -378,6 +400,16 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
   <div><h1 id="bkH">ตารางแข่งขัน</h1><small id="bkTitle"></small></div><button class="end" id="bkSave">บันทึกรูปตารางแข่งขัน</button></header>
 <div class="bracket" id="bracket"></div>
 <div class="foot"><button id="bkGo" class="gold big">สู้ต่อ</button></div>
+</section>
+
+<section id="rw" class="scr" aria-labelledby="rwH" hidden>
+<div class="rwTop"><span class="rwV" id="rwH">VICTORY</span><span id="rwSub"></span></div>
+<div class="rwDots" id="rwDots" role="img"></div>
+<div class="rwBody">
+  <p class="rwHero" id="rwHero"></p>
+  <div class="rwNext" id="rwNext"></div>
+</div>
+<div class="foot"><button id="rwHome" class="row">ออกไปหน้าแรก</button><button id="rwGo" class="gold big">ไปด่านต่อไป</button></div>
 </section>
 
 <div id="clip" class="veil" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="clipT" id="clipBox"></div></div>
@@ -4501,7 +4533,7 @@ function update(f,o,think,fast){
 /* ---------- flow ---------- */
 function startRound(){CL=[];F.forEach(resetF);projs=[];ufx=[];props=[];G.ult=null;G.camT=null;G.darkT=0;G.phase='intro';G.pt=0;G.timer=3600;G.winner=null}
 function newMatch(){
-  F=[mk(0,picks[0]),mk(1,picks[1])];G={f:G.f||0,round:1,phase:'ready',pt:0,timer:3600,hitstop:0,shake:0,slowT:0,msg:null,bet:null,locked:false,gt:!!GT,tn:!!TN};
+  F=[mk(0,picks[0]),mk(1,picks[1])];G={f:G.f||0,round:1,phase:'ready',pt:0,timer:3600,hitstop:0,shake:0,slowT:0,msg:null,bet:null,locked:false,gt:!!GT,tn:!!TN,run:!!RUN};
   parts=[];pops=[];startRound();G.phase='ready';G.msg=null;renderCards();betLine();
   if(GT){addLog(`— ด่าน ${GT.idx+1}/${GT.queue.length}: <b style="color:${F[0].col}">${F[0].name}</b> ปะทะ <b style="color:${F[1].col}">${F[1].name}</b> —`);
     setReady(GT.idx?`ด่าน ${GT.idx+1}/${GT.queue.length} · ${F[0].name} ปะทะ ${F[1].name}`:`ตัวเอก ${F[0].name} · ต้องล้มคู่ต่อสู้ ${GT.queue.length} ตัว ชนะ 2 ใน 3 ยก`,'เริ่มสู้!',false)}
@@ -4510,7 +4542,7 @@ function newMatch(){
 }
 function endRound(){
   if(F.some(f=>f.wins>=need())){
-    const w=F.find(f=>f.wins>=need());if(G.gt){gtResult(w);return}if(G.tn){tnResult(w);return}
+    const w=F.find(f=>f.wins>=need());if(G.gt){gtResult(w);return}if(G.tn){tnResult(w);return}if(G.run){runResult(w);return}
     G.phase='over';G.pt=0;G.msg=null;sfx('gong');G.win={f:w,title:'ผู้ชนะ',sub:`ชนะ ${w.wins} ต่อ ${F.find(f=>f!==w).wins} ยก`};setReady('','สู้ต่อ',true);
     addLog(`<b style="color:${w.col}">${w.name}</b> ชนะแมตช์ ${w.wins}–${F.find(f=>f!==w).wins}`+(G.bet!==null?(F[G.bet]===w?' · คุณทายถูก!':' · คุณทายผิด'):''));
     betLine(w);
@@ -4766,7 +4798,7 @@ function hud(){
   ctx.fillStyle='#120a07dd';ctx.fillRect(W/2-36,14,72,50);
   ctx.font='30px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='#f6eadb';ctx.fillText('∞',W/2,40);
-  ctx.font='600 13px Kanit, sans-serif';ctx.fillStyle='#b9a796';ctx.fillText(G.tn&&TN&&TN.r<TN.rounds.length?`${tnLabel()} · ยก ${G.round}`:G.gt&&GT?`ด่าน ${Math.min(GT.idx+1,GT.queue.length)}/${GT.queue.length} · ยก ${G.round}`:'ยกที่ '+G.round,W/2,76);
+  ctx.font='600 13px Kanit, sans-serif';ctx.fillStyle='#b9a796';ctx.fillText(G.tn&&TN&&TN.r<TN.rounds.length?`${tnLabel()} · ยก ${G.round}`:G.gt&&GT?`ด่าน ${Math.min(GT.idx+1,GT.queue.length)}/${GT.queue.length} · ยก ${G.round}`:G.run&&RUN?`${runLabel()} · ยก ${G.round}`:'ยกที่ '+G.round,W/2,76);
 }
 function ultTitle(){
   const U=G.ult,t=U.t,f=U.f;if(t<18||t>106)return;
@@ -4957,6 +4989,42 @@ async function saveBracket(R,title,sub,btn,cur){
   if(btn){const t=btn.textContent;btn.textContent='บันทึกแล้ว ✓';setTimeout(()=>btn.textContent=t,1600)}}
 function renderBracket(){if(!TN)return;document.getElementById('bracket').innerHTML=bracketSVG(TN.rounds,TN.r<TN.rounds.length?{r:TN.r,m:TN.m}:null);
   document.getElementById('bkTitle').textContent=TN.r<TN.rounds.length?`แผนผังทัวร์นาเมนต์ ${TN.size} คน · ${tnLabel()}`:`แผนผังทัวร์นาเมนต์ ${TN.size} คน · จบการแข่งขัน`}
+</script>
+<script>/* js/engine/run.js */
+/* ศึกสติ๊กแมน · run: เส้นทางนักดาบ (โหมดหลัก, docs/design.md section 2)
+   เลือกนักดาบหนึ่งตัว ไล่สู้ 12 ด่าน ศัตรูสุ่มไม่ซ้ำในรอบ บอสทุก 4 ด่าน (4, 8, 12) แพ้แล้วจบรอบ ผู้เล่นดูอย่างเดียว
+   ขั้นนี้: โครงรอบ หน้าระหว่างด่าน (แถบความคืบหน้า ศัตรูถัดไป) และสถิติต่อตัว
+   ยังไม่มี: ตัวเลือก 1 จาก 3 ค่าพลังของบอส เงิน ปลดล็อก (ขั้นถัดไป) */
+let RUN=null;
+const RUN_N=12,RUN_BOSS=4;
+const runBoss=i=>(i+1)%RUN_BOSS===0; // i = stage index from 0: stages 4, 8 and 12 are bosses
+function runRecords(){try{return JSON.parse(localStorage.getItem('sd-run')||'{}')}catch(e){return{}}}
+function runSave(n,clear){const r=runRecords(),k=ROSTER[RUN.hero].name,o=r[k]||{best:0,clears:0};o.best=Math.max(o.best,n);if(clear)o.clears++;r[k]=o;try{localStorage.setItem('sd-run',JSON.stringify(r))}catch(e){}return o}
+function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0};picks=[hero,RUN.queue[0]];newMatch()}
+const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<RUN_N&&runBoss(RUN.idx)?' · บอส':''}`;
+function runResult(w){
+  const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
+  if(w===h){RUN.idx++;
+    if(RUN.idx>=RUN_N){G.phase='runend';RUN.clear=true;const rec=runSave(RUN.idx,true);
+      G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`};
+      addLog(`🏆 <b style="color:${h.col}">${h.name}</b> พิชิตเส้นทางนักดาบ! (พิชิตมาแล้ว ${rec.clears} ครั้ง)`);setReady('','เล่นอีกรอบ')}
+    else{G.phase='runnext';const n=RUN.queue[RUN.idx];
+      G.win={f:h,title:`ผ่านด่าน ${RUN.idx}/${RUN_N}`,sub:`ด่านต่อไป: ${ROSTER[n].name}${runBoss(RUN.idx)?' · บอส':''}`};setReady('','ไปต่อ');
+      addLog(`ด่าน ${RUN.idx}/${RUN_N} — <b style="color:${h.col}">${h.name}</b> ล้ม <b style="color:${o.col}">${o.name}</b> ได้`)}
+  }else{G.phase='runend';const rec=runSave(RUN.idx,false);
+    G.win={f:o,title:'ผู้ชนะ',sub:`${h.name} ไปได้ ${RUN.idx} จาก ${RUN_N} ด่าน · สถิติดีสุด ${rec.best}`};
+    addLog(`<b style="color:${h.col}">${h.name}</b> แพ้ให้ <b style="color:${o.col}">${o.name}</b> ที่ด่าน ${RUN.idx+1} · ไปได้ ${RUN.idx} ด่าน (สถิติดีสุด ${rec.best})`);setReady('','ลองใหม่')}
+}
+/* หน้าระหว่างด่าน: VICTORY, แถบ 12 ด่าน (ผ่านแล้วสีทอง ด่านถัดไปมีวง บอสใหญ่กว่าและสีแดง), ศัตรูด่านถัดไป */
+function renderRoute(){
+  if(!RUN)return;const h=ROSTER[RUN.hero],n=ROSTER[RUN.queue[RUN.idx]],boss=runBoss(RUN.idx);
+  byId('rwSub').textContent=`ชนะด่าน ${RUN.idx} จาก ${RUN_N}`;
+  const dots=byId('rwDots');dots.setAttribute('aria-label',`ความคืบหน้า ผ่านแล้ว ${RUN.idx} จาก ${RUN_N} ด่าน`);
+  dots.innerHTML=Array.from({length:RUN_N},(_,i)=>`<span class="${[i<RUN.idx?'done':'',i===RUN.idx?'next':'',runBoss(i)?'boss':''].join(' ').trim()}"></span>`).join('');
+  byId('rwNext').innerHTML=`<small>ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''}</small><b style="color:${n.col}">${n.name}</b><span>${n.style}</span>`;
+  byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> ชนะมาแล้ว ${RUN.idx} ด่าน`;
+  byId('rwGo').textContent=`ไปด่าน ${RUN.idx+1}`;
+}
 </script>
 <script>/* js/fighters/dash.js */
 /* ศึกสติ๊กแมน · ชาดอัสดง (dash) — สายบุกดุดัน: ฟันรัวไม่หยุด แต่การ์ดหลวม */
@@ -6506,7 +6574,7 @@ defineFighter({id:21,key:'chrono',
    ไอคอนและคำอธิบายสกิล ระดับเสียง เต็มจอ การอัดคลิป และ game loop — ไม่มีตรรกะการต่อสู้ในไฟล์นี้ */
 const byId=id=>document.getElementById(id);
 /* ---------- screens: exactly one is shown at a time ---------- */
-const SCRS=['home','sel','fight','set','bk'];
+const SCRS=['home','sel','fight','set','bk','rw'];
 let SCR='home',setFrom='home';
 function showScr(k){
   closeSk();SCR=k;SCRS.forEach(s=>{byId(s).hidden=s!==k});
@@ -6526,8 +6594,8 @@ function renderCards(){}
 function betLine(){}
 
 /* ---------- หน้าแรก ---------- */
-const MODE_NAME={duel:'ดวลอิสระ',gauntlet:'ไล่ล้มทุกตัว',tourney:'ทัวร์นาเมนต์'};
-let MODE='duel';try{const m=localStorage.getItem('sd-mode');if(m==='gauntlet'||m==='tourney')MODE=m}catch(e){}
+const MODE_NAME={path:'เส้นทางนักดาบ',duel:'ดวลอิสระ',gauntlet:'ไล่ล้มทุกตัว',tourney:'ทัวร์นาเมนต์'};
+let MODE='duel';try{const m=localStorage.getItem('sd-mode');if(m==='path'||m==='gauntlet'||m==='tourney')MODE=m}catch(e){}
 const modeBtns=[...document.querySelectorAll('[data-mode]')];
 modeBtns.forEach(b=>b.addEventListener('click',()=>{MODE=b.dataset.mode;try{localStorage.setItem('sd-mode',MODE)}catch(e){}openSelect()}));
 function openHome(){
@@ -6567,7 +6635,7 @@ function renderInfo(){
   byId('infoMs').innerHTML=LABELS.map(([k,full,s,a,b])=>`<span title="${full}">${s}</span><span class="meter" role="img" aria-label="${full} ${pct(r,k,a,b)}%"><i style="width:${pct(r,k,a,b)}%;background:${r.col}"></i></span>`).join('');
 }
 function renderRoster(){
-  closeSk();const gt=MODE==='gauntlet',tn=MODE==='tourney',st=byId('start');
+  closeSk();const pth=MODE==='path',gt=MODE==='gauntlet'||pth,tn=MODE==='tourney',st=byId('start'); // gt: one hero (gauntlet or เส้นทางนักดาบ)
   const fc=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.ch:null; // keep keyboard focus on the card just pressed
   sel.dataset.mode=MODE;byId('selSub').textContent=MODE_NAME[MODE];
   if(tn&&!TNP.length)tnFill();
@@ -6590,10 +6658,11 @@ function renderRoster(){
   byId('s0l').textContent=gt?'ตัวเอก':'ฝั่งซ้าย';
   [0,1].forEach(i=>{const r=mk(i,picks[i]),el=byId('s'+i),b=document.querySelector(`[data-slot="${i}"]`);
     el.textContent=r.name;el.style.color=r.col;
-    if(gt&&i===1){el.textContent=`สุ่มทั้ง ${ROSTER.length-1} ตัว`;el.style.color='var(--mute)'}
+    if(gt&&i===1){el.textContent=pth?`สุ่ม ${RUN_N} ด่าน`:`สุ่มทั้ง ${ROSTER.length-1} ตัว`;el.style.color='var(--mute)'}
     b.disabled=gt&&i===1;b.classList.toggle('act',gt?i===0:slot===i);b.setAttribute('aria-pressed',String(gt?i===0:slot===i))});
   renderInfo();
-  if(gt){const rec=gtRecords()[ROSTER[picks[0]].name];byId('hint').textContent=`แตะเลือกตัวเอก 1 ตัว แล้วสู้กับทุกตัวที่เหลือแบบสุ่มลำดับ ชนะ 2 ใน 3 ยก แพ้เมื่อไรจบ ล้มครบคือเคลียร์`+(rec?` · สถิติ ${ROSTER[picks[0]].name}: ดีสุด ${rec.best} ตัว, เคลียร์ ${rec.clears} ครั้ง`:'')}
+  if(pth){const rec=runRecords()[ROSTER[picks[0]].name];byId('hint').textContent=`แตะเลือกนักดาบ 1 ตัว แล้วไล่สู้ ${RUN_N} ด่าน ศัตรูสุ่มไม่ซ้ำ บอสทุก ${RUN_BOSS} ด่าน ชนะ 2 ใน 3 ยก แพ้เมื่อไหร่จบรอบ`+(rec?` · สถิติดีสุด ${rec.best}/${RUN_N}${rec.clears?` · พิชิต ${rec.clears} ครั้ง`:''}`:'')}
+  else if(gt){const rec=gtRecords()[ROSTER[picks[0]].name];byId('hint').textContent=`แตะเลือกตัวเอก 1 ตัว แล้วสู้กับทุกตัวที่เหลือแบบสุ่มลำดับ ชนะ 2 ใน 3 ยก แพ้เมื่อไรจบ ล้มครบคือเคลียร์`+(rec?` · สถิติ ${ROSTER[picks[0]].name}: ดีสุด ${rec.best} ตัว, เคลียร์ ${rec.clears} ครั้ง`:'')}
   else byId('hint').textContent=`แตะนักดาบเพื่อวางไว้ฝั่ง${slot?'ขวา':'ซ้าย'} · เลือกตัวเดียวกันทั้งสองฝั่งก็ได้ (ร่างแฝดจะเปลี่ยนสี)`;
 }
 function drawPortrait(c,f){
@@ -6614,8 +6683,8 @@ function openSelect(){
 }
 function startMatch(){
   if(MODE==='tourney'&&TNP.length!==TNS)return;
-  GT=null;TN=null;document.body.classList.remove('gt','tn');showScr('fight');
-  if(MODE==='gauntlet')gtStart(picks[0]);else if(MODE==='tourney')tnStart();else newMatch();
+  GT=null;TN=null;RUN=null;document.body.classList.remove('gt','tn');showScr('fight');
+  if(MODE==='path')runStart(picks[0]);else if(MODE==='gauntlet')gtStart(picks[0]);else if(MODE==='tourney')tnStart();else newMatch();
   syncAct();focusIn(byId('go'));
 }
 rosterEl.addEventListener('click',e=>{
@@ -6641,7 +6710,7 @@ hpBtns.forEach(b=>b.addEventListener('click',()=>{HPM=+b.dataset.hpm;try{localSt
 
 /* ---------- ต่อสู้: ปุ่มเริ่มสู้ / จบแมตช์ บนสนาม ไอคอนอัดคลิปและหยุดมุมขวาล่าง ---------- */
 const actEl=byId('act'),readyMsg=byId('readyMsg'),goBtn=byId('go'),newBtn=byId('new'),tnViewBtn=byId('tnView');
-const END=['over','gtend','gtnext','tnnext','tnend'];
+const END=['over','gtend','gtnext','tnnext','tnend','runnext','runend'];
 function setReady(t,b){readyMsg.textContent=t;goBtn.textContent=b;byId('bkGo').textContent=b}
 function syncAct(){ // the start / next-match buttons show only while the arena waits for the player
   const ph=G.phase,end=END.includes(ph),show=SCR==='fight'&&(ph==='ready'||end)&&byId('pm').hidden;
@@ -6649,12 +6718,17 @@ function syncAct(){ // the start / next-match buttons show only while the arena 
   if(show){actEl.classList.toggle('ready',!end);newBtn.hidden=!end;tnViewBtn.hidden=!(end&&G.tn&&TN)}
 }
 function goPress(){if(G.phase==='gtend'&&GT){gtStart(GT.hero);return}
+  if(G.phase==='runend'&&RUN){runStart(RUN.hero);return}
+  if(G.phase==='runnext'&&RUN){renderRoute();showScr('rw');focusIn(byId('rwGo'));return} // between stages: the route screen, then the next stage
   if(G.phase==='tnend'){openSelect();return} // จัดทัวร์ใหม่: back to the draw
   if(G.phase==='tnnext'&&TN){const M=tnCur();picks=[M.a,M.b];newMatch();renderBracket();return}
   if(G.phase==='over'){newMatch();return} // สู้ต่อ: set up the next match, then wait for เริ่มสู้
   if(G.phase==='gtnext'&&GT){picks=[GT.hero,GT.queue[GT.idx]];newMatch();return}
   if(G.phase!=='ready')return;if(REC&&REC.armed)recStart();G.phase='intro';G.pt=0;G.locked=true;if(paused)closePause()}
 goBtn.addEventListener('click',goPress);
+/* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
+byId('rwGo').addEventListener('click',()=>{if(!RUN)return;picks=[RUN.hero,RUN.queue[RUN.idx]];newMatch();showScr('fight');focusIn(goBtn)});
+byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
 newBtn.addEventListener('click',openSelect);
 tnViewBtn.addEventListener('click',()=>{renderBracket();showScr('bk');focusIn(byId('bkGo'))});
 /* ---------- ตารางทัวร์นาเมนต์ (between matches): the one place to save the bracket as a picture ---------- */
@@ -6670,6 +6744,7 @@ const showSpeed=()=>spBtns.forEach(b=>{const on=+b.dataset.sp===speed;b.classLis
 spBtns.forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;showSpeed()}));
 function pmLine(){
   const rd=G.round?` · ยก ${G.round}`:'';
+  if(G.run&&RUN)return `เส้นทางนักดาบ · ${runLabel()}${rd}`;
   if(G.gt&&GT)return `ไล่ล้มทุกตัว · ด่าน ${Math.min(GT.idx+1,GT.queue.length)} / ${GT.queue.length}${rd}`;
   if(G.tn&&TN)return `ทัวร์นาเมนต์ ${TN.size} คน`+(TN.r<TN.rounds.length?` · ${tnLabel()}`:'')+rd;
   return 'ดวลอิสระ'+rd;

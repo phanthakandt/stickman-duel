@@ -39,6 +39,7 @@ js/engine/ai.js          DODGE incoming tryDodge brain
 js/engine/physics.js     update() ของนักดาบต่อเฟรม step() ของทั้งสนาม เริ่ม/จบยก เวลาช้า (timeWarp)
 js/engine/draw.js        drawFighter (วาดเป็นชั้น) HUD ป้ายท่าไม้ตาย render()
 js/engine/tournament.js  โหมดไล่ล้มทุกตัวและทัวร์นาเมนต์
+js/engine/run.js         เส้นทางนักดาบ (โหมดหลัก): `RUN` 12 ด่าน บอสทุก 4 ด่าน แพ้แล้วจบรอบ หน้าระหว่างด่าน (`#rw`, renderRoute) สถิติใน localStorage `sd-run`
 js/fighters/<key>.js     หนึ่งตัวละครหนึ่งไฟล์ ชื่อไฟล์ = key ของท่าไม้ตาย โหลดตามลำดับ id
 js/engine/ui.js          หน้าจอทั้งหมด (หน้าแรก เลือกนักดาบ ต่อสู้ เมนูหยุด ตั้งค่า ตารางทัวร์) คำอธิบายสกิล ระดับเสียง เต็มจอ อัดคลิป game loop
 js/main.js               ตรวจว่า ROSTER ครบทุก id เริ่มเกม และห่อ strike/skillHit/ultHit ให้รู้ผู้ตี (HITBY) — ต้องโหลดเป็นไฟล์สุดท้าย
