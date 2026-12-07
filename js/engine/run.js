@@ -8,7 +8,7 @@ const RUN_N=12,RUN_BOSS=4;
 const runBoss=i=>(i+1)%RUN_BOSS===0; // i = stage index from 0: stages 4, 8 and 12 are bosses
 function runRecords(){try{return JSON.parse(localStorage.getItem('sd-run')||'{}')}catch(e){return{}}}
 function runSave(n,clear){const r=runRecords(),k=ROSTER[RUN.hero].name,o=r[k]||{best:0,clears:0};o.best=Math.max(o.best,n);if(clear)o.clears++;r[k]=o;try{localStorage.setItem('sd-run',JSON.stringify(r))}catch(e){}return o}
-function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0,picks:[],offer:null,sel:null};runStage()}
+function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0,picks:[],offer:null,sel:null}} // stage 1 starts after the starting card (renderRoute, runPicked)
 /* ---------- ตัวเลือก: [ชื่อ, หายาก, ใช้เวท, ได้, เสีย, ผลต่อค่า] (docs/design.md: ชุดเริ่มต้น 23 แบบ ไม่ใช้ความเร็วเดิน) ---------- */
 const RUN_OPTS=[
   ['คมดาบเหี้ยม',0,0,'ดาเมจฟัน +10%','เลือดสูงสุด −5',m=>{m.cut*=1.1;m.hpB-=5}],
@@ -72,7 +72,8 @@ function runResult(w){
 function renderRoute(){
   if(!RUN)return;const h=ROSTER[RUN.hero],n=ROSTER[RUN.queue[RUN.idx]],boss=runBoss(RUN.idx);
   if(!RUN.offer)RUN.offer=runDraw(RUN.hero,3);
-  byId('rwSub').textContent=`ชนะด่าน ${RUN.idx} จาก ${RUN_N}`;
+  const pre=RUN.idx===0; // before stage 1: a starting card, so the first fight is not a coin toss (ผู้ใช้ 7 ธ.ค.)
+  byId('rwH').textContent=pre?'READY':'VICTORY';byId('rwSub').textContent=pre?'การ์ดเริ่มต้น ก่อนลงสนามด่านแรก':`ชนะด่าน ${RUN.idx} จาก ${RUN_N}`;
   const dots=byId('rwDots');dots.setAttribute('aria-label',`ความคืบหน้า ผ่านแล้ว ${RUN.idx} จาก ${RUN_N} ด่าน`);
   dots.innerHTML=Array.from({length:RUN_N},(_,i)=>`<span class="${[i<RUN.idx?'done':'',i===RUN.idx?'next':'',runBoss(i)?'boss':''].join(' ').trim()}"></span>`).join('');
   byId('rwCards').innerHTML=RUN.offer.map((i,k)=>{const [t,rare,,gain,cost]=RUN_OPTS[i],on=RUN.sel===k;

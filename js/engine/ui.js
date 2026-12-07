@@ -6,7 +6,7 @@ const SCRS=['home','sel','fight','set','bk','rw'];
 let SCR='home',setFrom='home';
 function showScr(k){
   closeSk();SCR=k;SCRS.forEach(s=>{byId(s).hidden=s!==k});
-  selecting=k==='home'||k==='sel'||k==='set'&&setFrom==='home'; // while true the loop only animates the portraits
+  selecting=k==='home'||k==='sel'||k==='rw'||k==='set'&&setFrom==='home'; // while true the loop only animates the portraits (the arena holds still behind the route screen)
   document.body.classList.toggle('picking',selecting); // the music plays softer away from the arena
   syncAct();
 }
@@ -40,7 +40,8 @@ const sel=byId('sel'),rosterEl=byId('roster'),infoCv=byId('infoCv');
 infoCv.width=104*dpr;infoCv.height=130*dpr;
 const pfs=ROSTER.map((r,i)=>Object.assign({},r,{id:i,x:0,y:GY,s:1,st:'idle',t:0,p:null}));
 let pcs=[],infoI=0,tnHint='';
-const picked=i=>MODE==='tourney'?TNP.includes(i):MODE==='gauntlet'?picks[0]===i:picks.includes(i);
+const oneHero=()=>MODE==='gauntlet'||MODE==='path'; // modes with a single hero: a tap swaps the hero, there is no second slot
+const picked=i=>MODE==='tourney'?TNP.includes(i):oneHero()?picks[0]===i:picks.includes(i);
 /* skill descriptions: a popup next to the skill's row */
 const MANA_TXT=['สกิล 1 · ใช้มานา 1 ช่อง','สกิล 2 · ใช้มานา 2 ช่อง','ท่าไม้ตาย · มานาเต็มและเลือดต่ำกว่า 40% · คูลดาวน์ 40 วิ'];
 const skpop=document.createElement('div');skpop.id='skpop';skpop.hidden=true;skpop.setAttribute('role','dialog');skpop.setAttribute('aria-live','polite');
@@ -112,14 +113,14 @@ function openSelect(){
 function startMatch(){
   if(MODE==='tourney'&&TNP.length!==TNS)return;
   GT=null;TN=null;RUN=null;document.body.classList.remove('gt','tn');showScr('fight');
-  if(MODE==='path')runStart(picks[0]);else if(MODE==='gauntlet')gtStart(picks[0]);else if(MODE==='tourney')tnStart();else newMatch();
+  if(MODE==='path'){runBegin(picks[0]);return}if(MODE==='gauntlet')gtStart(picks[0]);else if(MODE==='tourney')tnStart();else newMatch();
   syncAct();focusIn(byId('go'));
 }
 rosterEl.addEventListener('click',e=>{
   const b=e.target.closest('[data-ch]');if(!b)return;const i=+b.dataset.ch;
   if(MODE==='tourney'){const k=TNP.indexOf(i);if(k>=0)TNP.splice(k,1);else if(TNP.length<TNS)TNP.push(i);else tnHint=`ครบ ${TNS} คนแล้ว แตะคนที่เลือกไว้เพื่อเอาออกก่อน`;renderRoster();return}
   infoI=i;
-  if(MODE==='gauntlet'){picks[0]=i;renderRoster();return}
+  if(oneHero()){picks[0]=i;renderRoster();return}
   picks[slot]=i;slot=1-slot;renderRoster();
 });
 byId('info').addEventListener('click',e=>{const sk=e.target.closest('[data-sk]');if(sk)openSk(sk)});
@@ -129,7 +130,7 @@ document.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',(
 byId('tnRnd').addEventListener('click',()=>{TNP=[];tnFill();renderRoster()});
 document.querySelectorAll('[data-tns]').forEach(b=>b.addEventListener('click',()=>{TNS=+b.dataset.tns;try{localStorage.setItem('sd-tns',TNS)}catch(e){}tnFill();renderRoster()}));
 byId('rnd').addEventListener('click',()=>{if(MODE==='tourney'){shuffle(TNP);renderRoster();return}
-  const a=RI(0,ROSTER.length-1);let b=RI(0,ROSTER.length-2);if(b>=a)b++;picks=MODE==='gauntlet'?[a,picks[1]]:[a,b];infoI=a;renderRoster();
+  const a=RI(0,ROSTER.length-1);let b=RI(0,ROSTER.length-2);if(b>=a)b++;picks=oneHero()?[a,picks[1]]:[a,b];infoI=a;renderRoster();
 });
 byId('start').addEventListener('click',startMatch);
 const hpBtns=[...document.querySelectorAll('[data-hpm]')];
@@ -146,7 +147,7 @@ function syncAct(){ // the start / next-match buttons show only while the arena 
   if(show){actEl.classList.toggle('ready',!end);newBtn.hidden=!end;tnViewBtn.hidden=!(end&&G.tn&&TN)}
 }
 function goPress(){if(G.phase==='gtend'&&GT){gtStart(GT.hero);return}
-  if(G.phase==='runend'&&RUN){runStart(RUN.hero);return}
+  if(G.phase==='runend'&&RUN){runBegin(RUN.hero);return}
   if(G.phase==='runnext'&&RUN){renderRoute();showScr('rw');focusIn(byId('rwGo'));return} // between stages: the route screen, then the next stage
   if(G.phase==='tnend'){openSelect();return} // จัดทัวร์ใหม่: back to the draw
   if(G.phase==='tnnext'&&TN){const M=tnCur();picks=[M.a,M.b];newMatch();renderBracket();return}
@@ -158,6 +159,7 @@ goBtn.addEventListener('click',goPress);
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
 byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
+function runBegin(hero){runStart(hero);renderRoute();showScr('rw');focusIn(byId('rwCards').querySelector('[data-opt]'))} // a run opens on the route screen: a starting card before stage 1
 newBtn.addEventListener('click',openSelect);
 tnViewBtn.addEventListener('click',()=>{renderBracket();showScr('bk');focusIn(byId('bkGo'))});
 /* ---------- ตารางทัวร์นาเมนต์ (between matches): the one place to save the bracket as a picture ---------- */
