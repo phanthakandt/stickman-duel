@@ -4,9 +4,11 @@ function crack(f,x,y,sc){const rays=Array.from({length:11},(_,i)=>{const a=i/11*
   return{t:0,life:36,upd(){this.t++;if(this.t===24){sfx('glass');for(let i=0;i<26;i++){const a=R(0,6.28),v=R(2,7);parts.push({x:x+Math.cos(a)*R(5,40)*sc,y:y+Math.sin(a)*R(5,40)*sc,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:RI(16,30),col:Math.random()<.6?'#ffffff':f.col,r:R(1.5,3),sp:1})}}if(this.t>=this.life)this.dead=1},
   draw(){const g=Math.min(1,this.t/4),a=Math.min(1,(this.life-this.t)/12);ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;
     const hole=ctx.createRadialGradient(0,0,2,0,0,40*sc);hole.addColorStop(0,'#05030fcc');hole.addColorStop(1,'#05030f00');ctx.fillStyle=hole;ctx.beginPath();ctx.arc(0,0,40*sc,0,7);ctx.fill();
-    ctx.lineJoin='round';ctx.shadowColor=f.col;ctx.shadowBlur=12;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.8;
-    rays.forEach(p=>{ctx.beginPath();const n=Math.max(1,Math.round((p.length-1)*g));ctx.moveTo(0,0);for(let k=1;k<=n;k++)ctx.lineTo(p[k][0],p[k][1]);ctx.stroke()});
-    ctx.lineWidth=1.2;ctx.strokeStyle=f.col;[2,3].forEach(k=>{if(g<1)return;ctx.beginPath();rays.forEach((p,i)=>i?ctx.lineTo(p[k][0],p[k][1]):ctx.moveTo(p[k][0],p[k][1]));ctx.closePath();ctx.stroke()});
+    const lines=c=>{c.lineJoin='round';c.strokeStyle='#ffffff';c.lineWidth=1.8;
+      rays.forEach(p=>{c.beginPath();const n=Math.max(1,Math.round((p.length-1)*g));c.moveTo(0,0);for(let k=1;k<=n;k++)c.lineTo(p[k][0],p[k][1]);c.stroke()});
+      c.lineWidth=1.2;c.strokeStyle=f.col;[2,3].forEach(k=>{if(g<1)return;c.beginPath();rays.forEach((p,i)=>i?c.lineTo(p[k][0],p[k][1]):c.moveTo(p[k][0],p[k][1]));c.closePath();c.stroke()})};
+    const e=90*sc; // the glow at low resolution (lowGlow), then the sharp lines; without it, shadowBlur as before
+    if(lowGlow(-e,-e,e,e,12,f.col,lines))lines(ctx);else{ctx.shadowColor=f.col;ctx.shadowBlur=12;lines(ctx)}
     ctx.restore()}}}
 function voidGate(f,o,x){let held=false,out=false,dir=1;const ry=100;
   return{t:0,upd(){const t=++this.t;
@@ -22,7 +24,8 @@ function voidGate(f,o,x){let held=false,out=false,dir=1;const ry=100;
       const k=t<18?t/18:op;if(k<=0)return;const cy=GY-90,rx=48*k,yy=ry*k;ctx.save();
       ctx.beginPath();ctx.ellipse(x,cy,rx,yy,0,0,7);const g=ctx.createRadialGradient(x,cy,4,x,cy,yy);g.addColorStop(0,'#000000');g.addColorStop(.6,'#120a33');g.addColorStop(1,f.col+'aa');ctx.fillStyle=g;ctx.fill();
       ctx.save();ctx.clip();for(let i=0;i<14;i++){const a=G.f*.03+i*2.4,r=(i*7%yy);ctx.fillStyle='#fff';ctx.globalAlpha=.6+.4*Math.sin(G.f*.2+i);ctx.fillRect(x+Math.cos(a)*r*.4,cy+Math.sin(a)*r,1.6,1.6)}ctx.restore();
-      ctx.shadowColor=f.col;ctx.shadowBlur=18;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;ctx.stroke();ctx.restore()}}}
+      if(lowGlow(x-rx-2,cy-yy-2,x+rx+2,cy+yy+2,18,f.col,c=>{c.beginPath();c.ellipse(x,cy,rx,yy,0,0,7);c.strokeStyle=f.col;c.lineWidth=3;c.stroke()})){ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.stroke()}
+      else{ctx.shadowColor=f.col;ctx.shadowBlur=18;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.stroke()}ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;ctx.stroke();ctx.restore()}}}
 function rift(f,o){const cx=o.x,cy=o.y-100,a=f.s>0?.55:Math.PI-.55,L=560,N=18,ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux;
   const C=Array.from({length:N+1},(_,i)=>{const u=i/N,j=i&&i<N?R(-14,14):0;return[cx+ux*(u-.5)*L+nx*j,cy+uy*(u-.5)*L+ny*j,u]});
   const stars=Array.from({length:90},()=>[cx+R(-L/2,L/2),cy+R(-L*.35,L*.35),R(.6,2.2),R(0,6)]);
@@ -30,11 +33,13 @@ function rift(f,o){const cx=o.x,cy=o.y-100,a=f.s>0?.55:Math.PI-.55,L=560,N=18,ux
   return{t:0,life:150,upd(){this.t++;if(this.t%2===0&&this.t<this.life-25){const c=C[RI(2,N-2)];parts.push({x:c[0],y:c[1],vx:R(-2,2),vy:R(-2,2),life:RI(20,40),col:Math.random()<.5?'#ffffff':f.col,r:R(1,2.4),fl:1})}if(this.t>=this.life)this.dead=1},
     draw(){const t=this.t,op=Math.min(1,t/14)*Math.min(1,(this.life-t)/25),W2=70*op;if(op<=0)return;
       const w=u=>Math.pow(Math.sin(Math.PI*u),.8)*W2;ctx.save();
-      ctx.beginPath();C.forEach(([x,y,u],i)=>{const px=x+nx*w(u),py=y+ny*w(u);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});for(let i=N;i>=0;i--){const [x,y,u]=C[i];ctx.lineTo(x-nx*w(u),y-ny*w(u))}ctx.closePath();
+      const edge=c=>{c.beginPath();C.forEach(([x,y,u],i)=>{const px=x+nx*w(u),py=y+ny*w(u);i?c.lineTo(px,py):c.moveTo(px,py)});for(let i=N;i>=0;i--){const [x,y,u]=C[i];c.lineTo(x-nx*w(u),y-ny*w(u))}c.closePath()};edge(ctx);
       ctx.save();ctx.clip();const bg=ctx.createLinearGradient(cx-L/2,cy,cx+L/2,cy);bg.addColorStop(0,'#05030f');bg.addColorStop(.5,'#160a3a');bg.addColorStop(1,'#05030f');ctx.fillStyle=bg;ctx.fillRect(cx-L,cy-L,L*2,L*2);
       [[cx-80,cy-20,f.col],[cx+90,cy+30,'#ff4fd8']].forEach(([x,y,c])=>{const g=ctx.createRadialGradient(x,y,4,x,y,150);g.addColorStop(0,c+'77');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.fillRect(x-150,y-150,300,300)});
       stars.forEach(([x,y,r,ph])=>{ctx.globalAlpha=.5+.5*Math.sin(G.f*.15+ph);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,r,r)});ctx.restore();
-      ctx.lineJoin='round';ctx.shadowColor=f.col;ctx.shadowBlur=26;ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.stroke();
+      ctx.lineJoin='round';let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;C.forEach(([x,y])=>{bx0=Math.min(bx0,x);by0=Math.min(by0,y);bx1=Math.max(bx1,x);by1=Math.max(by1,y)});const wm=W2+4;
+      if(lowGlow(bx0-wm,by0-wm,bx1+wm,by1+wm,26,f.col,c=>{c.lineJoin='round';edge(c);c.strokeStyle=f.col;c.lineWidth=4;c.stroke()})){ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.stroke()}
+      else{ctx.shadowColor=f.col;ctx.shadowBlur=26;ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.stroke()}ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.stroke();
       ctx.globalAlpha=op;ctx.strokeStyle='#ffffffcc';ctx.lineWidth=1.2;br.forEach(b=>{const [x,y,u]=C[b.i],sd=Math.sign((b.pts[0][0]-x)*nx+(b.pts[0][1]-y)*ny)||1;ctx.beginPath();ctx.moveTo(x+nx*w(u)*sd,y+ny*w(u)*sd);b.pts.forEach(([px,py])=>ctx.lineTo(px+nx*w(u)*sd,py+ny*w(u)*sd));ctx.stroke()});
       ctx.restore()}}}
 defineFighter({id:14,key:'void',
