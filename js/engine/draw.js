@@ -24,9 +24,19 @@ ACC.band={back(D){const {s,hx,hy,wv}=D;
 // the blade's glow and the eye as pictures drawn once (IMG, plain 2D drawImage): both redrew a shadowBlur glow every frame
 // for both fighters all match long. The glow strength is rounded to steps of 2 (about 20 blade pictures per colour, kept
 // under IMG's memory cap).
+// a katana blade as a filled shape along the curve p0 → (cx,cy) → p1: the edge on the outer (convex) side, tapering a little,
+// and a pointed tip (kissaki, the last `kiss` units): the edge rounds up and the back drops to meet it on the centre line at p1
+function bladeShape(c,x0,y0,cx,cy,x1,y1,hw,kiss){
+  const ex=x1-x0,ey=y1-y0,len=Math.hypot(ex,ey)||1,sd=(ex*(cy-y0)-ey*(cx-x0))>0?1:-1,uk=Math.max(0,1-kiss/len),E=[],B=[];
+  for(let i=0;i<=14;i++){const u=i<8?i/8*uk:uk+(1-uk)*(i-7)/7,v=1-u;
+    const px=v*v*x0+2*u*v*cx+u*u*x1,py=v*v*y0+2*u*v*cy+u*u*y1,tx=v*(cx-x0)+u*(x1-cx),ty=v*(cy-y0)+u*(y1-cy),tl=Math.hypot(tx,ty)||1;
+    const nx=-ty/tl*sd,ny=tx/tl*sd,w=hw*(1-.2*u),t=u>uk?(u-uk)/(1-uk):0,we=w*Math.sqrt(Math.max(0,1-t*t)),wb=w*(1-t*t);
+    E.push(px+nx*we,py+ny*we);B.push(px-nx*wb,py-ny*wb)}
+  c.beginPath();c.moveTo(E[0],E[1]);for(let i=2;i<E.length;i+=2)c.lineTo(E[i],E[i+1]);
+  for(let i=B.length-4;i>=0;i-=2)c.lineTo(B[i],B[i+1]);c.closePath()}
 function bladeTex(lw,q,col){const g=q*.7,m=g*2.2,L=BLADE-7;
-  return IMG.get('blade|'+lw+'|'+q+'|'+col,L+lw+2*m,8+lw+2*m,c=>{c.shadowColor=col;c.shadowBlur=g*2;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';
-    c.beginPath();c.moveTo(-L/2,0);c.quadraticCurveTo(52-7-L/2,4,L/2,0);c.stroke()});
+  return IMG.get('blade|'+lw+'|'+q+'|'+col,L+lw+2*m,8+lw+2*m,c=>{c.shadowColor=col;c.shadowBlur=g*2;c.fillStyle=col;
+    bladeShape(c,-L/2,0,52-7-L/2,4,L/2,0,lw/2,12);c.fill()});
 }
 function eyeTex(ko,col){const g=8*.7,m=g*2.2,w=ko?6:7,h=ko?1.5:2.5;
   return IMG.get('eye|'+(ko?1:0)+'|'+col,w+2*m,h+2*m,c=>{c.shadowColor=col;c.shadowBlur=g*4;c.fillStyle=col;c.fillRect(-w/2,-h/2,w,h)},4);
@@ -78,15 +88,14 @@ function drawFighter(f){
   ctx.strokeStyle=f.col;ctx.lineWidth=1.5;ctx.stroke();
   const charge=f.st==='special'&&f.t<22,pulse=.75+Math.sin(G.f*.15+f.id)*.25;
   const bb=charge?12+f.t*1.2:active(f)?28:16*pulse;
-  ctx.beginPath();ctx.moveTo(...at(7));ctx.quadraticCurveTo(...at(52,4*s),...tip);
+  const q0=at(7),q1=at(52,4*s),bl=(c,hw)=>bladeShape(c,q0[0],q0[1],q1[0],q1[1],tip[0],tip[1],hw,12);
   if(IMG_ON){const lw=charge?8:6,q=Math.round(bb/2)*2,cd=(7+BLADE)/2; // the blade's glow: a picture in the sword's own frame (along, across)
     IMG.putM(bladeTex(lw,q,f.col),dv[0],dv[1],s*nv[0],s*nv[1],g[0]+dv[0]*cd,g[1]+dv[1]*cd,1)}
-  else{ctx.shadowColor=f.col;ctx.shadowBlur=bb;ctx.strokeStyle=f.col;ctx.lineWidth=charge?8:6;ctx.stroke()}
-  ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.stroke();
-  if(f.st==='ultpose'&&G.ult){const T=G.ult.t;ctx.save();ctx.globalCompositeOperation='lighter';
-    const bl=c=>{c.beginPath();c.moveTo(...at(7));c.quadraticCurveTo(...at(52,4*s),...tip)},q0=at(7),q1=at(52,4*s);ctx.strokeStyle=f.col;ctx.lineWidth=4;
-    if(!lowGlow(Math.min(q0[0],q1[0],tip[0])-2,Math.min(q0[1],q1[1],tip[1])-2,Math.max(q0[0],q1[0],tip[0])+2,Math.max(q0[1],q1[1],tip[1])+2,40,f.col,c=>{c.strokeStyle=f.col;c.lineWidth=4;bl(c);c.stroke()})){ctx.shadowColor=f.col;ctx.shadowBlur=40}
-    bl(ctx);ctx.stroke();ctx.shadowBlur=0;
+  else{ctx.shadowColor=f.col;ctx.shadowBlur=bb;ctx.fillStyle=f.col;bl(ctx,charge?4:3);ctx.fill()}
+  ctx.shadowBlur=0;ctx.fillStyle='#fff';bl(ctx,1.1);ctx.fill();
+  if(f.st==='ultpose'&&G.ult){const T=G.ult.t;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=f.col;
+    if(!lowGlow(Math.min(q0[0],q1[0],tip[0])-2,Math.min(q0[1],q1[1],tip[1])-2,Math.max(q0[0],q1[0],tip[0])+2,Math.max(q0[1],q1[1],tip[1])+2,40,f.col,c=>{c.fillStyle=f.col;bl(c,2);c.fill()})){ctx.shadowColor=f.col;ctx.shadowBlur=40}
+    bl(ctx,2);ctx.fill();ctx.shadowBlur=0;
     for(let k=0;k<3;k++){const u=(T*.028+k/3)%1,q=at(7+u*(BLADE-7)),rr=10+8*Math.sin(u*Math.PI);
       const gr=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);gr.addColorStop(0,'#fff');gr.addColorStop(.35,f.col);gr.addColorStop(1,f.col+'00');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q[0],q[1],rr,0,7);ctx.fill()}
     ctx.restore()}
@@ -205,8 +214,9 @@ function drawKatana(x,y,len,ang,col,dark,k){ // a big katana: wrapped grip, oval
   ctx.strokeStyle='#000';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(-gl,0);ctx.lineTo(0,0);ctx.stroke();
   ctx.strokeStyle=dark;ctx.lineWidth=5;ctx.setLineDash([9,7]);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(4,0,7,22,0,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();
-  if(bl>2){ctx.shadowColor=col;ctx.shadowBlur=40;ctx.strokeStyle=col;ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(12,0);ctx.quadraticCurveTo(12+bl*.55,-bl*.025,12+bl,-bl*.06);ctx.stroke();
-    ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke()}
+  if(bl>2){const kb=Math.min(34,bl*.3),b=hw=>bladeShape(ctx,12,0,12+bl*.55,-bl*.025,12+bl,-bl*.06,hw,kb);
+    ctx.shadowColor=col;ctx.shadowBlur=40;ctx.fillStyle=col;b(7.5);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';b(2.5);ctx.fill()}
   ctx.restore()}
 function drawWin(){
   const w=G.win;if(!w)return;const t=G.pt,a=Math.min(1,t/24),k=ease(Math.max(0,(t-6)/30));
