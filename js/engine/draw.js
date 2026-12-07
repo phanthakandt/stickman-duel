@@ -84,7 +84,9 @@ function drawFighter(f){
   else{ctx.shadowColor=f.col;ctx.shadowBlur=bb;ctx.strokeStyle=f.col;ctx.lineWidth=charge?8:6;ctx.stroke()}
   ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.stroke();
   if(f.st==='ultpose'&&G.ult){const T=G.ult.t;ctx.save();ctx.globalCompositeOperation='lighter';
-    ctx.shadowColor=f.col;ctx.shadowBlur=40;ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(...at(7));ctx.quadraticCurveTo(...at(52,4*s),...tip);ctx.stroke();ctx.shadowBlur=0;
+    const bl=c=>{c.beginPath();c.moveTo(...at(7));c.quadraticCurveTo(...at(52,4*s),...tip)},q0=at(7),q1=at(52,4*s);ctx.strokeStyle=f.col;ctx.lineWidth=4;
+    if(!lowGlow(Math.min(q0[0],q1[0],tip[0])-2,Math.min(q0[1],q1[1],tip[1])-2,Math.max(q0[0],q1[0],tip[0])+2,Math.max(q0[1],q1[1],tip[1])+2,40,f.col,c=>{c.strokeStyle=f.col;c.lineWidth=4;bl(c);c.stroke()})){ctx.shadowColor=f.col;ctx.shadowBlur=40}
+    bl(ctx);ctx.stroke();ctx.shadowBlur=0;
     for(let k=0;k<3;k++){const u=(T*.028+k/3)%1,q=at(7+u*(BLADE-7)),rr=10+8*Math.sin(u*Math.PI);
       const gr=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);gr.addColorStop(0,'#fff');gr.addColorStop(.35,f.col);gr.addColorStop(1,f.col+'00');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q[0],q[1],rr,0,7);ctx.fill()}
     ctx.restore()}
@@ -105,14 +107,17 @@ function drawFighter(f){
   layer('drawFront',D); // in front of everything (a block of ice)
   ctx.restore();
 }
+const fxBox=(ps,m)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,y] of ps){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return [a-m,b-m,c+m,d+m]}; // box round points, m past them
 function drawFx(e){
   if(e.ty==='arc'){
     const rev=Math.min(1,(e.t+1)/e.sf),life=1-Math.max(0,e.t-e.sf)/12,N=22,out=[],inn=[];
     for(let i=0;i<=N;i++){const u=i/N*rev,a=e.a0+(e.a1-e.a0)*u,dx=Math.sin(a)*e.s,dy=Math.cos(a),w=(3+30*Math.pow(u/rev,1.7))*life*e.aw;
       out.push([e.x+dx*e.r,e.y+dy*e.r]);inn.push([e.x+dx*(e.r-w),e.y+dy*(e.r-w)])}
     ctx.save();ctx.globalCompositeOperation='lighter';
-    ctx.globalAlpha=.85*life;ctx.fillStyle=e.col;ctx.shadowColor=e.col;ctx.shadowBlur=24;
-    ctx.beginPath();ctx.moveTo(...out[0]);out.forEach(q=>ctx.lineTo(...q));inn.reverse().forEach(q=>ctx.lineTo(...q));ctx.fill();
+    ctx.globalAlpha=.85*life;ctx.fillStyle=e.col;inn.reverse();
+    const poly=c=>{c.beginPath();c.moveTo(...out[0]);out.forEach(q=>c.lineTo(...q));inn.forEach(q=>c.lineTo(...q))};
+    if(lowGlow(...fxBox(out.concat(inn),1),24,e.col,c=>{c.fillStyle=e.col;poly(c);c.fill()}))poly(ctx),ctx.fill();
+    else{ctx.shadowColor=e.col;ctx.shadowBlur=24;poly(ctx);ctx.fill()}
     ctx.shadowBlur=0;ctx.globalAlpha=life;ctx.strokeStyle='#fff';ctx.lineWidth=2.5*life+.5;
     ctx.beginPath();out.slice(Math.floor(N*.25)).forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.stroke();
     ctx.restore();
@@ -122,7 +127,8 @@ function drawFx(e){
     for(let i=1;i<n;i++){const u=i/n,o=R(-20,20)*w*(1-Math.abs(u-.5));pts.push([x0+(x1-x0)*u+nx*o,y0+(y1-y0)*u+ny*o])}pts.push([x1,y1]);
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,a*1.6);ctx.lineJoin='round';
     const path=()=>{ctx.beginPath();ctx.moveTo(...pts[0]);pts.forEach(q=>ctx.lineTo(...q))};
-    ctx.shadowColor=e.col;ctx.shadowBlur=30;path();ctx.strokeStyle=e.col;ctx.lineWidth=7*w*a+2;ctx.stroke();
+    if(lowGlow(...fxBox(pts,7*w*a+2),30,e.col,c=>{c.lineJoin='round';c.beginPath();c.moveTo(...pts[0]);pts.forEach(q=>c.lineTo(...q));c.strokeStyle=e.col;c.lineWidth=7*w*a+2;c.stroke()})){path();ctx.strokeStyle=e.col;ctx.lineWidth=7*w*a+2;ctx.stroke()}
+    else{ctx.shadowColor=e.col;ctx.shadowBlur=30;path();ctx.strokeStyle=e.col;ctx.lineWidth=7*w*a+2;ctx.stroke()}
     ctx.shadowBlur=0;path();ctx.strokeStyle='#fff';ctx.lineWidth=2.6*w*a+1;ctx.stroke();
     ctx.strokeStyle=e.col;ctx.lineWidth=1.5*w;
     for(let k=0;k<3;k++){let q=pts[RI(3,n-3)];ctx.beginPath();ctx.moveTo(...q);for(let j=0;j<4;j++){q=[q[0]+R(-18,18)*w+nx*R(-10,10),q[1]+R(4,16)*(e.ty==='bolt'?1:R(-1,1))];ctx.lineTo(...q)}ctx.stroke()}
@@ -130,7 +136,10 @@ function drawFx(e){
     ctx.restore();
   }else if(e.ty==='ring'){
     const u=e.t/e.life,rx=(e.big?30:12)+u*(e.big?420:190),a=1-u;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;
-    ctx.shadowColor=e.col;ctx.shadowBlur=16;ctx.strokeStyle=e.col;ctx.lineWidth=(e.big?6:3)*a+1;ctx.beginPath();ctx.ellipse(e.x,e.y,rx,rx*.22,0,0,7);ctx.stroke();
+    const lw=(e.big?6:3)*a+1,el=c=>{c.beginPath();c.ellipse(e.x,e.y,rx,rx*.22,0,0,7)}; // the white line kept the colour's glow too
+    if(lowGlow(e.x-rx-lw,e.y-rx*.22-lw,e.x+rx+lw,e.y+rx*.22+lw,16,e.col,c=>{el(c);c.strokeStyle='#fff';c.lineWidth=lw;c.stroke();c.lineWidth=1;c.stroke()})){
+      el(ctx);ctx.strokeStyle=e.col;ctx.lineWidth=lw;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.restore();return}
+    ctx.shadowColor=e.col;ctx.shadowBlur=16;ctx.strokeStyle=e.col;ctx.lineWidth=lw;el(ctx);ctx.stroke();
     ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.restore();
   }else if(e.ty==='flash'){
     const u=e.t/e.life;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -141,8 +150,9 @@ function drawFx(e){
     ctx.restore();
   }else{
     const l=90*(1-e.t/14)+20,w=6*(1-e.t/14);ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);
-    ctx.shadowColor=e.col;ctx.shadowBlur=16;ctx.fillStyle='#fff';
-    ctx.beginPath();ctx.moveTo(-l,0);ctx.quadraticCurveTo(0,-w,l,0);ctx.quadraticCurveTo(0,w,-l,0);ctx.fill();ctx.restore();
+    const sh=c=>{c.beginPath();c.moveTo(-l,0);c.quadraticCurveTo(0,-w,l,0);c.quadraticCurveTo(0,w,-l,0)};ctx.fillStyle='#fff';
+    if(!lowGlow(-l,-w,l,w,16,e.col,c=>{c.fillStyle='#fff';sh(c);c.fill()})){ctx.shadowColor=e.col;ctx.shadowBlur=16}
+    sh(ctx);ctx.fill();ctx.restore();
   }
 }
 function hud(){
@@ -240,8 +250,9 @@ function render(){
   CL.forEach(c=>{ctx.save();ctx.globalAlpha=.62+.08*Math.sin(G.f*.2+c.x);isMirror(c)?monoLayer(()=>drawFighter(c)):drawFighter(c);ctx.restore()}); // shadow clones, a little see-through
   projs.forEach(p=>{
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(Math.sign(p.vx),1);
-    ctx.shadowColor=p.o.col;ctx.shadowBlur=22;ctx.fillStyle=p.o.col;
-    ctx.beginPath();ctx.arc(-14,0,40,-1.15,1.15);ctx.arc(-30,0,36,1.05,-1.05,true);ctx.fill();
+    const wv=c=>{c.beginPath();c.arc(-14,0,40,-1.15,1.15);c.arc(-30,0,36,1.05,-1.05,true)};ctx.fillStyle=p.o.col;
+    if(!lowGlow(-66,-40,26,40,22,p.o.col,c=>{c.fillStyle=p.o.col;wv(c);c.fill()})){ctx.shadowColor=p.o.col;ctx.shadowBlur=22}
+    wv(ctx);ctx.fill();
     ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(-14,0,38,-.9,.9);ctx.stroke();
     ctx.restore();
   });

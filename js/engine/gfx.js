@@ -31,6 +31,32 @@ const IMG={m:new Map(),bytes:0,MAX:48e6,
   putM(im,a,b,c,d,e,f,alpha,add){if(alpha<=0)return;ctx.save();ctx.transform(a,b,c,d,e,f);
     ctx.globalAlpha*=alpha;if(add)ctx.globalCompositeOperation='lighter';ctx.drawImage(im.c,-im.w/2,-im.h/2,im.w,im.h);ctx.restore()},
 };
+/* lowGlow: the soft glow of a shape that changes every frame (rings, slash arcs, bolts), where no picture can be drawn once.
+   A shadowBlur costs in proportion to the pixels it covers, and a blur is smooth, so the glow alone is drawn on a small
+   scratch canvas (1/k of the size each way, k up to 4, keeping the blur at least 2 px there) and scaled back up onto ctx.
+   Same width as the old glow on every screen (shadowBlur is in device pixels, so is this). No WebGL, works in monoLayer.
+     if(lowGlow(x0,y0,x1,y1,blur,col,c=>{...})){ ...draw the sharp shape without shadow... } else { ...old way... }
+   (x0,y0)-(x1,y1): the shape's box in the current ctx units · shape(c): its fill/stroke calls on c (only their shadow is kept,
+   summed like 'lighter') · the glow lands with ctx's own globalAlpha and composite · false when IMG_ON is off */
+let LOWG=null;
+function lowGlow(x0,y0,x1,y1,blur,col,shape){
+  if(!IMG_ON)return false;
+  const m=ctx.getTransform(),cw=ctx.canvas.width,ch=ctx.canvas.height,e=blur*1.6; // the glow reaches about 1.5×blur device px past the shape
+  let ax=1e9,ay=1e9,bx=-1e9,by=-1e9;
+  for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f;ax=Math.min(ax,px);ay=Math.min(ay,py);bx=Math.max(bx,px);by=Math.max(by,py)}
+  ax=Math.max(0,Math.floor(ax-e));ay=Math.max(0,Math.floor(ay-e));bx=Math.min(cw,Math.ceil(bx+e));by=Math.min(ch,Math.ceil(by+e));if(bx<=ax||by<=ay)return true;
+  const k=Math.max(1,Math.min(4,Math.floor(blur/4))),w=Math.ceil((bx-ax)/k),h=Math.ceil((by-ay)/k),O=60000;
+  if(!LOWG)LOWG=document.createElement('canvas');
+  if(LOWG.width<w||LOWG.height<h){LOWG.width=Math.max(LOWG.width,w);LOWG.height=Math.max(LOWG.height,h)}
+  const c=LOWG.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.lineJoin='miter';c.lineCap='butt';c.clearRect(0,0,w+2,h+2);
+  // the shape itself is drawn far off to the left and only its shadow is moved into view
+  c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=blur/k;c.shadowOffsetX=O;c.shadowOffsetY=0;
+  c.setTransform(m.a/k,m.b/k,m.c/k,m.d/k,(m.e-ax)/k-O,(m.f-ay)/k);
+  shape(c);
+  c.shadowBlur=0;c.shadowOffsetX=0;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.shadowBlur=0;ctx.drawImage(LOWG,0,0,w,h,ax,ay,w*k,h*k);ctx.restore();
+  return true;
+}
 const GFX={ok:false,r:null,canvas:null,world:null,
   passes:null,             // [normal, add]: each is {c:Container, pool:[Sprite], n:used this frame}
   texs:{},BAKE:3,          // baked pictures by key; drawn at 3 px per game unit (sharp up to 1440p)

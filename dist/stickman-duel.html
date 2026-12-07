@@ -4105,6 +4105,32 @@ const IMG={m:new Map(),bytes:0,MAX:48e6,
   putM(im,a,b,c,d,e,f,alpha,add){if(alpha<=0)return;ctx.save();ctx.transform(a,b,c,d,e,f);
     ctx.globalAlpha*=alpha;if(add)ctx.globalCompositeOperation='lighter';ctx.drawImage(im.c,-im.w/2,-im.h/2,im.w,im.h);ctx.restore()},
 };
+/* lowGlow: the soft glow of a shape that changes every frame (rings, slash arcs, bolts), where no picture can be drawn once.
+   A shadowBlur costs in proportion to the pixels it covers, and a blur is smooth, so the glow alone is drawn on a small
+   scratch canvas (1/k of the size each way, k up to 4, keeping the blur at least 2 px there) and scaled back up onto ctx.
+   Same width as the old glow on every screen (shadowBlur is in device pixels, so is this). No WebGL, works in monoLayer.
+     if(lowGlow(x0,y0,x1,y1,blur,col,c=>{...})){ ...draw the sharp shape without shadow... } else { ...old way... }
+   (x0,y0)-(x1,y1): the shape's box in the current ctx units · shape(c): its fill/stroke calls on c (only their shadow is kept,
+   summed like 'lighter') · the glow lands with ctx's own globalAlpha and composite · false when IMG_ON is off */
+let LOWG=null;
+function lowGlow(x0,y0,x1,y1,blur,col,shape){
+  if(!IMG_ON)return false;
+  const m=ctx.getTransform(),cw=ctx.canvas.width,ch=ctx.canvas.height,e=blur*1.6; // the glow reaches about 1.5×blur device px past the shape
+  let ax=1e9,ay=1e9,bx=-1e9,by=-1e9;
+  for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f;ax=Math.min(ax,px);ay=Math.min(ay,py);bx=Math.max(bx,px);by=Math.max(by,py)}
+  ax=Math.max(0,Math.floor(ax-e));ay=Math.max(0,Math.floor(ay-e));bx=Math.min(cw,Math.ceil(bx+e));by=Math.min(ch,Math.ceil(by+e));if(bx<=ax||by<=ay)return true;
+  const k=Math.max(1,Math.min(4,Math.floor(blur/4))),w=Math.ceil((bx-ax)/k),h=Math.ceil((by-ay)/k),O=60000;
+  if(!LOWG)LOWG=document.createElement('canvas');
+  if(LOWG.width<w||LOWG.height<h){LOWG.width=Math.max(LOWG.width,w);LOWG.height=Math.max(LOWG.height,h)}
+  const c=LOWG.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.lineJoin='miter';c.lineCap='butt';c.clearRect(0,0,w+2,h+2);
+  // the shape itself is drawn far off to the left and only its shadow is moved into view
+  c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=blur/k;c.shadowOffsetX=O;c.shadowOffsetY=0;
+  c.setTransform(m.a/k,m.b/k,m.c/k,m.d/k,(m.e-ax)/k-O,(m.f-ay)/k);
+  shape(c);
+  c.shadowBlur=0;c.shadowOffsetX=0;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.shadowBlur=0;ctx.drawImage(LOWG,0,0,w,h,ax,ay,w*k,h*k);ctx.restore();
+  return true;
+}
 const GFX={ok:false,r:null,canvas:null,world:null,
   passes:null,             // [normal, add]: each is {c:Container, pool:[Sprite], n:used this frame}
   texs:{},BAKE:3,          // baked pictures by key; drawn at 3 px per game unit (sharp up to 1440p)
@@ -4638,7 +4664,9 @@ function drawFighter(f){
   else{ctx.shadowColor=f.col;ctx.shadowBlur=bb;ctx.strokeStyle=f.col;ctx.lineWidth=charge?8:6;ctx.stroke()}
   ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.stroke();
   if(f.st==='ultpose'&&G.ult){const T=G.ult.t;ctx.save();ctx.globalCompositeOperation='lighter';
-    ctx.shadowColor=f.col;ctx.shadowBlur=40;ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(...at(7));ctx.quadraticCurveTo(...at(52,4*s),...tip);ctx.stroke();ctx.shadowBlur=0;
+    const bl=c=>{c.beginPath();c.moveTo(...at(7));c.quadraticCurveTo(...at(52,4*s),...tip)},q0=at(7),q1=at(52,4*s);ctx.strokeStyle=f.col;ctx.lineWidth=4;
+    if(!lowGlow(Math.min(q0[0],q1[0],tip[0])-2,Math.min(q0[1],q1[1],tip[1])-2,Math.max(q0[0],q1[0],tip[0])+2,Math.max(q0[1],q1[1],tip[1])+2,40,f.col,c=>{c.strokeStyle=f.col;c.lineWidth=4;bl(c);c.stroke()})){ctx.shadowColor=f.col;ctx.shadowBlur=40}
+    bl(ctx);ctx.stroke();ctx.shadowBlur=0;
     for(let k=0;k<3;k++){const u=(T*.028+k/3)%1,q=at(7+u*(BLADE-7)),rr=10+8*Math.sin(u*Math.PI);
       const gr=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);gr.addColorStop(0,'#fff');gr.addColorStop(.35,f.col);gr.addColorStop(1,f.col+'00');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q[0],q[1],rr,0,7);ctx.fill()}
     ctx.restore()}
@@ -4659,14 +4687,17 @@ function drawFighter(f){
   layer('drawFront',D); // in front of everything (a block of ice)
   ctx.restore();
 }
+const fxBox=(ps,m)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,y] of ps){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return [a-m,b-m,c+m,d+m]}; // box round points, m past them
 function drawFx(e){
   if(e.ty==='arc'){
     const rev=Math.min(1,(e.t+1)/e.sf),life=1-Math.max(0,e.t-e.sf)/12,N=22,out=[],inn=[];
     for(let i=0;i<=N;i++){const u=i/N*rev,a=e.a0+(e.a1-e.a0)*u,dx=Math.sin(a)*e.s,dy=Math.cos(a),w=(3+30*Math.pow(u/rev,1.7))*life*e.aw;
       out.push([e.x+dx*e.r,e.y+dy*e.r]);inn.push([e.x+dx*(e.r-w),e.y+dy*(e.r-w)])}
     ctx.save();ctx.globalCompositeOperation='lighter';
-    ctx.globalAlpha=.85*life;ctx.fillStyle=e.col;ctx.shadowColor=e.col;ctx.shadowBlur=24;
-    ctx.beginPath();ctx.moveTo(...out[0]);out.forEach(q=>ctx.lineTo(...q));inn.reverse().forEach(q=>ctx.lineTo(...q));ctx.fill();
+    ctx.globalAlpha=.85*life;ctx.fillStyle=e.col;inn.reverse();
+    const poly=c=>{c.beginPath();c.moveTo(...out[0]);out.forEach(q=>c.lineTo(...q));inn.forEach(q=>c.lineTo(...q))};
+    if(lowGlow(...fxBox(out.concat(inn),1),24,e.col,c=>{c.fillStyle=e.col;poly(c);c.fill()}))poly(ctx),ctx.fill();
+    else{ctx.shadowColor=e.col;ctx.shadowBlur=24;poly(ctx);ctx.fill()}
     ctx.shadowBlur=0;ctx.globalAlpha=life;ctx.strokeStyle='#fff';ctx.lineWidth=2.5*life+.5;
     ctx.beginPath();out.slice(Math.floor(N*.25)).forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.stroke();
     ctx.restore();
@@ -4676,7 +4707,8 @@ function drawFx(e){
     for(let i=1;i<n;i++){const u=i/n,o=R(-20,20)*w*(1-Math.abs(u-.5));pts.push([x0+(x1-x0)*u+nx*o,y0+(y1-y0)*u+ny*o])}pts.push([x1,y1]);
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,a*1.6);ctx.lineJoin='round';
     const path=()=>{ctx.beginPath();ctx.moveTo(...pts[0]);pts.forEach(q=>ctx.lineTo(...q))};
-    ctx.shadowColor=e.col;ctx.shadowBlur=30;path();ctx.strokeStyle=e.col;ctx.lineWidth=7*w*a+2;ctx.stroke();
+    if(lowGlow(...fxBox(pts,7*w*a+2),30,e.col,c=>{c.lineJoin='round';c.beginPath();c.moveTo(...pts[0]);pts.forEach(q=>c.lineTo(...q));c.strokeStyle=e.col;c.lineWidth=7*w*a+2;c.stroke()})){path();ctx.strokeStyle=e.col;ctx.lineWidth=7*w*a+2;ctx.stroke()}
+    else{ctx.shadowColor=e.col;ctx.shadowBlur=30;path();ctx.strokeStyle=e.col;ctx.lineWidth=7*w*a+2;ctx.stroke()}
     ctx.shadowBlur=0;path();ctx.strokeStyle='#fff';ctx.lineWidth=2.6*w*a+1;ctx.stroke();
     ctx.strokeStyle=e.col;ctx.lineWidth=1.5*w;
     for(let k=0;k<3;k++){let q=pts[RI(3,n-3)];ctx.beginPath();ctx.moveTo(...q);for(let j=0;j<4;j++){q=[q[0]+R(-18,18)*w+nx*R(-10,10),q[1]+R(4,16)*(e.ty==='bolt'?1:R(-1,1))];ctx.lineTo(...q)}ctx.stroke()}
@@ -4684,7 +4716,10 @@ function drawFx(e){
     ctx.restore();
   }else if(e.ty==='ring'){
     const u=e.t/e.life,rx=(e.big?30:12)+u*(e.big?420:190),a=1-u;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;
-    ctx.shadowColor=e.col;ctx.shadowBlur=16;ctx.strokeStyle=e.col;ctx.lineWidth=(e.big?6:3)*a+1;ctx.beginPath();ctx.ellipse(e.x,e.y,rx,rx*.22,0,0,7);ctx.stroke();
+    const lw=(e.big?6:3)*a+1,el=c=>{c.beginPath();c.ellipse(e.x,e.y,rx,rx*.22,0,0,7)}; // the white line kept the colour's glow too
+    if(lowGlow(e.x-rx-lw,e.y-rx*.22-lw,e.x+rx+lw,e.y+rx*.22+lw,16,e.col,c=>{el(c);c.strokeStyle='#fff';c.lineWidth=lw;c.stroke();c.lineWidth=1;c.stroke()})){
+      el(ctx);ctx.strokeStyle=e.col;ctx.lineWidth=lw;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.restore();return}
+    ctx.shadowColor=e.col;ctx.shadowBlur=16;ctx.strokeStyle=e.col;ctx.lineWidth=lw;el(ctx);ctx.stroke();
     ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.restore();
   }else if(e.ty==='flash'){
     const u=e.t/e.life;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -4695,8 +4730,9 @@ function drawFx(e){
     ctx.restore();
   }else{
     const l=90*(1-e.t/14)+20,w=6*(1-e.t/14);ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);
-    ctx.shadowColor=e.col;ctx.shadowBlur=16;ctx.fillStyle='#fff';
-    ctx.beginPath();ctx.moveTo(-l,0);ctx.quadraticCurveTo(0,-w,l,0);ctx.quadraticCurveTo(0,w,-l,0);ctx.fill();ctx.restore();
+    const sh=c=>{c.beginPath();c.moveTo(-l,0);c.quadraticCurveTo(0,-w,l,0);c.quadraticCurveTo(0,w,-l,0)};ctx.fillStyle='#fff';
+    if(!lowGlow(-l,-w,l,w,16,e.col,c=>{c.fillStyle='#fff';sh(c);c.fill()})){ctx.shadowColor=e.col;ctx.shadowBlur=16}
+    sh(ctx);ctx.fill();ctx.restore();
   }
 }
 function hud(){
@@ -4794,8 +4830,9 @@ function render(){
   CL.forEach(c=>{ctx.save();ctx.globalAlpha=.62+.08*Math.sin(G.f*.2+c.x);isMirror(c)?monoLayer(()=>drawFighter(c)):drawFighter(c);ctx.restore()}); // shadow clones, a little see-through
   projs.forEach(p=>{
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(Math.sign(p.vx),1);
-    ctx.shadowColor=p.o.col;ctx.shadowBlur=22;ctx.fillStyle=p.o.col;
-    ctx.beginPath();ctx.arc(-14,0,40,-1.15,1.15);ctx.arc(-30,0,36,1.05,-1.05,true);ctx.fill();
+    const wv=c=>{c.beginPath();c.arc(-14,0,40,-1.15,1.15);c.arc(-30,0,36,1.05,-1.05,true)};ctx.fillStyle=p.o.col;
+    if(!lowGlow(-66,-40,26,40,22,p.o.col,c=>{c.fillStyle=p.o.col;wv(c);c.fill()})){ctx.shadowColor=p.o.col;ctx.shadowBlur=22}
+    wv(ctx);ctx.fill();
     ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(-14,0,38,-.9,.9);ctx.stroke();
     ctx.restore();
   });
@@ -6307,8 +6344,15 @@ const CLOCK_GLOW=8.4;
 function clockTex(kind,col,r,ticks){const g=CLOCK_GLOW,m=g*2.2;
   return IMG.get('clock|'+kind+'|'+col+'|'+r+'|'+ticks,kind==='dial'?2*r+2*m:kind==='dot'?6+2*m:3+2*m,kind==='dial'?2*r+2*m:kind==='hour'?r+2*m:kind==='min'?1.6*r+2*m:6+2*m,(c,S)=>{
     c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*S;
-    if(kind==='dial'){c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.lineWidth=1;c.globalAlpha=.5;c.beginPath();c.arc(0,0,r*.84,0,TAU);c.stroke();c.globalAlpha=1;
-      for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;c.lineWidth=k%(ticks/4)===0?3:1.6;c.beginPath();c.moveTo(Math.sin(an)*r*(1-l),-Math.cos(an)*r*(1-l));c.lineTo(Math.sin(an)*r*.97,-Math.cos(an)*r*.97);c.stroke()}}
+    if(kind==='dial'){const lines=c=>{c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.lineWidth=1;c.globalAlpha=.5;c.beginPath();c.arc(0,0,r*.84,0,TAU);c.stroke();c.globalAlpha=1;
+        for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;c.lineWidth=k%(ticks/4)===0?3:1.6;c.beginPath();c.moveTo(Math.sin(an)*r*(1-l),-Math.cos(an)*r*(1-l));c.lineTo(Math.sin(an)*r*.97,-Math.cos(an)*r*.97);c.stroke()}};
+      if(!FILTER_OK){lines(c);return}
+      // the glow of all 62 strokes as one blur of a half-size layer (the glows add up, so one blur of the sum is the same picture):
+      // a shadow per stroke over the big dial took about 350 ms, a stall on the ultimate's first frame
+      const cw=c.canvas.width,ch=c.canvas.height,mk=()=>{const h=document.createElement('canvas');h.width=Math.ceil(cw/2);h.height=Math.ceil(ch/2);return h},h=mk(),b=mk();
+      const hx=h.getContext('2d');hx.setTransform(S/2,0,0,S/2,h.width/2,h.height/2);hx.globalCompositeOperation='lighter';lines(hx);
+      const bx=b.getContext('2d');bx.filter='blur('+(g*S/4)+'px)';bx.drawImage(h,0,0);
+      c.save();c.setTransform(1,0,0,1,0,0);c.shadowBlur=0;c.drawImage(b,0,0,cw,ch);c.restore();c.shadowBlur=0;lines(c)}
     else if(kind==='hour'){c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(0,-r*.5);c.stroke()}
     else if(kind==='min'){c.strokeStyle='#ffffff';c.lineWidth=1.8;c.beginPath();c.moveTo(0,r*.12);c.lineTo(0,-r*.8);c.stroke()}
     else{c.fillStyle=col;c.beginPath();c.arc(0,0,3,0,TAU);c.fill()}});

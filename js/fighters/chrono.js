@@ -15,8 +15,15 @@ const CLOCK_GLOW=8.4;
 function clockTex(kind,col,r,ticks){const g=CLOCK_GLOW,m=g*2.2;
   return IMG.get('clock|'+kind+'|'+col+'|'+r+'|'+ticks,kind==='dial'?2*r+2*m:kind==='dot'?6+2*m:3+2*m,kind==='dial'?2*r+2*m:kind==='hour'?r+2*m:kind==='min'?1.6*r+2*m:6+2*m,(c,S)=>{
     c.globalCompositeOperation='lighter';c.shadowColor=col;c.shadowBlur=g*S;
-    if(kind==='dial'){c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.lineWidth=1;c.globalAlpha=.5;c.beginPath();c.arc(0,0,r*.84,0,TAU);c.stroke();c.globalAlpha=1;
-      for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;c.lineWidth=k%(ticks/4)===0?3:1.6;c.beginPath();c.moveTo(Math.sin(an)*r*(1-l),-Math.cos(an)*r*(1-l));c.lineTo(Math.sin(an)*r*.97,-Math.cos(an)*r*.97);c.stroke()}}
+    if(kind==='dial'){const lines=c=>{c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.lineWidth=1;c.globalAlpha=.5;c.beginPath();c.arc(0,0,r*.84,0,TAU);c.stroke();c.globalAlpha=1;
+        for(let k=0;k<ticks;k++){const an=k/ticks*TAU,l=k%(ticks/4)===0?.16:.09;c.lineWidth=k%(ticks/4)===0?3:1.6;c.beginPath();c.moveTo(Math.sin(an)*r*(1-l),-Math.cos(an)*r*(1-l));c.lineTo(Math.sin(an)*r*.97,-Math.cos(an)*r*.97);c.stroke()}};
+      if(!FILTER_OK){lines(c);return}
+      // the glow of all 62 strokes as one blur of a half-size layer (the glows add up, so one blur of the sum is the same picture):
+      // a shadow per stroke over the big dial took about 350 ms, a stall on the ultimate's first frame
+      const cw=c.canvas.width,ch=c.canvas.height,mk=()=>{const h=document.createElement('canvas');h.width=Math.ceil(cw/2);h.height=Math.ceil(ch/2);return h},h=mk(),b=mk();
+      const hx=h.getContext('2d');hx.setTransform(S/2,0,0,S/2,h.width/2,h.height/2);hx.globalCompositeOperation='lighter';lines(hx);
+      const bx=b.getContext('2d');bx.filter='blur('+(g*S/4)+'px)';bx.drawImage(h,0,0);
+      c.save();c.setTransform(1,0,0,1,0,0);c.shadowBlur=0;c.drawImage(b,0,0,cw,ch);c.restore();c.shadowBlur=0;lines(c)}
     else if(kind==='hour'){c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(0,-r*.5);c.stroke()}
     else if(kind==='min'){c.strokeStyle='#ffffff';c.lineWidth=1.8;c.beginPath();c.moveTo(0,r*.12);c.lineTo(0,-r*.8);c.stroke()}
     else{c.fillStyle=col;c.beginPath();c.arc(0,0,3,0,TAU);c.fill()}});
