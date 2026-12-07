@@ -18,7 +18,7 @@ function strike(f,o,A){
   const dx=(o.x-f.x)*f.s;
   if(dx<-10||dx>A.rg||Math.abs(o.y-f.y)>80)return;
   if(evade(f,o,'strike'))return; // the foe's own kit can make the swing find nothing (fog)
-  f.hit=true;let raw=R(A.dmg[0],A.dmg[1])*f.pow*weak(f);for(const h of hooks('cutMul'))raw*=h.fn(f);const dmg=Math.round(raw);
+  f.hit=true;let raw=R(A.dmg[0],A.dmg[1])*f.pow*weak(f);for(const h of hooks('cutMul'))raw*=h.fn(f);if(f.mods)raw*=f.mods.cut;const dmg=Math.round(raw); // f.mods: เส้นทางนักดาบ's picks (run.js); fighters elsewhere have none
   // blades meet mid-swing
   const OA=ATK[o.st];if(OA&&OA.rg>0&&o.t>=OA.w-4&&o.t<OA.w+OA.sf+2&&!o.hit&&o.s===-f.s){
     o.hit=true;const cx=(f.x+o.x)/2,cy=Math.min(f.y,o.y)-100;
@@ -38,8 +38,8 @@ function strike(f,o,A){
     if(o.hp<=0)ko(f,o);return;
   }
   const hx=o.x-f.s*10,hy=o.y-(A.hy||88);
-  const crit=sureCrit(f)||Math.random()<.12,dd=crit?Math.round(dmg*R(2,3)):dmg;
-  sfx(A.blunt?'smack':crit?'crit':'hit',A.hv);if(A.blunt&&crit)sfx('crit');hurtHp(o,dd,1);set(o,'hurt');o.vx=f.s*A.kb*(crit?1.6:1);if(A.hv||crit||o.y<GY)o.vy=crit?-7:-5;
+  const crit=sureCrit(f)||Math.random()<(f.mods?f.mods.critP:.12),dd=crit?Math.round(dmg*R(2,3)*(f.mods?f.mods.critD:1)):dmg;
+  sfx(A.blunt?'smack':crit?'crit':'hit',A.hv);if(A.blunt&&crit)sfx('crit');hurtHp(o,dd,1);if(f.mods&&f.mods.steal)healHp(f,dd*f.mods.steal);set(o,'hurt');o.vx=f.s*A.kb*(crit?1.6:1);if(A.hv||crit||o.y<GY)o.vy=crit?-7:-5;
   burst(hx,hy,'#fff',10,5);burst(hx,hy,f.col,14,4);
   if(crit){const hl=Math.max(3,Math.round(dd*.3));healHp(f,hl);f.gh=Math.max(f.gh,f.hp);pop(f.x,f.y-150,'+'+hl,'#7dffa0',1);pop(hx,hy-30,dmgText(o,dd,1),'#ff2a2a',2);flashFx(hx,hy,110);burst(hx,hy,'#ff2a2a',26,7);G.hitstop=16;G.shake=16}
   else pop(hx,hy-14,dmgText(o,dd,0),'#fff');
@@ -66,10 +66,10 @@ function jump(f,dir){set(f,'air');f.vy=-13;f.vx=dir*4.6*[1,.75,.6][drag(f)];f.us
 let ufx=[];
 let HPM=2;try{HPM=+localStorage.getItem('sd-hpm2')||2}catch(e){}
 // every 'hurt' hook takes (o, damage, fromMagic) and returns the damage left, or null when the wound is taken away entirely; 'heal' hooks the same for healing
-const hurtHp=(o,d,m)=>{if(o.clone){if(d>0)killClone(o);return}for(const h of hooks('hurt')){d=h.fn(o,d,m);if(d===null)return}o.hp=Math.max(0,o.hp-d/HPM)},healHp=(o,h)=>{for(const k of hooks('heal')){h=k.fn(o,h);if(h===null)return}o.hp=Math.min(100,o.hp+h/HPM)};
+const hurtHp=(o,d,m)=>{if(o.clone){if(d>0)killClone(o);return}if(o.mods)d*=o.mods.taken;for(const h of hooks('hurt')){d=h.fn(o,d,m);if(d===null)return}o.hp=Math.max(0,o.hp-d/HPM)},healHp=(o,h)=>{for(const k of hooks('heal')){h=k.fn(o,h);if(h===null)return}o.hp=Math.min(100,o.hp+h/HPM)};
 const ULT_CD=2400; // 40 s between ultimates, carried across rounds
 function startUlt(f,o){sfx('ult');const KF=KITS[f.ult];if(KF.ultBegin)KF.ultBegin(f,o);
-  f.ultUsed=true;f.ultCd=ULT_CD;f.en=0;f.blockAt=0;f.s=o.x>f.x?1:-1;
+  f.ultUsed=true;f.ultCd=f.mods?Math.round(ULT_CD*f.mods.ultCd):ULT_CD;f.en=0;f.blockAt=0;f.s=o.x>f.x?1:-1;
   set(f,'ultpose');set(o,'stun');f.vx=o.vx=0;projs=[];ufx=ufx.filter(u=>u.summonOf===f); // summons (a swarm's bugs) stay through their owner's ultimate
   G.ult={f,o,t:0};G.msg=null;G.camT={x:f.x+f.s*105,y:f.y-62,z:2.1};G.darkT=1;
   addLog(`ยกที่ ${G.round} — <b style="color:${f.col}">${f.name}</b> ปลดปล่อยดาบ!`);
@@ -94,7 +94,7 @@ function runUlt(){
 function resist(o,d,x,y){ // magic damage meets the target's own wards: the first 'resist' hook that answers decides
   for(const h of hooks('resist')){const r=h.fn(o,d,x,y);if(r!==undefined)return r}return d}
 function ultHit(f,o,d,fin,x,y){sfx(fin?'boom':'hit',0);
-  x=x??o.x;y=y??o.y-90;d=Math.max(1,Math.round(d*1.6*weak(f)));d=resist(o,d,x,y);hurtHp(o,d,1);o.fl=5;
+  x=x??o.x;y=y??o.y-90;d=Math.max(1,Math.round(d*1.6*weak(f)*(f.mods?f.mods.ult:1)));d=resist(o,d,x,y);hurtHp(o,d,1);o.fl=5;
   sparks(x,y,fin?60:14,fin?12:6);burst(x,y,f.col,fin?34:10,fin?8:4);
   pop(x+R(-22,22),y-24+R(-16,16),''+d,f.col,fin?2:1);
   G.shake=Math.max(G.shake,fin?20:6);G.hitstop=fin?16:2;
@@ -120,7 +120,7 @@ function castSkill(f,o,big){sfx('cast',big);const KF=KITS[f.ult];if(KF.castBegin
 function skillHit(f,o,d,x,y,kb,from){
   if(o.st==='ko'||G.ult||o.banished>0||o.vanish>0||o.ifr>0)return 'miss'; // ifr: mid-dash, too fast to be touched
   if(evade(f,o,'skill'))return 'miss';
-  x=x??o.x;y=y??o.y-90;const dir=Math.sign(o.x-(from??f.x))||f.s;
+  if(f.mods)d*=f.mods.skill;x=x??o.x;y=y??o.y-90;const dir=Math.sign(o.x-(from??f.x))||f.s;
   const facing=from==null||o.s===Math.sign(from-o.x);
   if((o.st==='block'||o.st==='parry')&&facing){
     if(o.st==='block'&&o.t<=7){deflect(o,x,y);return 'deflect'}

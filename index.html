@@ -189,17 +189,27 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwDots span.boss.done{background:var(--gold);box-shadow:0 0 0 2px #e0142e}
 #rw .rwDots span.next{width:16px;height:16px;background:var(--bg);box-shadow:0 0 0 3px var(--gold)}
 #rw .rwDots span.boss.next{width:24px;height:24px;background:#5a1a20;box-shadow:0 0 0 3px var(--gold),0 0 0 6px #e0142e}
-#rw .rwBody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-#rw .rwHero{margin:0;font-size:18px;color:var(--mute)}
-#rw .rwNext{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 40px;border-radius:18px;background:#221a15;box-shadow:0 0 0 2px #3d2d22}
-#rw .rwNext small{font-size:16px;color:var(--mute)}
-#rw .rwNext b{font-size:30px;line-height:1.2}
-#rw .rwNext span{font-size:15px;color:var(--mute)}
-#rw .rwNext small .bossTag{font-size:inherit;color:#ff8a9a;font-weight:700}
+#rw .rwTip{margin:0;font-size:17px;color:var(--mute);flex:none}
+#rw .rwCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(100%,1000px);flex:1;min-height:0;max-height:270px}
+#rw .rwCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;color:#f6eadb;gap:10px;padding:18px;border:0;border-radius:18px;text-align:left;background:#221a15;box-shadow:0 0 0 2px #3d2d22;min-height:0}
+#rw .rwCard.rare{box-shadow:0 0 0 2px #3fbcff}
+#rw .rwCard.on{background:#3d2d22;box-shadow:0 0 0 3px var(--gold),0 18px 40px #000a}
+#rw .rwCard .rr{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#3d2d22;color:#f6eadb}
+#rw .rwCard.on .rr{background:#16110e}
+#rw .rwCard.rare .rr{background:#3fbcff;color:#0b1a2a}
+#rw .rwCard b{font-size:21px;line-height:1.2;color:#f6eadb}
+#rw .rwCard .g,#rw .rwCard .c{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;font-size:16px;font-weight:600}
+#rw .rwCard .g{background:#12301c;color:#8dffa8}
+#rw .rwCard .c{background:#3a1416;color:#ff8a9a}
+#rw .rwBody{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+#rw .rwHero{margin:0;font-size:15px;color:var(--mute)}
+#rw .rwNext{margin:0;font-size:18px}
+#rw .rwNext span{font-size:14px;color:var(--mute)}
+#rw .rwNext .bossTag{font-size:inherit;color:#ff8a9a;font-weight:700}
 #rw .foot{display:flex;gap:12px;justify-content:center;flex:none}
 #rw .foot .big{padding:0 40px}
 #rw .foot .row{min-height:56px;padding:0 22px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #3d2d22;font-size:17px}
-@media(max-height:500px){#rw .rwV{font-size:32px}#rw #rwSub{font-size:17px}#rw .rwNext{padding:12px 28px}#rw .rwNext b{font-size:24px}}
+@media(max-height:500px){#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .foot .big,#rw .foot .row{min-height:46px}}
 #bk .bracket{flex:1;min-height:0}
 #bk .foot{display:flex;justify-content:center;flex:none}
 #bk .foot .big{padding:0 48px}
@@ -405,10 +415,9 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 <section id="rw" class="scr" aria-labelledby="rwH" hidden>
 <div class="rwTop"><span class="rwV" id="rwH">VICTORY</span><span id="rwSub"></span></div>
 <div class="rwDots" id="rwDots" role="img"></div>
-<div class="rwBody">
-  <p class="rwHero" id="rwHero"></p>
-  <div class="rwNext" id="rwNext"></div>
-</div>
+<p class="rwTip">เลือก 1 อย่าง · ได้อย่างหนึ่ง ต้องแลกด้วยอีกอย่าง</p>
+<div class="rwCards" id="rwCards" role="group" aria-label="ตัวเลือก"></div>
+<div class="rwBody"><p class="rwHero" id="rwHero"></p><p class="rwNext" id="rwNext"></p></div>
 <div class="foot"><button id="rwHome" class="row">ออกไปหน้าแรก</button><button id="rwGo" class="gold big">ไปด่านต่อไป</button></div>
 </section>
 

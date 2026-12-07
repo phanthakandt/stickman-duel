@@ -155,7 +155,8 @@ function goPress(){if(G.phase==='gtend'&&GT){gtStart(GT.hero);return}
   if(G.phase!=='ready')return;if(REC&&REC.armed)recStart();G.phase='intro';G.pt=0;G.locked=true;if(paused)closePause()}
 goBtn.addEventListener('click',goPress);
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
-byId('rwGo').addEventListener('click',()=>{if(!RUN)return;picks=[RUN.hero,RUN.queue[RUN.idx]];newMatch();showScr('fight');focusIn(goBtn)});
+byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
+byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
 byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
 newBtn.addEventListener('click',openSelect);
 tnViewBtn.addEventListener('click',()=>{renderBracket();showScr('bk');focusIn(byId('bkGo'))});

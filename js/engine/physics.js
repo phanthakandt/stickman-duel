@@ -55,6 +55,7 @@ function endRound(){
 }
 function step(){
   G.f++;
+  for(const f of F)if(f.mods){if(f.mods.mana!==1&&f._en!=null&&f.en>f._en)f.en=Math.min(100,f._en+(f.en-f._en)*f.mods.mana);f._en=f.en} // เส้นทางนักดาบ: mana gained since last frame, scaled by the picks
   if(G.slowT>0)G.slowT--;
   parts.forEach(p=>{if(p.fire){p.vx*=.95;p.vy=p.vy*.95-.07;p.r*=1.025}p.x+=p.vx;p.y+=p.vy;if(p.sp){p.vx*=.95;p.vy=p.vy*.97+.2;if(p.y>GY+6&&p.vy>0){p.y=GY+6;p.vy*=-.35}}else if(!p.fl)p.vy+=.25;p.life--});parts=parts.filter(p=>p.life>0);
   pops.forEach(p=>{p.t++;p.y-=p.big===2?.35:.8});fxs.forEach(e=>e.t++);fxs=fxs.filter(e=>e.t<e.life);pops=pops.filter(p=>p.t<45);
