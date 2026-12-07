@@ -7,6 +7,11 @@ function voltLine(f,x0,y0,x1,y1,w){ // a crackling bolt along his path, a white 
 function voltDash(f,x1,y){const x0=f.x;f.vanish=Math.max(f.vanish||0,6);f.x=clampX(x1);f.vx=0;voltLine(f,x0,y,f.x,y);sfx('voltdash');return x0}
 const crossed=(o,x0,x1)=>(o.x-x0)*Math.sign(x1-x0)>-12&&(x1-o.x)*Math.sign(x1-x0)>=-12&&!(o.vanish>0)&&!(o.banished>0);
 function voltCharge(f){for(let i=0;i<3;i++)parts.push({x:f.x+R(-22,22),y:f.y-R(10,140),vx:R(-1,1),vy:R(-1,1),life:RI(6,12),col:Math.random()<.5?'#ffffff':f.col,r:R(1.5,2.5),fl:1})}
+// a crown bolt (pointing right; mirrored when drawn) with its glow, drawn once per colour: it was a shadowBlur every frame
+function voltBolt(col,glow){const g=10*.7,m=g*2.2;
+  return IMG.get('voltBolt|'+col+'|'+glow,8+3.2+2*m,24+3.2+2*m,(c,S)=>{c.translate(-4,12);c.lineJoin='round';c.lineCap='round';c.shadowColor=glow;c.shadowBlur=g*S;
+    c.strokeStyle=col;c.lineWidth=3.2;c.beginPath();c.moveTo(0,0);c.lineTo(5,-9);c.lineTo(1,-11);c.lineTo(8,-24);c.stroke()},4);
+}
 defineFighter({id:19,key:'volt',
   name:'อัสนีพยัคฆ์',stance:'raiko',alt:['#ffb02e','#6a3f00'],col:'#29e8ff',dark:'#0a4a5a',acc:'spark',style:'สายอัสนีพุ่ง',desc:'พุ่งเร็วจนเห็นแค่สายฟ้า ทะลวงผ่านศัตรู กวาดทั้งสนาม',agg:.7,pb:.25,agi:.3,jumpy:.14,spd:3.2,pow:.95,
   pose:[.32,30,4,1.35,.95,.25,-.6,-.95],
@@ -14,7 +19,9 @@ defineFighter({id:19,key:'volt',
   drawAcc:{head(D){const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
     {ctx.save();ctx.lineJoin='round';ctx.lineCap='round';const fl=.75+.25*Math.sin(G.f*.9+f.id); // two jagged lightning bolts standing up off his crown, flickering
     for(const k of [-1,1]){const bx=hx+s*k*5-s*2,by=hy-12;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+s*k*5,by-9);ctx.lineTo(bx+s*k*1,by-11);ctx.lineTo(bx+s*k*8,by-24);
-      ctx.strokeStyle='#120a07';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle=flash?'#fff':f.col;ctx.lineWidth=3.2;ctx.globalAlpha=fl;ctx.shadowColor=f.col;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}
+      ctx.strokeStyle='#120a07';ctx.lineWidth=6;ctx.stroke();
+      if(IMG_ON)IMG.put(voltBolt(flash?'#fff':f.col,f.col),bx+s*k*4,by-12,0,fl,false,s*k,1); // the bolt with its glow, drawn once (IMG)
+      else{ctx.strokeStyle=flash?'#fff':f.col;ctx.lineWidth=3.2;ctx.globalAlpha=fl;ctx.shadowColor=f.col;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}}
     if(Math.random()<.12)parts.push({x:hx+R(-10,10),y:hy-R(14,30),vx:R(-.6,.6),vy:-R(.3,1),life:RI(5,9),col:'#ffffff',r:R(1,2),fl:1});ctx.restore()}}},
   icon:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   sktxt:[['อัสนีทะลวงฟ้า','ย่อตัวสะสมประจุ แล้วพุ่งเป็นสายฟ้าเส้นเดียวทะลุผ่านตัวศัตรูไปโผล่อีกฝั่ง ตัวหายไประหว่างพุ่ง เห็นแค่สายฟ้า ศัตรูที่อยู่ในแนวโดนฟัน'],['อสนีพันทาง','พุ่งเป็นสายฟ้าทะลุศัตรูไปสุดขอบสนาม แล้วพุ่งย้อนกลับมาทะลุอีกรอบ ไปหยุดเลยตัวศัตรูไปนิดเดียว ศัตรูที่อยู่ข้างหน้าไม่ว่าไกลแค่ไหนก็โดนได้ถึง 2 ครั้ง'],['พันอสนีถล่มปฐพี','กลายเป็นสายฟ้าพุ่งทะลุไปมาผ่านตัวศัตรู 4 ครั้ง แล้วพุ่งขึ้นฟ้า ก่อนฟาดลงมาเป็นอสนีบาตใส่ศัตรูจนพื้นระเบิด']],

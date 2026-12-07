@@ -1,8 +1,8 @@
 /* ศึกสติ๊กแมน · บุปผามัจจุราช (bloom) — สายบุปผาพิษ: ดอกไม้ดูดเลือด ทางดอกไม้พิษทำให้เชื่องช้า */
 /* ---------- flowers (บุปผามัจจุราช): life-draining blooms, poison and slowness ---------- */
-function drawFlower(x,y,r,n,rot,col,mid){if(r<=.5)return;ctx.save();ctx.translate(x,y);ctx.rotate(rot);
-  for(let i=0;i<n;i++){ctx.save();ctx.rotate(i/n*Math.PI*2);ctx.beginPath();ctx.ellipse(r*.55,0,r*.62,r*.34,0,0,7);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
-  ctx.beginPath();ctx.arc(0,0,r*.32,0,7);ctx.fillStyle=mid;ctx.fill();ctx.restore()}
+function drawFlower(x,y,r,n,rot,col,mid,c=ctx){if(r<=.5)return;c.save();c.translate(x,y);c.rotate(rot);
+  for(let i=0;i<n;i++){c.save();c.rotate(i/n*Math.PI*2);c.beginPath();c.ellipse(r*.55,0,r*.62,r*.34,0,0,7);c.fillStyle=col;c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;c.stroke();c.restore()}
+  c.beginPath();c.arc(0,0,r*.32,0,7);c.fillStyle=mid;c.fill();c.restore()}
 function leech(f,o){let acc=0;return{t:0,life:190,upd(){this.t++;
     if((o.st==='ko'||f.st==='ko')&&this.t<this.life-20)this.t=this.life-20;
     if(this.t%30===0&&this.t<this.life-20&&!(o.vanish>0||o.banished>0)&&!G.ult&&G.phase==='fight'){hurtHp(o,2);healHp(f,1);f.gh=Math.max(f.gh,f.hp);acc+=1;o.fl=2;
@@ -13,7 +13,8 @@ function leech(f,o){let acc=0;return{t:0,life:190,upd(){this.t++;
   draw(){if(o.vanish>0||o.banished>0||o.gone)return;const g=Math.min(1,this.t/16),a=Math.min(1,(this.life-this.t)/20),x=o.x-o.s*6,y=o.y-130;
     ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';ctx.strokeStyle='#2f7d32';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o.x,o.y-96);ctx.quadraticCurveTo(o.x-o.s*18,o.y-112,x,y);ctx.stroke();
     ctx.fillStyle='#3e9a3a';ctx.beginPath();ctx.ellipse(o.x-o.s*12,o.y-108,6*g,2.6*g,.6,0,7);ctx.fill();
-    ctx.shadowColor=f.col;ctx.shadowBlur=12;drawFlower(x,y,15*g,6,G.f*.02,f.col,'#ffe066');ctx.restore()}}}
+    const fr=15*g*1.2; // the flower's glow at low resolution (shadowBlur only when that is off)
+    if(!lowGlow(x-fr,y-fr,x+fr,y+fr,12,f.col,c=>drawFlower(x,y,15*g,6,G.f*.02,f.col,'#ffe066',c))){ctx.shadowColor=f.col;ctx.shadowBlur=12}drawFlower(x,y,15*g,6,G.f*.02,f.col,'#ffe066');ctx.restore()}}}
 function trapFlower(f,o,x,delay,grp){const rot=R(0,6),h=R(14,24);return{x,t:0,life:300,upd(){this.t++;const e=this.t-delay;
     if(e===1){sfx('rustle');for(let i=0;i<6;i++)parts.push({x:x+R(-6,6),y:GY-2,vx:R(-1.5,1.5),vy:-R(1,3),life:RI(12,20),col:'#6b4a2a',r:R(1.5,3)})}
     if(grp.n>=2&&!this.popd&&this.t<this.life-30)this.t=this.life-30; // after two flowers are triggered, the rest of the path wilts

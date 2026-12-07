@@ -7,7 +7,8 @@ function orb(f,o,x,y,dir,dmg,big){return{x,y,t:0,upd(){this.x+=dir*11;this.t++;t
     if(this.x<-40||this.x>W+40)this.dead=1},
   draw(){const r=big?22:15,w=1+Math.sin(this.t*.5)*.08;ctx.save();ctx.translate(this.x,this.y);ctx.scale(w,2-w);
     const g=ctx.createRadialGradient(-r*.3,-r*.3,1,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.35,f.col+'dd');g.addColorStop(1,f.dark+'cc');
-    ctx.shadowColor=f.col;ctx.shadowBlur=16;ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#e8f6ffaa';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}}}
+    if(!lowGlow(-r,-r,r,r,16,f.col,c=>{c.fillStyle='rgba(0,0,0,.85)';c.beginPath();c.arc(0,0,r,0,7);c.fill()})){ctx.shadowColor=f.col;ctx.shadowBlur=16} // glow at low resolution (shadowBlur only when that is off)
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#e8f6ffaa';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}}}
 /* draws into a scratch layer, then fades it out horizontally from x0 (clear) to x1 (solid) */
 let FADE=null;
 function fadeLayer(draw,x0,x1){
@@ -73,9 +74,12 @@ defineFighter({id:11,key:'tide',
           ctx.closePath();ctx.fill();
           ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;ctx.strokeStyle='#bfe6ff';ctx.lineWidth=10;
           for(let b=1;b<=3;b++){ctx.beginPath();for(let k=0;k<=24;k++){const u=k/24;const xx=back+L*u*.9,yy=ridge(u)+b*42+Math.sin(G.f*.3+k*.8+b)*5;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}
-          ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.lineCap='round';ctx.shadowColor='#ffffff';ctx.shadowBlur=12;
-          ctx.beginPath();for(let k=18;k<=30;k++){const u=k/30;k===18?ctx.moveTo(back+L*u*.93,ridge(u)):ctx.lineTo(back+L*u*.93,ridge(u))}
-          ctx.bezierCurveTo(cx+dir*60,cy-14,front+dir*95,GY-H2*.86,front+dir*78,GY-H2*.62);ctx.stroke();
+          ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.lineCap='round';
+          const lip=c=>{c.beginPath();for(let k=18;k<=30;k++){const u=k/30;k===18?c.moveTo(back+L*u*.93,ridge(u)):c.lineTo(back+L*u*.93,ridge(u))}
+            c.bezierCurveTo(cx+dir*60,cy-14,front+dir*95,GY-H2*.86,front+dir*78,GY-H2*.62)};
+          const lx=[back+L*.56,back+L*.93,cx+dir*60,front+dir*95,front+dir*78]; // the white crest's glow at low resolution (shadowBlur only when that is off)
+          if(!lowGlow(Math.min(...lx)-4,GY-H2*1.25,Math.max(...lx)+4,GY-H2*.4,12,'#ffffff',c=>{c.lineWidth=6;c.lineCap='round';c.strokeStyle='#ffffff';lip(c);c.stroke()})){ctx.shadowColor='#ffffff';ctx.shadowBlur=12}
+          lip(ctx);ctx.stroke();ctx.shadowBlur=0;
           ctx.restore()},back,back+L*.55)}})}
     if(e===24){f.upose=ATK.men.B;f.uk=.4}
     return e>=40;

@@ -5538,7 +5538,8 @@ function orb(f,o,x,y,dir,dmg,big){return{x,y,t:0,upd(){this.x+=dir*11;this.t++;t
     if(this.x<-40||this.x>W+40)this.dead=1},
   draw(){const r=big?22:15,w=1+Math.sin(this.t*.5)*.08;ctx.save();ctx.translate(this.x,this.y);ctx.scale(w,2-w);
     const g=ctx.createRadialGradient(-r*.3,-r*.3,1,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.35,f.col+'dd');g.addColorStop(1,f.dark+'cc');
-    ctx.shadowColor=f.col;ctx.shadowBlur=16;ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#e8f6ffaa';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}}}
+    if(!lowGlow(-r,-r,r,r,16,f.col,c=>{c.fillStyle='rgba(0,0,0,.85)';c.beginPath();c.arc(0,0,r,0,7);c.fill()})){ctx.shadowColor=f.col;ctx.shadowBlur=16} // glow at low resolution (shadowBlur only when that is off)
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#e8f6ffaa';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}}}
 /* draws into a scratch layer, then fades it out horizontally from x0 (clear) to x1 (solid) */
 let FADE=null;
 function fadeLayer(draw,x0,x1){
@@ -5604,9 +5605,12 @@ defineFighter({id:11,key:'tide',
           ctx.closePath();ctx.fill();
           ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;ctx.strokeStyle='#bfe6ff';ctx.lineWidth=10;
           for(let b=1;b<=3;b++){ctx.beginPath();for(let k=0;k<=24;k++){const u=k/24;const xx=back+L*u*.9,yy=ridge(u)+b*42+Math.sin(G.f*.3+k*.8+b)*5;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}
-          ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.lineCap='round';ctx.shadowColor='#ffffff';ctx.shadowBlur=12;
-          ctx.beginPath();for(let k=18;k<=30;k++){const u=k/30;k===18?ctx.moveTo(back+L*u*.93,ridge(u)):ctx.lineTo(back+L*u*.93,ridge(u))}
-          ctx.bezierCurveTo(cx+dir*60,cy-14,front+dir*95,GY-H2*.86,front+dir*78,GY-H2*.62);ctx.stroke();
+          ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.lineCap='round';
+          const lip=c=>{c.beginPath();for(let k=18;k<=30;k++){const u=k/30;k===18?c.moveTo(back+L*u*.93,ridge(u)):c.lineTo(back+L*u*.93,ridge(u))}
+            c.bezierCurveTo(cx+dir*60,cy-14,front+dir*95,GY-H2*.86,front+dir*78,GY-H2*.62)};
+          const lx=[back+L*.56,back+L*.93,cx+dir*60,front+dir*95,front+dir*78]; // the white crest's glow at low resolution (shadowBlur only when that is off)
+          if(!lowGlow(Math.min(...lx)-4,GY-H2*1.25,Math.max(...lx)+4,GY-H2*.4,12,'#ffffff',c=>{c.lineWidth=6;c.lineCap='round';c.strokeStyle='#ffffff';lip(c);c.stroke()})){ctx.shadowColor='#ffffff';ctx.shadowBlur=12}
+          lip(ctx);ctx.stroke();ctx.shadowBlur=0;
           ctx.restore()},back,back+L*.55)}})}
     if(e===24){f.upose=ATK.men.B;f.uk=.4}
     return e>=40;
@@ -5621,9 +5625,9 @@ defineFighter({id:11,key:'tide',
 <script>/* js/fighters/bloom.js */
 /* ศึกสติ๊กแมน · บุปผามัจจุราช (bloom) — สายบุปผาพิษ: ดอกไม้ดูดเลือด ทางดอกไม้พิษทำให้เชื่องช้า */
 /* ---------- flowers (บุปผามัจจุราช): life-draining blooms, poison and slowness ---------- */
-function drawFlower(x,y,r,n,rot,col,mid){if(r<=.5)return;ctx.save();ctx.translate(x,y);ctx.rotate(rot);
-  for(let i=0;i<n;i++){ctx.save();ctx.rotate(i/n*Math.PI*2);ctx.beginPath();ctx.ellipse(r*.55,0,r*.62,r*.34,0,0,7);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
-  ctx.beginPath();ctx.arc(0,0,r*.32,0,7);ctx.fillStyle=mid;ctx.fill();ctx.restore()}
+function drawFlower(x,y,r,n,rot,col,mid,c=ctx){if(r<=.5)return;c.save();c.translate(x,y);c.rotate(rot);
+  for(let i=0;i<n;i++){c.save();c.rotate(i/n*Math.PI*2);c.beginPath();c.ellipse(r*.55,0,r*.62,r*.34,0,0,7);c.fillStyle=col;c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;c.stroke();c.restore()}
+  c.beginPath();c.arc(0,0,r*.32,0,7);c.fillStyle=mid;c.fill();c.restore()}
 function leech(f,o){let acc=0;return{t:0,life:190,upd(){this.t++;
     if((o.st==='ko'||f.st==='ko')&&this.t<this.life-20)this.t=this.life-20;
     if(this.t%30===0&&this.t<this.life-20&&!(o.vanish>0||o.banished>0)&&!G.ult&&G.phase==='fight'){hurtHp(o,2);healHp(f,1);f.gh=Math.max(f.gh,f.hp);acc+=1;o.fl=2;
@@ -5634,7 +5638,8 @@ function leech(f,o){let acc=0;return{t:0,life:190,upd(){this.t++;
   draw(){if(o.vanish>0||o.banished>0||o.gone)return;const g=Math.min(1,this.t/16),a=Math.min(1,(this.life-this.t)/20),x=o.x-o.s*6,y=o.y-130;
     ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';ctx.strokeStyle='#2f7d32';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o.x,o.y-96);ctx.quadraticCurveTo(o.x-o.s*18,o.y-112,x,y);ctx.stroke();
     ctx.fillStyle='#3e9a3a';ctx.beginPath();ctx.ellipse(o.x-o.s*12,o.y-108,6*g,2.6*g,.6,0,7);ctx.fill();
-    ctx.shadowColor=f.col;ctx.shadowBlur=12;drawFlower(x,y,15*g,6,G.f*.02,f.col,'#ffe066');ctx.restore()}}}
+    const fr=15*g*1.2; // the flower's glow at low resolution (shadowBlur only when that is off)
+    if(!lowGlow(x-fr,y-fr,x+fr,y+fr,12,f.col,c=>drawFlower(x,y,15*g,6,G.f*.02,f.col,'#ffe066',c))){ctx.shadowColor=f.col;ctx.shadowBlur=12}drawFlower(x,y,15*g,6,G.f*.02,f.col,'#ffe066');ctx.restore()}}}
 function trapFlower(f,o,x,delay,grp){const rot=R(0,6),h=R(14,24);return{x,t:0,life:300,upd(){this.t++;const e=this.t-delay;
     if(e===1){sfx('rustle');for(let i=0;i<6;i++)parts.push({x:x+R(-6,6),y:GY-2,vx:R(-1.5,1.5),vy:-R(1,3),life:RI(12,20),col:'#6b4a2a',r:R(1.5,3)})}
     if(grp.n>=2&&!this.popd&&this.t<this.life-30)this.t=this.life-30; // after two flowers are triggered, the rest of the path wilts
@@ -5917,10 +5922,15 @@ function bug(f,o,life,dmg,gap,roam=0){let tg=o,ang=R(0,6.28);const r=R(38,70),sp
     draw(){const a=this.gone?Math.max(0,1-this.gone/20):Math.min(1,this.t/8);if(a<=0)return;const fl=Math.sin(G.f*1.6+ph)*.9,dir=this.t<roam?(this.dir||1):(-Math.sin(ang)*sp>0?1:-1);
       ctx.save();ctx.globalAlpha=a;ctx.translate(this.x,this.y);ctx.scale(dir*1.7,1.7);
       ctx.fillStyle='rgba(235,245,255,.6)';ctx.beginPath();ctx.ellipse(-1,-5,5,2.4+fl,-.6,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(2,-5,4.5,2.2-fl*.6,.5,0,7);ctx.fill();
-      ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(0,0,6.5,4,0,0,7);ctx.fill();ctx.shadowBlur=0; // glowing striped body, readable on the dark floor
+      if(IMG_ON)IMG.put(swarmBody(f.col),0,0,0,1);else{ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(0,0,6.5,4,0,0,7);ctx.fill();ctx.shadowBlur=0} // glowing striped body, readable on the dark floor (drawn once, IMG)
       ctx.fillStyle='#120a07';ctx.fillRect(-2.6,-3.8,1.8,7.6);ctx.fillRect(.8,-3.6,1.6,7.2);ctx.beginPath();ctx.moveTo(-6.5,0);ctx.lineTo(-9,0);ctx.lineWidth=1.2;ctx.strokeStyle='#120a07';ctx.stroke();
       ctx.beginPath();ctx.arc(6,0,2.6,0,7);ctx.fill();
       ctx.restore()}}}
+// a bee's glowing body, drawn once per colour (it was a shadowBlur on every bee every frame). The bee is drawn 1.7× larger,
+// so the glow is baked at 1/1.7 to stay the width it was
+function swarmBody(col){const g=8*.7/1.7,m=g*2.2;
+  return IMG.get('swarmBody|'+col,13+2*m,8+2*m,(c,S)=>{c.shadowColor=col;c.shadowBlur=g*S;c.fillStyle=col;c.beginPath();c.ellipse(0,0,6.5,4,0,0,7);c.fill()},6);
+}
 defineFighter({id:16,key:'swarm',
   name:'ภมรมฤตยู',stance:'mushi',alt:['#9ad1ff','#2a5f8a'],col:'#f2b705',dark:'#7a5400',acc:'antenna',style:'สายภมร',desc:'เรียกฝูงแมลงรุมกัด แทงเหล็กในให้ติดพิษ',agg:.66,pb:.3,agi:.22,jumpy:.14,spd:2.9,pow:1,
   pose:[.2,30,0,1.57,.6,.15,-.45,-.65],
@@ -6166,6 +6176,11 @@ function voltLine(f,x0,y0,x1,y1,w){ // a crackling bolt along his path, a white 
 function voltDash(f,x1,y){const x0=f.x;f.vanish=Math.max(f.vanish||0,6);f.x=clampX(x1);f.vx=0;voltLine(f,x0,y,f.x,y);sfx('voltdash');return x0}
 const crossed=(o,x0,x1)=>(o.x-x0)*Math.sign(x1-x0)>-12&&(x1-o.x)*Math.sign(x1-x0)>=-12&&!(o.vanish>0)&&!(o.banished>0);
 function voltCharge(f){for(let i=0;i<3;i++)parts.push({x:f.x+R(-22,22),y:f.y-R(10,140),vx:R(-1,1),vy:R(-1,1),life:RI(6,12),col:Math.random()<.5?'#ffffff':f.col,r:R(1.5,2.5),fl:1})}
+// a crown bolt (pointing right; mirrored when drawn) with its glow, drawn once per colour: it was a shadowBlur every frame
+function voltBolt(col,glow){const g=10*.7,m=g*2.2;
+  return IMG.get('voltBolt|'+col+'|'+glow,8+3.2+2*m,24+3.2+2*m,(c,S)=>{c.translate(-4,12);c.lineJoin='round';c.lineCap='round';c.shadowColor=glow;c.shadowBlur=g*S;
+    c.strokeStyle=col;c.lineWidth=3.2;c.beginPath();c.moveTo(0,0);c.lineTo(5,-9);c.lineTo(1,-11);c.lineTo(8,-24);c.stroke()},4);
+}
 defineFighter({id:19,key:'volt',
   name:'อัสนีพยัคฆ์',stance:'raiko',alt:['#ffb02e','#6a3f00'],col:'#29e8ff',dark:'#0a4a5a',acc:'spark',style:'สายอัสนีพุ่ง',desc:'พุ่งเร็วจนเห็นแค่สายฟ้า ทะลวงผ่านศัตรู กวาดทั้งสนาม',agg:.7,pb:.25,agi:.3,jumpy:.14,spd:3.2,pow:.95,
   pose:[.32,30,4,1.35,.95,.25,-.6,-.95],
@@ -6173,7 +6188,9 @@ defineFighter({id:19,key:'volt',
   drawAcc:{head(D){const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
     {ctx.save();ctx.lineJoin='round';ctx.lineCap='round';const fl=.75+.25*Math.sin(G.f*.9+f.id); // two jagged lightning bolts standing up off his crown, flickering
     for(const k of [-1,1]){const bx=hx+s*k*5-s*2,by=hy-12;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+s*k*5,by-9);ctx.lineTo(bx+s*k*1,by-11);ctx.lineTo(bx+s*k*8,by-24);
-      ctx.strokeStyle='#120a07';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle=flash?'#fff':f.col;ctx.lineWidth=3.2;ctx.globalAlpha=fl;ctx.shadowColor=f.col;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}
+      ctx.strokeStyle='#120a07';ctx.lineWidth=6;ctx.stroke();
+      if(IMG_ON)IMG.put(voltBolt(flash?'#fff':f.col,f.col),bx+s*k*4,by-12,0,fl,false,s*k,1); // the bolt with its glow, drawn once (IMG)
+      else{ctx.strokeStyle=flash?'#fff':f.col;ctx.lineWidth=3.2;ctx.globalAlpha=fl;ctx.shadowColor=f.col;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1}}
     if(Math.random()<.12)parts.push({x:hx+R(-10,10),y:hy-R(14,30),vx:R(-.6,.6),vy:-R(.3,1),life:RI(5,9),col:'#ffffff',r:R(1,2),fl:1});ctx.restore()}}},
   icon:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   sktxt:[['อัสนีทะลวงฟ้า','ย่อตัวสะสมประจุ แล้วพุ่งเป็นสายฟ้าเส้นเดียวทะลุผ่านตัวศัตรูไปโผล่อีกฝั่ง ตัวหายไประหว่างพุ่ง เห็นแค่สายฟ้า ศัตรูที่อยู่ในแนวโดนฟัน'],['อสนีพันทาง','พุ่งเป็นสายฟ้าทะลุศัตรูไปสุดขอบสนาม แล้วพุ่งย้อนกลับมาทะลุอีกรอบ ไปหยุดเลยตัวศัตรูไปนิดเดียว ศัตรูที่อยู่ข้างหน้าไม่ว่าไกลแค่ไหนก็โดนได้ถึง 2 ครั้ง'],['พันอสนีถล่มปฐพี','กลายเป็นสายฟ้าพุ่งทะลุไปมาผ่านตัวศัตรู 4 ครั้ง แล้วพุ่งขึ้นฟ้า ก่อนฟาดลงมาเป็นอสนีบาตใส่ศัตรูจนพื้นระเบิด']],

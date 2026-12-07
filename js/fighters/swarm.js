@@ -24,10 +24,15 @@ function bug(f,o,life,dmg,gap,roam=0){let tg=o,ang=R(0,6.28);const r=R(38,70),sp
     draw(){const a=this.gone?Math.max(0,1-this.gone/20):Math.min(1,this.t/8);if(a<=0)return;const fl=Math.sin(G.f*1.6+ph)*.9,dir=this.t<roam?(this.dir||1):(-Math.sin(ang)*sp>0?1:-1);
       ctx.save();ctx.globalAlpha=a;ctx.translate(this.x,this.y);ctx.scale(dir*1.7,1.7);
       ctx.fillStyle='rgba(235,245,255,.6)';ctx.beginPath();ctx.ellipse(-1,-5,5,2.4+fl,-.6,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(2,-5,4.5,2.2-fl*.6,.5,0,7);ctx.fill();
-      ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(0,0,6.5,4,0,0,7);ctx.fill();ctx.shadowBlur=0; // glowing striped body, readable on the dark floor
+      if(IMG_ON)IMG.put(swarmBody(f.col),0,0,0,1);else{ctx.shadowColor=f.col;ctx.shadowBlur=8;ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(0,0,6.5,4,0,0,7);ctx.fill();ctx.shadowBlur=0} // glowing striped body, readable on the dark floor (drawn once, IMG)
       ctx.fillStyle='#120a07';ctx.fillRect(-2.6,-3.8,1.8,7.6);ctx.fillRect(.8,-3.6,1.6,7.2);ctx.beginPath();ctx.moveTo(-6.5,0);ctx.lineTo(-9,0);ctx.lineWidth=1.2;ctx.strokeStyle='#120a07';ctx.stroke();
       ctx.beginPath();ctx.arc(6,0,2.6,0,7);ctx.fill();
       ctx.restore()}}}
+// a bee's glowing body, drawn once per colour (it was a shadowBlur on every bee every frame). The bee is drawn 1.7× larger,
+// so the glow is baked at 1/1.7 to stay the width it was
+function swarmBody(col){const g=8*.7/1.7,m=g*2.2;
+  return IMG.get('swarmBody|'+col,13+2*m,8+2*m,(c,S)=>{c.shadowColor=col;c.shadowBlur=g*S;c.fillStyle=col;c.beginPath();c.ellipse(0,0,6.5,4,0,0,7);c.fill()},6);
+}
 defineFighter({id:16,key:'swarm',
   name:'ภมรมฤตยู',stance:'mushi',alt:['#9ad1ff','#2a5f8a'],col:'#f2b705',dark:'#7a5400',acc:'antenna',style:'สายภมร',desc:'เรียกฝูงแมลงรุมกัด แทงเหล็กในให้ติดพิษ',agg:.66,pb:.3,agi:.22,jumpy:.14,spd:2.9,pow:1,
   pose:[.2,30,0,1.57,.6,.15,-.45,-.65],
