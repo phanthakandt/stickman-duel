@@ -1,10 +1,12 @@
 /* ศึกสติ๊กแมน · หยกพรายพลิ้ว (wind) — สายพลิ้วไหว: หลบเก่ง ชอบกระโดดฟันจากกลางอากาศ */
+// the wind crescent; its glow is drawn at low resolution with lowGlow (shadowBlur only when that is switched off)
+function windCrescent(c){c.beginPath();c.arc(-14,0,40,-1.25,1.25);c.arc(-34,0,38,1.1,-1.1,true);c.fill()}
 function bolt(f,o,x,y,dir,dmg,sc){return{x,y,t:0,upd(){this.x+=dir*15;this.t++;
     if(this.t%2)parts.push({x:this.x-dir*24,y:this.y+R(-24,24),vx:-dir*R(2,4),vy:0,life:12,col:'#fff',r:R(1,2),fl:1});
     if((o.x-this.x)*dir<18&&(o.x-this.x)*dir>-45&&Math.abs(o.y-90-this.y)<70){skillHit(f,o,dmg,this.x,this.y,6,this.x-dir*40);this.dead=1}
     if(this.x<-60||this.x>W+60||this.t>90)this.dead=1},
-  draw(){ctx.save();ctx.translate(this.x,this.y);ctx.scale(dir*sc,sc);ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=20;ctx.fillStyle=f.col;
-    ctx.beginPath();ctx.arc(-14,0,40,-1.25,1.25);ctx.arc(-34,0,38,1.1,-1.1,true);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-14,0,39,-1,1);ctx.stroke();ctx.restore()}}}
+  draw(){ctx.save();ctx.translate(this.x,this.y);ctx.scale(dir*sc,sc);ctx.globalCompositeOperation='lighter';ctx.fillStyle=f.col;
+    if(!lowGlow(-30,-40,30,40,20,f.col,windCrescent)){ctx.shadowColor=f.col;ctx.shadowBlur=20}windCrescent(ctx);ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-14,0,39,-1,1);ctx.stroke();ctx.restore()}}}
 defineFighter({id:2,key:'wind',
   name:'หยกพรายพลิ้ว',stance:'waki',alt:['#b4f05a','#5a7d1c'],col:'#5ce0c0',dark:'#1d7a66',acc:'scarf',style:'สายพลิ้วไหว',desc:'หลบเก่ง ชอบกระโดดฟันจากกลางอากาศ',agg:0.66,pb:0.32,agi:.3,jumpy:.2,spd:3.1,pow:1.09,
   pose:[.2,2,30,-1.25,.6,.15,-.45,-.65],
@@ -32,8 +34,8 @@ defineFighter({id:2,key:'wind',
         if(this.t%2)parts.push({x:this.x-dir*30,y:this.y+R(-30,30),vx:-dir*R(2,5),vy:0,life:14,col:'#fff',r:R(1,2),fl:1});
         if(!this.hit&&(o.x-this.x)*dir<20){this.hit=1;ultHit(f,o,6,fin,this.x,this.y);this.dead=1}
         if(this.x<-60||this.x>W+60)this.dead=1},
-        draw(){ctx.save();ctx.translate(this.x,this.y);ctx.scale(dir*1.5,1.5);ctx.globalCompositeOperation='lighter';ctx.shadowColor=f.col;ctx.shadowBlur=24;ctx.fillStyle=f.col;
-          ctx.beginPath();ctx.arc(-14,0,40,-1.25,1.25);ctx.arc(-34,0,38,1.1,-1.1,true);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-14,0,39,-1,1);ctx.stroke();ctx.restore()}})}
+        draw(){ctx.save();ctx.translate(this.x,this.y);ctx.scale(dir*1.5,1.5);ctx.globalCompositeOperation='lighter';ctx.fillStyle=f.col;
+          if(!lowGlow(-30,-40,30,40,24,f.col,windCrescent)){ctx.shadowColor=f.col;ctx.shadowBlur=24}windCrescent(ctx);ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-14,0,39,-1,1);ctx.stroke();ctx.restore()}})}
     return e>=70;
   },
 });
