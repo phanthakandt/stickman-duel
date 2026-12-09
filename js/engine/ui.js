@@ -161,7 +161,7 @@ let mdKey='',tipAt=null,tipT=0; // the card tooltip shows only on a tap/click (�
 const runPicksOf=k=>!(G.run&&RUN)?[]:k?(RUN.foe?RUN.foe.picks:[]):RUN.picks; // k 0 = the player, 1 = this stage's foe
 const countPicks=l=>{const n=new Map();l.forEach(i=>n.set(i,(n.get(i)||0)+1));return n}; // same card twice → one icon with ×2
 function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-')+picks.join();if(key===mdKey)return;mdKey=key;hideTip();
-  F.forEach((f,k)=>{byId('hb'+k).style.color=f.col});
+  F.forEach((f,k)=>{const b=byId('hb'+k);b.style.setProperty('--c',f.col);b.style.setProperty('--d',f.dark)});
   L.forEach((l,k)=>{const el=byId('md'+k);el.hidden=!l.length;
     el.innerHTML=[...countPicks(l)].map(([i,c])=>{const [t,rare]=RUN_OPTS[i];
       return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')})}
