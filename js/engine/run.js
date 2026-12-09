@@ -5,6 +5,8 @@
    ยังไม่มี: เงิน ปลดล็อก เซฟระหว่างรอบ */
 let RUN=null;
 const RUN_N=12,RUN_BOSS=4;
+// the stage 1 foe is a little weaker so the player nearly always gets past it (ผู้ใช้ 9 ธ.ค.): its damage × hit, damage it takes × taken
+const RUN_EASY={hit:.7,taken:1.4}; // measured: stage 1 won 99.3% of 1000 runs (55% without it)
 const runBoss=i=>(i+1)%RUN_BOSS===0; // i = stage index from 0: stages 4, 8 and 12 are bosses
 function runRecords(){try{return JSON.parse(localStorage.getItem('sd-run')||'{}')}catch(e){return{}}}
 function runSave(n,clear){const r=runRecords(),k=ROSTER[RUN.hero].name,o=r[k]||{best:0,clears:0};o.best=Math.max(o.best,n);if(clear)o.clears++;r[k]=o;try{localStorage.setItem('sd-run',JSON.stringify(r))}catch(e){}return o}
@@ -43,17 +45,17 @@ function runDraw(id,n){ // n different options for this fighter (no magic ones f
   return out}
 // every pick folded into one set of numbers, with the caps from the design: crit ≤ 50%, parry and dodge +30% at most each,
 // damage taken cut by half at most, ultimate cooldown no shorter than 40%. Max HP works as how much of each wound is felt.
-function runMods(list,boss){
+function runMods(list,boss,easy){
   const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   list.forEach(i=>RUN_OPTS[i][5](m));
   m.parry=Math.min(m.parry,.3);m.dodge=Math.min(m.dodge,.3);m.taken=Math.max(m.taken,.5);m.ultCd=Math.max(m.ultCd,.4);
   m.critP=Math.max(0,Math.min(.5,.12+m.critP));m.cut*=m.all;m.skill*=m.all;m.ult*=m.all;
-  m.taken*=100/Math.max(50,100+m.hpB)/(boss?1.3:1);m.mana0=Math.min(m.mana0,60);return m}
-function runArm(f,list,boss){const m=runMods(list,boss);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
+  m.taken*=100/Math.max(50,100+m.hpB)/(boss?1.3:1);if(easy){m.cut*=RUN_EASY.hit;m.skill*=RUN_EASY.hit;m.ult*=RUN_EASY.hit;m.taken*=RUN_EASY.taken}m.mana0=Math.min(m.mana0,60);return m}
+function runArm(f,list,boss,easy){const m=runMods(list,boss,easy);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
 // a stage: the hero with every pick so far; the foe with one pick fewer, a boss with one more and +30% life
 function runStage(){const i=RUN.idx,boss=runBoss(i),foe=RUN.queue[i],np=RUN.picks.length;
   if(!RUN.foe||RUN.foe.i!==i)RUN.foe={i,picks:runDraw(foe,boss?np+1:Math.max(0,np-1))};
-  picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false);runArm(F[1],RUN.foe.picks,boss);RUN.offer=null;RUN.sel=null}
+  picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false);runArm(F[1],RUN.foe.picks,boss,i===0);RUN.offer=null;RUN.sel=null}
 const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<RUN_N&&runBoss(RUN.idx)?' · บอส':''}`;
 function runResult(w){
   const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
