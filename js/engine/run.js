@@ -74,6 +74,23 @@ function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0
   const num=v=>{const s=(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');return (v>0?'+':'−')+s.replace('-','')};
   return RUN_NET.map(([k,lb,kind,low,suf])=>{const v=kind==='x'?(m[k]-1)*100:kind==='%'?m[k]*100:m[k];if(Math.abs(v)<.05)return null;
     return [lb+' '+num(v)+(kind==='n'?'':'%')+(suf||''),low?v<0:v>0]}).filter(Boolean)}
+// a fighter's basic stats: the base from ROSTER, and the total after the cards (same caps as runMods; max HP shown as HP,
+// not folded into damage taken). Rows [label, base, total, unit, lower is better?]; boss life and the stage 1 handicap as notes.
+function runStats(id,list,boss,easy){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+  list.forEach(i=>RUN_OPTS[i][5](m));
+  const P=v=>v*100,cd=ULT_CD/60,rows=[
+    ['เลือด',100,Math.max(50,100+m.hpB),''],
+    ['พลังฟัน',P(R.pow),P(R.pow*m.cut*m.all),'%'],
+    ['ความถี่ออกดาบ',P(R.agg),P(Math.min(.95,R.agg*m.rate)),'%'],
+    ['โอกาสปัด',P(R.pb),P(Math.max(0,Math.min(.9,R.pb+Math.min(m.parry,.3)))),'%'],
+    ['โอกาสหลบ',P(R.agi),P(Math.max(0,Math.min(.6,R.agi+Math.min(m.dodge,.3)))),'%'],
+    ['โอกาสคริ',12,P(Math.max(0,Math.min(.5,.12+m.critP))),'%'],
+    ['ดาเมจคริ',250,250*m.critD,'%'],
+    ['ดาเมจที่โดน',100,P(Math.max(m.taken,.5)),'%',1],
+    ['ดูดเลือด',0,P(m.steal),'%']];
+  if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดาเมจอัลติ',100,P(m.ult*m.all),'%'],['คูลดาวน์อัลติ',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['มานาที่ได้',100,P(m.mana),'%'],['มานาตอนเริ่มยก',0,Math.min(m.mana0,60),'']);
+  const notes=[];if(boss)notes.push('บอส: ทนกว่าปกติเท่ากับเลือด +30%');if(easy)notes.push(`ด่านแรก: ทำดาเมจ ×${RUN_EASY.hit} · โดนดาเมจ ×${RUN_EASY.taken}`);
+  return {rows,notes}}
 const RUN_RARE=.2; // a card comes up rare about 1 time in 5
 const runMagic=id=>KITS[ROSTER[id].ult].magic!==false;
 function runDraw(id,n){ // n different options for this fighter (no magic ones for a fighter without magic)

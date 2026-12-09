@@ -160,21 +160,31 @@ goBtn.addEventListener('click',goPress);
 let mdKey='',tipAt=null,tipT=0; // the card tooltip shows only on a tap/click (ผู้ใช้ 9 ธ.ค.), never on hover
 const runPicksOf=k=>!(G.run&&RUN)?[]:k?(RUN.foe?RUN.foe.picks:[]):RUN.picks; // k 0 = the player, 1 = this stage's foe
 const countPicks=l=>{const n=new Map();l.forEach(i=>n.set(i,(n.get(i)||0)+1));return n}; // same card twice → one icon with ×2
-function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-');if(key===mdKey)return;mdKey=key;hideTip();
+function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-')+picks.join();if(key===mdKey)return;mdKey=key;hideTip();
+  F.forEach((f,k)=>{byId('hb'+k).style.color=f.col});
   L.forEach((l,k)=>{const el=byId('md'+k);el.hidden=!l.length;
     el.innerHTML=[...countPicks(l)].map(([i,c])=>{const [t,rare]=RUN_OPTS[i];
       return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')})}
 const mtip=byId('mtip');let mdOp=1;
 function fadeMods(){const op=G.ult?0:Math.max(0,1-Math.min(1,(G.dark||0)*1.5)),q=Math.round(op*50)/50; // same fade as the HUD drawn in the canvas
-  if(q===mdOp)return;mdOp=q;for(const k of [0,1]){const el=byId('md'+k);el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
-function hideTip(){if(tipAt)tipAt.classList.remove('on');tipAt=null;mtip.hidden=true;clearTimeout(tipT)}
+  if(q===mdOp)return;mdOp=q;for(const el of [byId('md0'),byId('md1'),byId('hb0'),byId('hb1')]){el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
+function hideTip(){if(tipAt)tipAt.classList.remove('on','hon');tipAt=null;mtip.hidden=true;clearTimeout(tipT)}
 function showTip(b){const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
   const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span>`;
   mtip.className=rare?'rare':'';
   mtip.innerHTML=`<b>${t}<small>${rare?'หายาก':'ธรรมดา'}${c>1?` · ${c} ใบ`:''}</small></b>${lines}${c>1?'<span class="n">รวมผลของทั้ง '+c+' ใบแล้ว</span>':''}`;
-  mtip.hidden=false;const A=b.closest('.arena').getBoundingClientRect(),B=b.getBoundingClientRect(),w=mtip.offsetWidth;
+  placeTip(b,5000)}
+function placeTip(b,ms){mtip.hidden=false;const A=b.closest('.arena').getBoundingClientRect(),B=b.getBoundingClientRect(),w=mtip.offsetWidth;
   const x=Math.max(6,Math.min(A.width-w-6,B.left-A.left+B.width/2-w/2));mtip.style.left=x+'px';mtip.style.top=(B.bottom-A.top+8)+'px';
-  tipT=setTimeout(hideTip,5000)}
+  tipT=setTimeout(hideTip,ms)}
+// the hilt: a fighter's basic stats, base and with the cards (เส้นทางนักดาบ; elsewhere the base only)
+function showStats(k,b){hideTip();tipAt=b;b.classList.add('hon');const f=F[k],run=G.run&&RUN,l=runPicksOf(k),fi=run&&k&&RUN.foe?RUN.foe.i:-1;
+  const {rows,notes}=runStats(picks[k],l,fi>=0&&runBoss(fi),k===1&&fi===0),fmt=(v,u)=>(Math.round(v*10)/10).toFixed(u===' วิ'&&v%1?1:0)+u;
+  const body=rows.map(([lb,a,t,u,low])=>{const d=Math.round((t-a)*10)/10,cls=!d?'z':(low?d<0:d>0)?'up':'dn';
+    return `<tr><td>${lb}</td><td>${fmt(a,u)}</td>${run?`<td class="${cls}">${d?(d>0?'+':'−')+fmt(Math.abs(d),u):'—'}</td><td class="t">${fmt(t,u)}</td>`:''}</tr>`}).join('');
+  mtip.className='st';mtip.innerHTML=`<b style="color:${f.col}">${f.name}<small>${k?'ศัตรู':'ผู้เล่น'}${run?` · การ์ด ${l.length} ใบ`:''}</small></b><table><tr><th>ค่าพลัง</th><th>พื้นฐาน</th>${run?'<th>การ์ด</th><th>รวม</th>':''}</tr>${body}</table>${notes.map(n=>`<span class="n">${n}</span>`).join('')}`;
+  placeTip(b,8000)}
+[0,1].forEach(k=>byId('hb'+k).addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(tipAt===b)hideTip();else showStats(k,b)}));
 [0,1].forEach(k=>{const el=byId('md'+k);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;e.stopPropagation();if(tipAt===b)hideTip();else showTip(b)});});
 document.addEventListener('click',()=>{if(tipAt)hideTip()});
