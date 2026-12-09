@@ -37,6 +37,33 @@ const RUN_OPTS=[
   ['ไม้ตายต่อเนื่อง',1,1,'คูลดาวน์อัลติ −20%','ดาเมจสกิล −10%',m=>{m.ultCd*=.8;m.skill*=.9}],
   ['ธารมานา',1,1,'มานาที่ได้ +25%','ดาเมจอัลติ −12%',m=>{m.mana*=1.25;m.ult*=.88}],
 ];
+// one icon per option, same order as RUN_OPTS (SVG path in a 24×24 box, lines only)
+const RUN_ICON=[
+  'M19 4 9 14M7 12l5 5M8 16l-4 4M19 4v4M19 4h-4', // คมดาบเหี้ยม
+  'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM12 10v5M9.5 12.5h5', // กายเหล็ก
+  'M13 3 6 13h5l-1 8 7-10h-5z', // มือไว
+  'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0', // ตาเหยี่ยว
+  'M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M6 18l3-3', // ฟันลึก
+  'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z', // ใจนิ่ง
+  'M20 4C11 4 6 10 6 18l-2 2M6 18c7 0 12-5 14-14M9 14h6', // ตัวเบา
+  'M7 4h10l3 5-3 2v9H7v-9L4 9zM10 4c0 2 4 2 4 0', // หนังหนา
+  'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', // ดาบกระหายเลือด
+  'M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3', // ลมหายใจเวท
+  'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', // คาถาแหลม
+  'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v5l3 2', // สมาธิเร็ว
+  'M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-5 6 2z', // ปลดปล่อยเต็มแรง
+  'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9', // เวทสมดุล
+  'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9', // พร้อมรบ
+  'M4 4l11 11M20 4 9 15M13 17l4-4M11 17l-4-4M17 15l3 3M7 15l-3 3', // ดาบโลหิต
+  'M4 21V8h3v3h3V8h4v3h3V8h3v13zM10 21v-4a2 2 0 0 1 4 0v4', // ป้อมปราการ
+  'M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M12 2v6M12 16v6M2 12h6M16 12h6', // นักฆ่า
+  'M3 4h18M5 8h14M7 12h11M9 16h7M11 20h3', // พายุดาบ
+  'M7 3h10l5 6-10 12L2 9zM2 9h20M9 3l3 6 3-6M12 9v12', // เกราะศิลา
+  'M12 3a8 8 0 0 0-5 14v4h10v-4a8 8 0 0 0-5-14zM10 21v-3M14 21v-3M7.4 11a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M13.4 11a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0', // เดิมพันชีวิต
+  'M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5M12 8v4l2.5 1.5', // ไม้ตายต่อเนื่อง
+  'M3 7c3-3 6 3 9 0s6 3 9 0M3 12c3-3 6 3 9 0s6 3 9 0M3 17c3-3 6 3 9 0s6 3 9 0', // ธารมานา
+];
+const runIcon=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${RUN_ICON[i]}"/></svg>`;
 const RUN_RARE=.2; // a card comes up rare about 1 time in 5
 const runMagic=id=>KITS[ROSTER[id].ult].magic!==false;
 function runDraw(id,n){ // n different options for this fighter (no magic ones for a fighter without magic)
@@ -79,7 +106,7 @@ function renderRoute(){
   const dots=byId('rwDots');dots.setAttribute('aria-label',`ความคืบหน้า ผ่านแล้ว ${RUN.idx} จาก ${RUN_N} ด่าน`);
   dots.innerHTML=Array.from({length:RUN_N},(_,i)=>`<span class="${[i<RUN.idx?'done':'',i===RUN.idx?'next':'',runBoss(i)?'boss':''].join(' ').trim()}"></span>`).join('');
   byId('rwCards').innerHTML=RUN.offer.map((i,k)=>{const [t,rare,,gain,cost]=RUN_OPTS[i],on=RUN.sel===k;
-    return `<button class="rwCard${rare?' rare':''}${on?' on':''}" data-opt="${k}" aria-pressed="${on}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b>${t}</b><span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span></button>`}).join('');
+    return `<button class="rwCard${rare?' rare':''}${on?' on':''}" data-opt="${k}" aria-pressed="${on}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b><i class="ci">${runIcon(i)}</i>${t}</b><span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span></button>`}).join('');
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
   const go=byId('rwGo');go.disabled=RUN.sel==null;go.textContent=RUN.sel==null?'เลือก 1 อย่างก่อน':`ยืนยัน · ไปด่าน ${RUN.idx+1}`;
