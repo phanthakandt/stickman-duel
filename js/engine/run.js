@@ -1,12 +1,12 @@
 /* ศึกสติ๊กแมน · run: เส้นทางนักดาบ (โหมดหลัก, docs/design.md section 2)
    เลือกนักดาบหนึ่งตัว ไล่สู้ 12 ด่าน ศัตรูสุ่มไม่ซ้ำในรอบ บอสทุก 4 ด่าน (4, 8, 12) แพ้แล้วจบรอบ ผู้เล่นดูอย่างเดียว
-   ชนะแล้วเลือก 1 จาก 3 (ได้อย่างหนึ่ง แลกอีกอย่าง) สะสมทั้งรอบ ศัตรูได้ตัวเลือกน้อยกว่าผู้เล่น 1 อัน บอสได้มากกว่า 1 อันและเลือด +30%
+   ชนะแล้วเลือก 1 จาก 3 (ได้อย่างหนึ่ง แลกอีกอย่าง) สะสมทั้งรอบ ศัตรูได้ตัวเลือกเท่าผู้เล่น (รวมการ์ดเริ่มต้น) บอสได้มากกว่า 1 อันและเลือด +30%
    ค่าที่เลือกไปอยู่ใน f.mods ซึ่งเอนจินอ่าน (combat/core/physics) ตัวในโหมดอื่นไม่มี f.mods ผลจึงเหมือนเดิมทุกแมตช์
    ยังไม่มี: เงิน ปลดล็อก เซฟระหว่างรอบ */
 let RUN=null;
 const RUN_N=12,RUN_BOSS=4;
 // the stage 1 foe is a little weaker so the player nearly always gets past it (ผู้ใช้ 9 ธ.ค.): its damage × hit, damage it takes × taken
-const RUN_EASY={hit:.7,taken:1.4}; // measured: stage 1 won 99.3% of 1000 runs (55% without it)
+const RUN_EASY={hit:.7,taken:1.4}; // measured: stage 1 won 99.2% of 1000 runs with the foe holding 1 card (55% without it)
 const runBoss=i=>(i+1)%RUN_BOSS===0; // i = stage index from 0: stages 4, 8 and 12 are bosses
 function runRecords(){try{return JSON.parse(localStorage.getItem('sd-run')||'{}')}catch(e){return{}}}
 function runSave(n,clear){const r=runRecords(),k=ROSTER[RUN.hero].name,o=r[k]||{best:0,clears:0};o.best=Math.max(o.best,n);if(clear)o.clears++;r[k]=o;try{localStorage.setItem('sd-run',JSON.stringify(r))}catch(e){}return o}
@@ -89,9 +89,9 @@ function runMods(list,boss,easy){
   m.critP=Math.max(0,Math.min(.5,.12+m.critP));m.cut*=m.all;m.skill*=m.all;m.ult*=m.all;
   m.taken*=100/Math.max(50,100+m.hpB)/(boss?1.3:1);if(easy){m.cut*=RUN_EASY.hit;m.skill*=RUN_EASY.hit;m.ult*=RUN_EASY.hit;m.taken*=RUN_EASY.taken}m.mana0=Math.min(m.mana0,60);return m}
 function runArm(f,list,boss,easy){const m=runMods(list,boss,easy);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
-// a stage: the hero with every pick so far; the foe with one pick fewer, a boss with one more and +30% life
+// a stage: the hero with every pick so far; the foe with as many (it gets a starting card too, ผู้ใช้ 9 ธ.ค.), a boss with one more and +30% life
 function runStage(){const i=RUN.idx,boss=runBoss(i),foe=RUN.queue[i],np=RUN.picks.length;
-  if(!RUN.foe||RUN.foe.i!==i)RUN.foe={i,picks:runDraw(foe,boss?np+1:Math.max(0,np-1))};
+  if(!RUN.foe||RUN.foe.i!==i)RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};
   picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false);runArm(F[1],RUN.foe.picks,boss,i===0);RUN.offer=null;RUN.sel=null}
 const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<RUN_N&&runBoss(RUN.idx)?' · บอส':''}`;
 function runResult(w){

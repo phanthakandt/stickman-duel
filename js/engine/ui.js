@@ -164,7 +164,9 @@ function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',
   L.forEach((l,k)=>{const el=byId('md'+k);el.hidden=!l.length;
     el.innerHTML=[...countPicks(l)].map(([i,c])=>{const [t,rare]=RUN_OPTS[i];
       return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')})}
-const mtip=byId('mtip');
+const mtip=byId('mtip');let mdOp=1;
+function fadeMods(){const op=G.ult?0:Math.max(0,1-Math.min(1,(G.dark||0)*1.5)),q=Math.round(op*50)/50; // same fade as the HUD drawn in the canvas
+  if(q===mdOp)return;mdOp=q;for(const k of [0,1]){const el=byId('md'+k);el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
 function hideTip(){if(tipAt)tipAt.classList.remove('on');tipAt=null;mtip.hidden=true;clearTimeout(tipT)}
 function showTip(b){const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
   const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span>`;
@@ -290,5 +292,6 @@ function loop(now){
   syncAct();
   if(selecting){G.f++;if(SCR==='sel')drawPortraits();requestAnimationFrame(loop);return}
   if(!paused){acc+=dt*speed*(G.slowT>0?.3:1);let n=0;while(acc>=FPS&&n<10){step();acc-=FPS;n++}if(n>=10)acc=0}
-  render();requestAnimationFrame(loop);
+  render();fadeMods();requestAnimationFrame(loop);
+  if(SCR==='fight'&&G.phase==='runnext'&&RUN&&!paused)goPress(); // เส้นทางนักดาบ: a win goes straight to the card pick (ผู้ใช้ 9 ธ.ค.)
 }
