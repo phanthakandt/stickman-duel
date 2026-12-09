@@ -157,24 +157,27 @@ function goPress(){if(G.phase==='gtend'&&GT){gtStart(GT.hero);return}
   if(G.phase!=='ready')return;if(REC&&REC.armed)recStart();G.phase='intro';G.pt=0;G.locked=true;if(paused)closePause()}
 goBtn.addEventListener('click',goPress);
 /* ---------- การ์ดที่เลือก (เส้นทางนักดาบ): the hero's picks, the same card twice shown once with ×2; the fight waits while it is open ---------- */
-const cdEl=byId('cd');let cdWas=false,cdFrom=null,mdKey='';
+let mdKey='',tipAt=null,tipT=0,tipPin=false; // tipPin: opened by a tap/click (a second tap closes it) rather than by the mouse passing over
 const runPicksOf=k=>!(G.run&&RUN)?[]:k?(RUN.foe?RUN.foe.picks:[]):RUN.picks; // k 0 = the player, 1 = this stage's foe
 const countPicks=l=>{const n=new Map();l.forEach(i=>n.set(i,(n.get(i)||0)+1));return n}; // same card twice → one icon with ×2
-function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-');if(key===mdKey)return;mdKey=key;
+function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-');if(key===mdKey)return;mdKey=key;hideTip();
   L.forEach((l,k)=>{const el=byId('md'+k);el.hidden=!l.length;
     el.innerHTML=[...countPicks(l)].map(([i,c])=>{const [t,rare]=RUN_OPTS[i];
-      return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" aria-haspopup="dialog" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')})}
-function openCards(k,at,btn){const l=runPicksOf(k);if(!l.length)return;const f=F[k],n=countPicks(l);cdFrom=btn||null;
-  const fi=k&&RUN.foe?RUN.foe.i:-1,st=fi<0?[]:runBoss(fi)?['บอส · เลือด +30%']:[];
-  byId('cdT').textContent=k?'การ์ดของศัตรู':'การ์ดที่เลือก';
-  byId('cdSub').innerHTML=[`<b style="color:${f.col}">${f.name}</b>`,`สะสม ${l.length} ใบ`,...st].join(' · ');
-  byId('cdList').innerHTML=[...n].map(([i,c])=>{const [t,rare,,gain,cost]=RUN_OPTS[i];
-    return `<div class="cdC${rare?' rare':''}${i===at?' on':''}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b><i class="ci">${runIcon(i)}</i>${t}${c>1?`<small>×${c}</small>`:''}</b><span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span></div>`}).join('');
-  if(!cdEl.hidden){focusIn(byId('cdGo'));return}cdWas=paused;paused=true;cdEl.hidden=false;focusIn(byId('cdGo'));
-  const on=byId('cdList').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
-function closeCards(){if(cdEl.hidden)return;cdEl.hidden=true;paused=cdWas;focusIn(cdFrom)}
-[0,1].forEach(k=>byId('md'+k).addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openCards(k,+b.dataset.i,b)}));
-byId('cdGo').addEventListener('click',closeCards);
+      return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')})}
+const mtip=byId('mtip');
+function hideTip(){if(tipAt)tipAt.classList.remove('on');tipAt=null;tipPin=false;mtip.hidden=true;clearTimeout(tipT)}
+function showTip(b){const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
+  const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span>`;
+  mtip.className=rare?'rare':'';
+  mtip.innerHTML=`<b>${t}<small>${rare?'หายาก':'ธรรมดา'}${c>1?` · ${c} ใบ`:''}</small></b>${lines}${c>1?'<span class="n">รวมผลของทั้ง '+c+' ใบแล้ว</span>':''}`;
+  mtip.hidden=false;const A=b.closest('.arena').getBoundingClientRect(),B=b.getBoundingClientRect(),w=mtip.offsetWidth;
+  const x=Math.max(6,Math.min(A.width-w-6,B.left-A.left+B.width/2-w/2));mtip.style.left=x+'px';mtip.style.top=(B.bottom-A.top+8)+'px';
+  tipT=setTimeout(hideTip,5000)}
+[0,1].forEach(k=>{const el=byId('md'+k);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;e.stopPropagation();if(tipAt===b&&tipPin){hideTip();return}if(tipAt!==b)showTip(b);tipPin=true;clearTimeout(tipT);tipT=setTimeout(hideTip,5000)});
+  el.addEventListener('pointerover',e=>{const b=e.target.closest('[data-i]');if(b&&e.pointerType==='mouse'&&tipAt!==b)showTip(b)});
+  el.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!tipPin&&!el.contains(e.relatedTarget))hideTip()})});
+document.addEventListener('click',()=>{if(tipAt)hideTip()});
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
@@ -201,7 +204,7 @@ function pmLine(){
   return 'ดวลอิสระ'+rd;
 }
 function openPause(){
-  if(SCR!=='fight'||!G.phase||!cdEl.hidden)return;closeClipPause();paused=true;byId('pmSub').textContent=pmLine();showSpeed();pmEl.hidden=false;syncAct();focusIn(byId('pmGo'));
+  if(SCR!=='fight'||!G.phase)return;hideTip();closeClipPause();paused=true;byId('pmSub').textContent=pmLine();showSpeed();pmEl.hidden=false;syncAct();focusIn(byId('pmGo'));
 }
 function closePause(quiet){if(pmEl.hidden&&!paused)return;paused=false;pmEl.hidden=true;if(!quiet){syncAct();focusIn(byId('pause'))}}
 function togglePause(){pmEl.hidden?openPause():closePause()}
@@ -215,7 +218,7 @@ addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(skOpen){closeSk();return}
   if(!byId('clip').hidden){dropClip();return}
-  if(!cdEl.hidden){closeCards();return}
+  if(tipAt){hideTip();return}
   if(SCR==='fight'&&!pmEl.hidden){closePause();return}
   if(SCR==='sel'||SCR==='set'||SCR==='bk')goBack(SCR);
 });

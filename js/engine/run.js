@@ -64,6 +64,16 @@ const RUN_ICON=[
   'M3 7c3-3 6 3 9 0s6 3 9 0M3 12c3-3 6 3 9 0s6 3 9 0M3 17c3-3 6 3 9 0s6 3 9 0', // ธารมานา
 ];
 const runIcon=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${RUN_ICON[i]}"/></svg>`;
+// the net effect of one card held c times, as lines [text, good?]: multipliers compound (+10% twice = +21%), flat values add
+// [field, label, kind ('x' multiplier / '%' added fraction / 'n' added number), lower is better?, suffix]
+const RUN_NET=[['all','ดาเมจทุกแบบ','x'],['cut','ดาเมจฟัน','x'],['skill','ดาเมจสกิล','x'],['ult','ดาเมจอัลติ','x'],['critP','โอกาสคริ','%'],['critD','ดาเมจคริ','x'],
+  ['rate','ความถี่ออกดาบ','x'],['parry','โอกาสปัด','%'],['dodge','โอกาสหลบ','%'],['hpB','เลือดสูงสุด','n'],['taken','ดาเมจที่โดน','x',1],['steal','ดูดเลือด','%',0,' ของดาเมจฟัน'],
+  ['mana','มานาที่ได้','x'],['mana0','เริ่มแต่ละยกด้วยมานา','n'],['ultCd','คูลดาวน์อัลติ','x',1]];
+function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+  for(let k=0;k<c;k++)RUN_OPTS[i][5](m);
+  const num=v=>{const s=(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');return (v>0?'+':'−')+s.replace('-','')};
+  return RUN_NET.map(([k,lb,kind,low,suf])=>{const v=kind==='x'?(m[k]-1)*100:kind==='%'?m[k]*100:m[k];if(Math.abs(v)<.05)return null;
+    return [lb+' '+num(v)+(kind==='n'?'':'%')+(suf||''),low?v<0:v>0]}).filter(Boolean)}
 const RUN_RARE=.2; // a card comes up rare about 1 time in 5
 const runMagic=id=>KITS[ROSTER[id].ult].magic!==false;
 function runDraw(id,n){ // n different options for this fighter (no magic ones for a fighter without magic)
