@@ -66,10 +66,10 @@ async function screens(browser, file, tag, opts, perRow) {
   await page.click('[data-mode="duel"]'); await page.waitForTimeout(400);
   const r = await page.evaluate(() => {
     const cs = [...document.querySelectorAll('.roster .ch')].filter(e => e.offsetParent), top = cs.length ? cs[0].getBoundingClientRect().top : 0;
-    return { n: cs.length, row: cs.filter(e => Math.abs(e.getBoundingClientRect().top - top) < 2).length };
+    return { n: cs.length, all: ROSTER.length, row: cs.filter(e => Math.abs(e.getBoundingClientRect().top - top) < 2).length };
   });
   ok(await shown(page, 'sel'), `${tag}: กด ดวลอิสระ แล้วไปหน้าเลือกนักดาบ`);
-  ok(r.n === 22, `${tag}: การ์ดนักดาบ ${r.n} ใบ`);
+  ok(r.n === r.all, `${tag}: การ์ดนักดาบ ${r.n} ใบ (ครบทุกตัวใน ROSTER)`);
   ok(r.row === perRow, `${tag}: แถวละ ${r.row} ใบ (ต้องการ ${perRow})`);
   await page.click('.roster [data-ch="9"]'); await page.click('.roster [data-ch="3"]'); // left, then right
   ok(await page.evaluate('picks.join()') === '9,3', `${tag}: แตะเลือกฝั่งซ้ายและขวาได้`);
