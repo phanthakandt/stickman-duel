@@ -168,7 +168,7 @@ function drawFx(e){
 }
 function hud(){
   F.forEach((f,i)=>{
-    const w=Math.min(380,W*.4),x=i?W-30-w:30,y=22,dir=i?-1:1;
+    const w=Math.min(380,W*.4),x=i?W-52-w:52,y=22,dir=i?-1:1; // 52 in from the edge: room for the round sword badge (.hilt) outside the bar
     ctx.fillStyle='#120a07cc';ctx.fillRect(x-4,y-4,w+8,30);
     const fill=(v,c)=>{const ww=w*v/100;ctx.fillStyle=c;ctx.fillRect(i?x+w-ww:x,y,ww,22)};
     fill(f.gh,'#fff6');
