@@ -179,7 +179,7 @@ function placeTip(b,ms){mtip.hidden=false;const A=b.closest('.arena').getBoundin
   tipT=setTimeout(hideTip,ms)}
 // the hilt: a fighter's basic stats, base and with the cards (เส้นทางนักดาบ; elsewhere the base only)
 function showStats(k,b){hideTip();tipAt=b;b.classList.add('hon');const f=F[k],run=G.run&&RUN,l=runPicksOf(k),fi=run&&k&&RUN.foe?RUN.foe.i:-1;
-  const {rows,notes}=runStats(picks[k],l,fi>=0&&runBoss(fi),k===1&&fi===0),fmt=(v,u)=>(Math.round(v*10)/10).toFixed(u===' วิ'&&v%1?1:0)+u;
+  const {rows,notes}=runStats(picks[k],l,fi>=0&&runBoss(fi),fi>=0?runAdj(fi):null),fmt=(v,u)=>(Math.round(v*10)/10).toFixed(u===' วิ'&&v%1?1:0)+u;
   const body=rows.map(([lb,a,t,u,low])=>{const d=Math.round((t-a)*10)/10,cls=!d?'z':(low?d<0:d>0)?'up':'dn';
     return `<tr><td>${lb}</td><td>${fmt(a,u)}</td>${run?`<td class="${cls}">${d?(d>0?'+':'−')+fmt(Math.abs(d),u):'—'}</td><td class="t">${fmt(t,u)}</td>`:''}</tr>`}).join('');
   mtip.className='st';mtip.innerHTML=`<b style="color:${f.col}">${f.name}<small>${k?'ศัตรู':'ผู้เล่น'}${run?` · การ์ด ${l.length} ใบ`:''}</small></b><table><tr><th>ค่าพลัง</th><th>พื้นฐาน</th>${run?'<th>การ์ด</th><th>รวม</th>':''}</tr>${body}</table>${notes.map(n=>`<span class="n">${n}</span>`).join('')}`;
