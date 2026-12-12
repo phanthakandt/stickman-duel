@@ -2,6 +2,7 @@
 /* ---------- fire: flames, burning, buffs ---------- */
 const AURA=175,ARMOR=.75;
 function flame(f,x,y,vx,vy,r,life){const p={x,y,vx,vy,r,life,max:life,fire:1,fl:1,pal:['#fff4c8',f.col,f.dark],col:f.col};if(isMirror(f))monoPart(p);parts.push(p)}
+const BLINK_D=6,BLINK_BURN=150; // เพลิงวาบ: the cut, and how long the foe burns after it
 function ignite(f,o,dur){if(o.st==='ko')return;sfx('fire');if(!(o.burn>0))pop(o.x,o.y-150,'ติดไฟ!',f.col,1);o.burn=Math.max(o.burn||0,dur);o.burnSrc=f}
 // burning blade, burning body and the burn they leave (poison and slowness tick right after, in status.js)
 function fireTick(f,o){
@@ -29,11 +30,19 @@ defineFighter({id:7,key:'breath',
     if(IMG_ON){const t=breathTex('spark',f.col);[[8,-26,0],[-2,-31,1],[-13,-27,2]].forEach(([dx,dy,k])=>IMG.put(t,hx+s*dx+fw(k),hy+dy,0,1,true));return}
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=f.col;ctx.shadowColor=f.col;ctx.shadowBlur=8;[[8,-26,0],[-2,-31,1],[-13,-27,2]].forEach(([dx,dy,k])=>{ctx.beginPath();ctx.arc(hx+s*dx+fw(k),hy+dy,1.8,0,7);ctx.fill()});ctx.restore()}}},
   icon:'<path d="M12 22c-4 0-7-3-7-7c0-4 4-6 4-11c3 2 4 4 4 6c1-1 2-2 2-4c2 2 4 5 4 9c0 4-3 7-7 7z"/>',
-  sktxt:[['ดาบเพลิง','จุดไฟที่ดาบ 7 วินาที ฟันโดนแล้วคู่ต่อสู้ติดไฟ เสียเลือดต่อเนื่อง'],['กายเพลิง','ลุกเป็นไฟทั้งตัว 7 วินาที รับดาเมจน้อยลง 25% และเผาคู่ต่อสู้ที่เข้ามาใกล้'],['ลมหายใจกัลป์','พ่นไฟเป็นสายยาวใส่คู่ต่อสู้ แล้วทิ้งให้ติดไฟอีก 5 วินาที']],
-  skill:{name:'ดาบเพลิง',lead:99,want:(d,f)=>f.fireBlade>0?0:d<260?.5:.25,run(f,o,t){ // set the blade alight: normal cuts ignite the foe
-    if(t===1){f.upose=[0,10,-6,3.05,.5,.1,-.4,-.6];f.uk=.4}
-    if(t===12){sfx('fire',1);f.fireBlade=420;if(f.gripW&&f.tipW)for(let i=0;i<24;i++){const u=Math.random();flame(f,f.gripW[0]+(f.tipW[0]-f.gripW[0])*u,f.gripW[1]+(f.tipW[1]-f.gripW[1])*u,R(-2,2),-R(1,3),R(3,6),RI(18,28))}flashFx(f.tipW?f.tipW[0]:f.x,f.tipW?f.tipW[1]:f.y-120,60)}
-    return t>=24}},
+  sktxt:[['เพลิงวาบ','แวบหายไปในเปลวไฟ โผล่ข้างตัวศัตรูแล้วฟันด้วยดาบที่ลุกเป็นไฟ ศัตรูติดไฟเสียเลือดต่อเนื่อง จากนั้นแวบกลับมายืนที่เดิม'],['กายเพลิง','ลุกเป็นไฟทั้งตัว 7 วินาที รับดาเมจน้อยลง 25% และเผาคู่ต่อสู้ที่เข้ามาใกล้'],['ลมหายใจกัลป์','พ่นไฟเป็นสายยาวใส่คู่ต่อสู้ แล้วทิ้งให้ติดไฟอีก 5 วินาที']],
+  skill:{name:'เพลิงวาบ',lead:12,want:d=>d>120?.3:.15,run(f,o,t){ // ผู้ใช้ 12 ธ.ค. (แทนดาบเพลิง): gone in a burst of flame, a burning cut from beside the foe, and back where he stood
+    const burst=(x,n)=>{for(let i=0;i<n;i++)flame(f,x+R(-22,22),f.y-R(10,150),R(-2.5,2.5),-R(1,4),R(3,7),RI(16,28));fxs.push({ty:'ring',x,y:f.y-80,col:f.col,t:0,life:18})};
+    if(t===1){f.fx0=f.x;f.upose=[.3,-10,20,-2.6,.8,.2,-.5,-.8];f.uk=.6}
+    if(t===4){burst(f.x,22);sfx('fire',1);f.vanish=7;f.blockAt=0}                                        // gone
+    if(t===10){const side=o.x>f.fx0?1:-1;f.vanish=0;f.x=clampX(o.x+side*62);f.s=-side;f.aid++;burst(f.x,16);f.fireBlade=Math.max(f.fireBlade,24); // there, on the far side of the foe, the blade alight
+      f.upose=[-.1,-6,-34,-2.4,.6,.1,-.4,-.6];f.uk=.9}
+    if(t===13){f.upose=[.45,50,4,.9,1,.25,-.75,-1.1];f.uk=1;sfx('slash',1); // the burning cut
+      const cx=f.x+f.s*40,cy=f.y-100;slashFx(cx,cy,-.7,f.col);slashFx(cx,cy,-.55,'#ffe2a8');for(let i=0;i<14;i++)flame(f,cx+R(-20,20),cy+R(-30,30),R(-2,2),-R(.5,2.5),R(3,6),RI(14,24));
+      if(!hiddenFx(o)&&Math.abs(o.x-f.x)<120){const r=skillHit(f,o,BLINK_D,o.x,o.y-90,5,f.x);if(r==='hit')ignite(f,o,BLINK_BURN)}}
+    if(t===22){burst(f.x,18);sfx('fire');f.vanish=6}                                                     // gone again
+    if(t===27){f.vanish=0;f.x=clampX(f.fx0);f.s=o.x>f.x?1:-1;burst(f.x,14);f.upose=ST.katsugi;f.uk=.4}  // and back where he stood
+    return t>=34}},
   skill2:{name:'กายเพลิง',lead:99,want:(d,f)=>f.fireBody>0?0:d<220?.45:.2,run(f,o,t){ // wreathe the body in fire that scalds anyone close
     if(t===1){f.upose=[-.15,6,30,-1.3,.65,.15,-.55,-.75];f.uk=.4}
     if(t===14){sfx('fire',1);f.fireBody=420;fxs.push({ty:'ring',x:f.x,y:GY,col:f.col,t:0,life:36,big:1});flashFx(f.x,f.y-80,120);G.shake=8;
