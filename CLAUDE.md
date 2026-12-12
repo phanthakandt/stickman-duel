@@ -88,15 +88,15 @@ tools/perf.js            วัดเวลาวาดต่อเฟรมร�
 
 | hook | เรียกเมื่อ / คืนค่า | ผู้ใช้ปัจจุบัน (ลำดับ) |
 |---|---|---|
-| `tick(f,o)` | ทุกเฟรมของนักดาบแต่ละคน (ไม่ทำซ้ำในจังหวะเร็วของเวลาช้า) | 100 breath ไฟ · 200 status พิษ/ช้า · 300 glacier น้ำแข็ง · 400 status banished · 500 status vanish · 600 holy ฟื้นเลือด · 700 chrono · 800 status ifr · 900 holy ม่าน/พันธสัญญา · 950 mist · 1000 status สับสน/ผนึก/หมอก · 1100 status dashing · 1200 status ตรึง · 1300 roar · 1400 quake เกราะศิลา · 1500 sand ดาบทราย (นับเวลาและฟาดแส้จากระยะไกลเอง จึงใช้ได้ทั้งเจ้าของและตัวยืมท่า) |
-| `hurt(o,d,magic)` | ก่อนหักเลือด คืนดาเมจที่เหลือ หรือ `null` = ไม่หักเลย | 100 pure · 200 holy · 300 breath · 350 quake · 400 roar |
+| `tick(f,o)` | ทุกเฟรมของนักดาบแต่ละคน (ไม่ทำซ้ำในจังหวะเร็วของเวลาช้า) | 100 breath ไฟ · 200 status พิษ/ช้า · 300 glacier น้ำแข็ง · 400 status banished · 500 status vanish · 600 holy ฟื้นเลือด · 700 chrono · 800 status ifr · 900 holy ม่าน/พันธสัญญา · 950 mist · 1000 status สับสน/ผนึก/หมอก · 1100 status dashing · 1200 status ตรึง · 1300 roar · 1400 quake ล้างท่ารอสวนเมื่อหลุดจากท่า · 1500 sand ดาบทราย (นับเวลาและฟาดแส้จากระยะไกลเอง จึงใช้ได้ทั้งเจ้าของและตัวยืมท่า) |
+| `hurt(o,d,magic)` | ก่อนหักเลือด คืนดาเมจที่เหลือ หรือ `null` = ไม่หักเลย | 100 pure · 200 holy · 300 breath · 400 roar |
 | `heal(o,h)` | ก่อนเพิ่มเลือด คืนค่าที่เหลือ หรือ `null` | 100 holy |
 | `resist(o,d,x,y)` | ดาเมจเวท (สกิล/ไม้ตาย) ตัวแรกที่คืนค่าไม่ใช่ undefined ชนะ | 100 holy · 200 pure |
-| `evade(f,o,kind)` | ก่อนฟัน/สกิลโดน (`kind` = 'strike' / 'skill') คืน true = พลาด | mist |
+| `evade(f,o,kind)` | ก่อนฟัน/สกิลโดน (`kind` = 'strike' / 'skill') คืน true = พลาด | mist · quake (ท่ารอสวน: พลาดแล้วตั้ง `o.qTrig` ให้สวนกลับ) |
 | `cutMul(f)` | ตัวคูณดาเมจฟัน | glacier |
 | `heavy(f)` | true = ฟันทะลวงการ์ด | roar |
 | `sureCrit(f)` | true = คริแน่นอน (ทุกตัวถูกเรียก) | roar |
-| `dmgText(o,dd,crit)` | ข้อความตัวเลขดาเมจ คืน string หรือ null | breath quake |
+| `dmgText(o,dd,crit)` | ข้อความตัวเลขดาเมจ คืน string หรือ null | breath |
 | `onCut(f,o)` | หลังฟันโดน | 100 breath · 200 glacier · 300 chrono |
 | `unseen(f,o)` | true = AI ของ f มองไม่เห็นท่าของ o | mist |
 | `timeWarp()` | คืน `{f, div}` = f เร็ว 2 เท่า คู่ต่อสู้ขยับ 1 ใน div เฟรม | chrono |
@@ -104,7 +104,7 @@ tools/perf.js            วัดเวลาวาดต่อเฟรมร�
 | `buffed(f)` | true = ตัวยืมท่ากำลังถือบัฟที่ยืมมา (วาดขาวดำ) | breath roar holy chrono quake sand |
 | `tint(f)` | สีตัว `{body,rim}` หรือ null | roar |
 | `alpha(f)` | ความโปร่งใสของตัว หรือ null | mist |
-| `drawAura/drawGlow/drawCrown/drawOver/drawFront(D)` | ชั้นวาดใน drawFighter: หลังสุด → รอบตัว → เหนือหัว → ทับตัว → หน้าสุด | breath / roar / roar / glacier(100) roar(200) quake(300) / glacier |
+| `drawAura/drawGlow/drawCrown/drawOver/drawFront(D)` | ชั้นวาดใน drawFighter: หลังสุด → รอบตัว → เหนือหัว → ทับตัว → หน้าสุด | breath / roar / roar / glacier(100) roar(200) / glacier |
 | `hudBar(f,i,x,y,w)` | วาดเพิ่มบนหลอดเลือด | roar |
 | `bladeHide(f)` | true = ไม่วาดใบดาบเหล็ก (แสง แกนขาว และรอยดาบ) ให้ `drawBlade` วาดแทน | — (ตอนนี้ยังไม่มีตัวไหนใช้) |
 | `drawBlade({f,s,g,tip,at,q0,q1})` | วาดใบดาบเองเมื่อ `bladeHide` เป็น true (พิกัดของตัว `at(len)` = จุดบนใบดาบห่างด้าม len) | — |
