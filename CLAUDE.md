@@ -106,8 +106,8 @@ tools/perf.js            วัดเวลาวาดต่อเฟรมร�
 | `alpha(f)` | ความโปร่งใสของตัว หรือ null | mist |
 | `drawAura/drawGlow/drawCrown/drawOver/drawFront(D)` | ชั้นวาดใน drawFighter: หลังสุด → รอบตัว → เหนือหัว → ทับตัว → หน้าสุด | breath / roar / roar / glacier(100) roar(200) quake(300) / glacier |
 | `hudBar(f,i,x,y,w)` | วาดเพิ่มบนหลอดเลือด | roar |
-| `bladeHide(f)` | true = ไม่วาดใบดาบเหล็ก (แสง แกนขาว และรอยดาบ) ให้ `drawBlade` วาดแทน | sand (ตอนดาบเป็นทราย และตอนแส้ทรายยืดออกไป) |
-| `drawBlade({f,s,g,tip,at,q0,q1})` | วาดใบดาบเองเมื่อ `bladeHide` เป็น true (พิกัดของตัว `at(len)` = จุดบนใบดาบห่างด้าม len) | sand |
+| `bladeHide(f)` | true = ไม่วาดใบดาบเหล็ก (แสง แกนขาว และรอยดาบ) ให้ `drawBlade` วาดแทน | — (ตอนนี้ยังไม่มีตัวไหนใช้) |
+| `drawBlade({f,s,g,tip,at,q0,q1})` | วาดใบดาบเองเมื่อ `bladeHide` เป็น true (พิกัดของตัว `at(len)` = จุดบนใบดาบห่างด้าม len) | — |
 
 `D` = `{f,s,hip,neck,head,hx,hy,flash,body,rim,wv,shape}` (ตำแหน่งในพิกัดของตัว `shape(pts,fill)` วาดรูปหลายเหลี่ยมมีขอบ)
 
