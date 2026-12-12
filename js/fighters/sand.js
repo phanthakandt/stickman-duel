@@ -2,14 +2,22 @@
 /* ---------- sand (ธุลีมรุ): the blade falls to sand and lashes out as a whip that reaches anywhere on the field ---------- */
 const SAND_T=420,SAND_LASH=[5,7],SAND_GRAB=9,SAND_PALE='#f2d29b';
 const sandGrain=(x,y,col,sp=1)=>parts.push({x,y,vx:R(-1,1)*sp,vy:R(-.6,.9)*sp,life:RI(14,26),col:Math.random()<.5?col:SAND_PALE,r:R(1.2,2.4)});
-// a whip of sand from the tip of the blade to (x1,y1): it shoots out, sways, then crumbles
-function sandWhip(f,x1,y1,life=16,wide=1){const x0=f.x+f.s*46,y0=f.y-104,sag=R(30,70)*(Math.random()<.5?1:-1),ph=R(0,TAU),N=Math.max(12,Math.round(Math.abs(x1-x0)/10));
-  return{t:0,upd(){this.t++;if(this.t===4)for(let i=0;i<14*wide;i++)sandGrain(x1+R(-14,14),y1+R(-14,14),f.col,2.4);if(this.t>life)this.dead=1},
-    draw(){const run=Math.min(1,this.t/4),fade=Math.min(1,(life-this.t)/8),m=Math.round(N*run),pt=k=>{const u=k/N,w=Math.sin(u*Math.PI)*sag*(1-this.t/life*.6)+Math.sin(u*9+ph+this.t*.6)*6*u;return[x0+(x1-x0)*u,y0+(y1-y0)*u+w]};
+// the blade itself as the whip: the sand runs out from the hilt to (x1,y1), dense and thick, then draws back into a blade (ผู้ใช้ 12 ธ.ค.)
+function sandWhip(f,x1,y1,life=18,wide=1){const sag=R(26,60)*(Math.random()<.5?1:-1),ph=R(0,TAU),OUT=3,HOLD=8;
+  return{t:0,upd(){this.t++;f.whipT=G.f+2; // while it is out there is no blade in his hand: it is all out here
+      if(this.t===OUT)for(let i=0;i<18*wide;i++)sandGrain(x1+R(-14,14),y1+R(-14,14),f.col,2.6);
+      if(this.t>HOLD&&this.t%2===0)sandGrain(x1+R(-20,20),y1+R(-10,10),f.col,.8);
+      if(this.t>life)this.dead=1},
+    draw(){const g=f.gripW||[f.x+f.s*30,f.y-100],ext=this.t<OUT?this.t/OUT:this.t<HOLD?1:Math.max(0,1-(this.t-HOLD)/(life-HOLD)),
+        ex=g[0]+(x1-g[0])*ext,ey=g[1]+(y1-g[1])*ext,L=Math.hypot(ex-g[0],ey-g[1]);if(L<4)return;
+      const nx=-(ey-g[1])/L,ny=(ex-g[0])/L,sw=sag*Math.min(1,L/300)*(this.t<HOLD?1:.5),
+        pt=u=>{const w=Math.sin(u*Math.PI)*sw+Math.sin(u*8+ph+this.t*.7)*5*u;return[g[0]+(ex-g[0])*u+nx*w,g[1]+(ey-g[1])*u+ny*w]};
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap=ctx.lineJoin='round';
-      ctx.globalAlpha=.35*fade;ctx.strokeStyle=f.col;ctx.lineWidth=9*wide;ctx.beginPath();for(let k=0;k<=m;k++)k?ctx.lineTo(...pt(k)):ctx.moveTo(...pt(k));ctx.stroke();
-      ctx.globalAlpha=.9*fade;for(let k=0;k<=m;k++){const [x,y]=pt(k);for(let j=0;j<2*wide;j++){const jx=Math.sin(k*12.9+j*7+this.t*.9)*4*wide,jy=Math.cos(k*7.3+j*3+this.t*1.1)*4*wide;
-        ctx.fillStyle=(k+j)%3?f.col:(k+j)%2?SAND_PALE:'#fff';ctx.fillRect(x+jx-1.2,y+jy-1.2,2.4,2.4)}}
+      ctx.globalAlpha=.32;ctx.strokeStyle=f.col;ctx.lineWidth=18*wide;ctx.beginPath();for(let k=0;k<=24;k++){const q=pt(k/24);k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke();
+      const n=Math.min(1800,Math.round(L*2.4*wide)+60);
+      for(let k=0;k<n;k++){const u=((k*.6180339)%1),q=pt(u),hw=(13*(1-u)+5)*wide,h1=Math.sin(k*12.9898)*43758.5,h2=Math.sin(k*78.233)*12345.6,r1=h1-Math.floor(h1)-.5,r2=h2-Math.floor(h2)-.5,
+          fl=Math.sin(this.t*.5+k)*1.2,ox=nx*(r1*2*hw+fl)+r2*3,oy=ny*(r1*2*hw+fl)+r2*3,z=(k%6?2.6:3.8)*(1-u*.3);
+        ctx.globalAlpha=.55+.45*(1-Math.abs(r1)*2);ctx.fillStyle=k%5===0?'#fff':k%2?f.col:SAND_PALE;ctx.fillRect(q[0]+ox-z/2,q[1]+oy-z/2,z,z)}
       ctx.restore()}}}
 function sandTick(f,o){
   if(!(f.sandT>0))return;f.sandT--;if(f.lashCd>0)f.lashCd--;
@@ -52,7 +60,8 @@ defineFighter({id:23,key:'sand',
     s_lash:{name:'แส้ธุลี',end:30,k:.8, // the arm whips back over the shoulder then cracks forward: the sand blade runs out across the field
       keys:[[0,[.08,18,6,1.2,.5,.08,-.36,-.56]],[9,[-.12,-6,-34,-2.5,.45,.05,-.3,-.5]],[13,[.38,46,6,.9,.9,.2,-.7,-1]],[26,[.2,30,10,.9,.6,.1,-.45,-.7]]],
       hits:[[12,15,SAND_LASH,900,3,0,1.1]],
-      fx(f,t){if(t===12){const o=foeOf(f);sfx('sandlash');const reach=o&&(o.x-f.x)*f.s>-10?o.x:f.x+f.s*900;monoRun(isMirror(f),()=>ufx.push(sandWhip(f,Math.max(10,Math.min(W-10,reach)),(o?o.y:f.y)-90,15)))}}},
+      fx(f,t){if(t===13)for(let i=fxs.length-1;i>=0;i--)if(fxs[i].ty==='arc'&&fxs[i].col===f.col&&Math.abs(fxs[i].x-f.x)<160){fxs.splice(i,1);break} // no steel arc: the swing is all in the sand
+        if(t===12){const o=foeOf(f);sfx('sandlash');const reach=o&&(o.x-f.x)*f.s>-10?o.x:f.x+f.s*900;monoRun(isMirror(f),()=>ufx.push(sandWhip(f,Math.max(10,Math.min(W-10,reach)),(o?o.y:f.y)-90,18)))}}},
   },
   drawAcc:{
     back(D){const {f,s,hip,neck,head,hx,hy,wv}=D; // the tail of the head cloth streams out behind
@@ -66,7 +75,7 @@ defineFighter({id:23,key:'sand',
   sktxt:[['แส้ธุลีรัด','สะบัดแส้ทรายพุ่งไปถึงศัตรูไม่ว่าอยู่ตรงไหนของสนาม ถ้าโดนจะกระชากศัตรูเข้ามาหาตัว'],['ดาบธุลี','ใบดาบสลายเป็นผงทราย 7 วินาที ระหว่างนั้นฟาดเป็นแส้ยาวได้ทั่วทั้งสนาม ศัตรูอยู่ไกลแค่ไหนก็ฟันถึง'],['มหาพายุทราย','พายุทรายปกคลุมสนาม ใบดาบทรายยักษ์กวาดผ่านทั้งสนาม 3 ครั้ง แล้วดาบทรายสูงเท่าฟ้าพุ่งลงปักศัตรู']],
   skill:{name:'แส้ธุลีรัด',lead:12,want:d=>d>220?.55:d>140?.25:.05,run(f,o,t){ // a whip of sand flung out to the foe wherever they are, then hauled back
     if(t===1){f.upose=[-.12,-6,-34,-2.5,.45,.05,-.3,-.5];f.uk=.4;for(let i=0;i<10;i++)sandGrain(f.x+f.s*R(10,60),f.y-R(80,140),f.col,1)}
-    if(t===10){f.upose=[.38,46,6,.9,.9,.2,-.7,-1];f.uk=.8;sfx('sandlash');ufx.push(sandWhip(f,o.x,o.y-90,20,1.4));
+    if(t===10){f.upose=[.38,46,6,.9,.9,.2,-.7,-1];f.uk=.8;sfx('sandlash');ufx.push(sandWhip(f,o.x,o.y-90,22,1.3));
       if(!hiddenFx(o)){const r=skillHit(f,o,SAND_GRAB,o.x,o.y-90,0,f.x);
         if(r==='hit'&&Math.abs(o.x-f.x)>120){o.vx=-Math.sign(o.x-f.x)*15;o.vy=-4;pop(o.x,o.y-178,'กระชาก!',f.col,1)}}}
     if(t===24){f.upose=ST.suna;f.uk=.3}
@@ -91,14 +100,14 @@ defineFighter({id:23,key:'sand',
       for(let k=0;k<8;k++)nz(t+k*.05,{type:'highpass',f:[[0,R(4000,8000)]],q:2,a:.001,d:.03,peak:.12});tone(t,'sine',520,180,.6,.05,SFXG,1,.01)},
     sandstorm(){const t=AC.currentTime;nz(t,{type:'bandpass',f:[[0,400],[.8,1400],[2.2,600]],q:.8,a:.4,d:2.2,peak:.45,rev:1});nz(t+.2,{type:'lowpass',f:[[0,300]],q:.5,a:.3,d:2,peak:.3})}, // a desert wind rising
   },
-  state:{sandT:0,lashCd:0},
+  state:{sandT:0,lashCd:0,whipT:0},
   hooks:{
     tick:[1500,sandTick],
-    bladeHide:f=>f.sandT>0,
-    drawBlade:D=>{const {f,s,at,tip}=D;if(!(f.sandT>0))return; // the blade as running sand: grains along its line, a soft glow, gaps where it drifts
+    bladeHide:f=>f.sandT>0||f.whipT>G.f,
+    drawBlade:D=>{const {f,s,at,tip}=D;if(f.whipT>G.f||!(f.sandT>0))return; // a whip out: the blade is all in the whip // the blade as running sand: grains along its line, a soft glow, gaps where it drifts
       const a=Math.min(1,f.sandT/20,(SAND_T-f.sandT+1)/6);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32*a;ctx.strokeStyle=f.col;ctx.lineWidth=9;ctx.lineCap='round';
       ctx.beginPath();for(let k=0;k<=10;k++){const q=at(7+k/10*(BLADE-7));k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke();ctx.globalAlpha=a;
-      for(let k=0;k<90;k++){const u=(k*.6180339)%1*1.08,q=at(7+u*(BLADE-7)),sp=1.5+u*4.5,dr=Math.sin(G.f*.21+k*1.7)*sp,dy=Math.cos(G.f*.17+k*2.3)*sp+(u>1?(u-1)*30:0),z=k%5?2.2:3; // past the tip the grains drift off
+      for(let k=0;k<170;k++){const u=(k*.6180339)%1*1.08,q=at(7+u*(BLADE-7)),sp=2+u*5,dr=Math.sin(G.f*.21+k*1.7)*sp,dy=Math.cos(G.f*.17+k*2.3)*sp+(u>1?(u-1)*30:0),z=k%5?2.2:3; // past the tip the grains drift off
         ctx.globalAlpha=a*(u>1?Math.max(0,1-(u-1)*12):1);ctx.fillStyle=k%4===0?'#fff':k%2?f.col:SAND_PALE;ctx.fillRect(q[0]+dr-z/2,q[1]+dy-z/2,z,z)}
       ctx.restore()},
     buffed:f=>f.sandT>0,
