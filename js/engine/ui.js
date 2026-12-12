@@ -160,16 +160,20 @@ goBtn.addEventListener('click',goPress);
 let mdKey='',tipAt=null,tipT=0; // the card tooltip shows only on a tap/click (ผู้ใช้ 9 ธ.ค.), never on hover
 const runPicksOf=k=>!(G.run&&RUN)?[]:k?(RUN.foe?RUN.foe.picks:[]):RUN.picks; // k 0 = the player, 1 = this stage's foe
 const countPicks=l=>{const n=new Map();l.forEach(i=>n.set(i,(n.get(i)||0)+1));return n}; // same card twice → one icon with ×2
-function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-')+picks.join();if(key===mdKey)return;mdKey=key;hideTip();
+const runItemsOf=k=>!(G.run&&RUN)||k?[]:RUN.items; // the foe has no items
+function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-')+picks.join()+'|'+runItemsOf(0).join();if(key===mdKey)return;mdKey=key;hideTip();
   F.forEach((f,k)=>{const b=byId('hb'+k);b.style.setProperty('--c',f.col);b.style.setProperty('--d',f.dark)});
-  L.forEach((l,k)=>{const el=byId('md'+k);el.hidden=!l.length;
+  L.forEach((l,k)=>{const el=byId('md'+k),it=runItemsOf(k);el.hidden=!l.length&&!it.length;
     el.innerHTML=[...countPicks(l)].map(([i,c])=>{const [t,rare]=RUN_OPTS[i];
-      return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')})}
+      return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')
+      +it.map(key=>{const [,nm]=runItem(key);return `<button class="item" data-k="${k}" data-item="${key}" aria-label="ไอเทม ${nm}" title="${nm}">${runItemIcon(key)}</button>`}).join('')})}
 const mtip=byId('mtip');let mdOp=1;
 function fadeMods(){const op=G.ult?0:Math.max(0,1-Math.min(1,(G.dark||0)*1.5)),q=Math.round(op*50)/50; // same fade as the HUD drawn in the canvas
   if(q===mdOp)return;mdOp=q;for(const el of [byId('md0'),byId('md1'),byId('hb0'),byId('hb1')]){el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
 function hideTip(){if(tipAt)tipAt.classList.remove('on','hon');tipAt=null;mtip.hidden=true;clearTimeout(tipT)}
-function showTip(b){const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
+function showTip(b){if(b.dataset.item){const [,nm,pr,ds]=runItem(b.dataset.item);hideTip();tipAt=b;b.classList.add('on');mtip.className='item';
+    mtip.innerHTML=`<b>${nm}<small>ไอเทม · ขายได้ ${runSellPrice(b.dataset.item)} ทอง</small></b><span class="g">▲ ${ds}</span>`;placeTip(b,5000);return}
+  const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
   const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}`;
   mtip.className=rare?'rare':'';
   mtip.innerHTML=`<b>${t}<small>${rare?'หายาก':'ธรรมดา'}${c>1?` · ${c} ใบ`:''}</small></b>${lines}${c>1?'<span class="n">รวมผลของทั้ง '+c+' ใบแล้ว</span>':''}`;
@@ -179,17 +183,21 @@ function placeTip(b,ms){mtip.hidden=false;const A=b.closest('.arena').getBoundin
   tipT=setTimeout(hideTip,ms)}
 // the hilt: a fighter's basic stats, base and with the cards (เส้นทางนักดาบ; elsewhere the base only)
 function showStats(k,b){hideTip();tipAt=b;b.classList.add('hon');const f=F[k],run=G.run&&RUN,l=runPicksOf(k),fi=run&&k&&RUN.foe?RUN.foe.i:-1;
-  const {rows,notes}=runStats(picks[k],l,fi>=0&&runBoss(fi),fi>=0?runAdj(fi):null),fmt=(v,u)=>(Math.round(v*10)/10).toFixed(u===' วิ'&&v%1?1:0)+u;
+  const {rows,notes}=runStats(picks[k],l,fi>=0&&runBoss(fi),fi>=0?runAdj(fi):null,runItemsOf(k)),fmt=(v,u)=>(Math.round(v*10)/10).toFixed(u===' วิ'&&v%1?1:0)+u;
   const body=rows.map(([lb,a,t,u,low])=>{const d=Math.round((t-a)*10)/10,cls=!d?'z':(low?d<0:d>0)?'up':'dn';
     return `<tr><td>${lb}</td><td>${fmt(a,u)}</td>${run?`<td class="${cls}">${d?(d>0?'+':'−')+fmt(Math.abs(d),u):'—'}</td><td class="t">${fmt(t,u)}</td>`:''}</tr>`}).join('');
-  mtip.className='st';mtip.innerHTML=`<b style="color:${f.col}">${f.name}<small>${k?'ศัตรู':'ผู้เล่น'}${run?` · การ์ด ${l.length} ใบ`:''}</small></b><table><tr><th>ค่าพลัง</th><th>พื้นฐาน</th>${run?'<th>การ์ด</th><th>รวม</th>':''}</tr>${body}</table>${notes.map(n=>`<span class="n">${n}</span>`).join('')}`;
+  mtip.className='st';mtip.innerHTML=`<b style="color:${f.col}">${f.name}<small>${k?'ศัตรู':'ผู้เล่น'}${run?` · การ์ด ${l.length} ใบ${runItemsOf(k).length?` · ไอเทม ${runItemsOf(k).length}`:''}`:''}</small></b><table><tr><th>ค่าพลัง</th><th>พื้นฐาน</th>${run?'<th>อัปเกรด</th><th>รวม</th>':''}</tr>${body}</table>${notes.map(n=>`<span class="n">${n}</span>`).join('')}`;
   placeTip(b,8000)}
 [0,1].forEach(k=>byId('hb'+k).addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(tipAt===b)hideTip();else showStats(k,b)}));
 [0,1].forEach(k=>{const el=byId('md'+k);
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;e.stopPropagation();if(tipAt===b)hideTip();else showTip(b)});});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i],[data-item]');if(!b)return;e.stopPropagation();if(tipAt===b)hideTip();else showTip(b)});});
 document.addEventListener('click',()=>{if(tipAt)hideTip()});
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
+byId('rwShop').addEventListener('click',e=>{if(!RUN)return;const b=e.target.closest('[data-buy],[data-sell]');if(!b){RUN.sellArm=null;renderRoute();return}
+  if(b.dataset.buy!=null){RUN.sellArm=null;if(runBuy(+b.dataset.buy))sfx('coin');}
+  else{const n=+b.dataset.sell;if(RUN.sellArm===n){RUN.sellArm=null;if(runSell(n))sfx('coin')}else RUN.sellArm=n}
+  renderRoute()});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
 byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
 function runBegin(hero){runStart(hero);renderRoute();showScr('rw');focusIn(byId('rwCards').querySelector('[data-opt]'))} // a run opens on the route screen: a starting card before stage 1
@@ -292,7 +300,7 @@ function recPaint(){
     const [x,y,w,h]=at(svg.getBoundingClientRect()),sx=w/e.vb.width,sy=h/e.vb.height;
     RCX.globalAlpha=+(el.style.opacity||1);RCX.drawImage(e.im,x+(e.bb.x-e.vb.x)*sx,y+(e.bb.y-e.vb.y)*sy,e.bb.width*sx,e.bb.height*sy)}
   for(const id of ['md0','md1']){const box=byId(id);if(!seen(box))continue;RCX.globalAlpha=+(box.style.opacity||1);
-    for(const b of box.querySelectorAll('button')){const [x,y,w,h]=at(b.getBoundingClientRect()),cs=getComputedStyle(b),rr=w*.22,ring=b.classList.contains('on')?'#ffc94a':b.classList.contains('rare')?'#3fbcff':'#5a4434';
+    for(const b of box.querySelectorAll('button')){const [x,y,w,h]=at(b.getBoundingClientRect()),cs=getComputedStyle(b),rr=w*.22,ring=b.classList.contains('on')?'#ffc94a':b.classList.contains('rare')?'#3fbcff':b.classList.contains('item')?'#c99a2e':'#5a4434';
       rrect(x,y,w,h,rr);RCX.fillStyle='#120a07cc';RCX.fill();RCX.lineWidth=1.5*k;RCX.strokeStyle=ring;RCX.stroke();
       const svg=b.querySelector('svg');if(svg){const e=svgImage(svg,cs.color,{});if(e.im.complete&&e.im.naturalWidth){const [ix,iy,iw,ih]=at(svg.getBoundingClientRect());RCX.drawImage(e.im,ix,iy,iw,ih)}}
       const n=b.querySelector('b');if(n&&n.textContent){const [bx,by,bw,bh]=at(n.getBoundingClientRect());rrect(bx,by,bw,bh,bh/2);RCX.fillStyle='#ffc94a';RCX.fill();

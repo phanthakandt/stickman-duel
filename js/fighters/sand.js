@@ -30,7 +30,7 @@ function sandTick(f,o){
   if(f.sandT===0){monoRun(isMirror(f),()=>{for(let i=0;i<20;i++)sandGrain(f.x+f.s*R(10,90),f.y-R(60,150),f.col,1.5);pop(f.x,f.y-180,'ทรายคืนร่างเป็นดาบ',SAND_PALE,1)});return}
   // a lash from afar: while the blade is sand he needs no reach — anywhere on the field, as long as he faces the foe
   const d=Math.abs(o.x-f.x);
-  if(G.phase==='fight'&&!G.ult&&f.lashCd<=0&&f.y>=GY&&(f.st==='idle'||f.st==='walk')&&d>110&&o.st!=='ko'&&!(o.banished>0)&&!(o.vanish>0)&&!(f.silence>0)){
+  if(G.phase==='fight'&&!G.ult&&f.lashCd<=0&&f.y>=GY&&(f.st==='idle'||f.st==='walk')&&d>110&&o.st!=='ko'&&!(o.banished>0)&&!(o.vanish>0)&&!(f.silence>0)&&!(f.hexT>0)){
     f.s=o.x>f.x?1:-1;set(f,'s_lash');f.mh=-1;f.aid++;f.lashCd=RI(28,52)}
 }
 // the ultimate: the sand spirals up round the foe into a ball, lifts them into the air, and is cut three times (ผู้ใช้ 12 ธ.ค.)

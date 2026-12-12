@@ -3,6 +3,7 @@
 
    ใช้:  node tools/runsim.js [จำนวนรอบต่อตัว=50] [ตัวเลือก]
    ตัวเลือก:
+     --items 0         ไม่ซื้อไอเทม (ค่าเริ่มต้น ซื้อไอเทมในร้านที่ซื้อไหวทุกครั้ง ลำดับสุ่ม)
      --pick rand       วิธีเลือกการ์ด: rand = สุ่ม 1 ใน 3 (ค่าเริ่มต้น) · <เลขการ์ด> = เลือกใบนั้นทุกครั้งที่โผล่ ไม่โผล่ก็สุ่ม
      --hero <index>    เฉพาะตัวนี้ (ค่าเริ่มต้น ทุกตัว)
      --html <ไฟล์>     ไฟล์เกม (ค่าเริ่มต้น index.html)
@@ -75,22 +76,24 @@ const RUN_EXPOSE = `globalThis.__sim={
   get ROSTER(){return ROSTER},get G(){return G},get RUN(){return RUN},get OPTS(){return RUN_OPTS},
   begin(h){HPM=2;G={f:0};fxs=[];GT=null;TN=null;runStart(h)},
   draw(h,n){return runDraw(h,n)},
+  buy(n){return runBuy(n)},
   stage(){runStage();G.phase='intro';G.pt=0;G.locked=true},
   step(){step()}};`;
 const MAX_FRAMES = 60 * 60 * 30;
-function playRun(game, hero, s, seed, pick) {
+function playRun(game, hero, s, seed, pick, items) {
   const R = game.sim, st = game.state;
   st.rand = prng(mix(seed + s, hero, 7919));
   R.begin(hero);
   const stages = [];
   for (;;) { // the starting card, then a card after every win (the same order of draws as the game: offer, then the foe's cards)
+    if (items && R.RUN.shop) { const order = R.RUN.shop.map((_, n) => n).sort(() => st.rand() - .5); for (const n of order) R.buy(n); } // the shop: buy what can be afforded, in random order
     const offer = R.draw(hero, 3);
     let k = offer.indexOf(pick); if (k < 0) k = Math.floor(st.rand() * offer.length);
     R.RUN.picks.push(offer[k]);
     R.stage();
     let n = 0; while (R.G.phase !== 'runnext' && R.G.phase !== 'runend' && n < MAX_FRAMES) { R.step(); n++; }
     const won = R.G.phase === 'runnext' || (R.G.phase === 'runend' && !!R.RUN.clear);
-    stages.push({ foe: R.RUN.foe ? R.RUN.queue[R.RUN.foe.i] : null, won, picks: R.RUN.picks.slice(), frames: n });
+    stages.push({ foe: R.RUN.foe ? R.RUN.queue[R.RUN.foe.i] : null, won, picks: R.RUN.picks.slice(), items: R.RUN.items.slice(), frames: n });
     if (!won || R.G.phase === 'runend') break;
   }
   return { hero, s, cleared: stages.filter(x => x.won).length, stages };
@@ -98,9 +101,9 @@ function playRun(game, hero, s, seed, pick) {
 
 /* ---------- worker ---------- */
 if (!isMainThread) {
-  const { html, jobs, seed, pick } = workerData;
+  const { html, jobs, seed, pick, items } = workerData;
   const game = loadGame(html, RUN_EXPOSE);
-  for (const [h, s] of jobs) parentPort.postMessage(playRun(game, h, s, seed, pick));
+  for (const [h, s] of jobs) parentPort.postMessage(playRun(game, h, s, seed, pick, items));
   parentPort.postMessage('done');
   return;
 }
@@ -108,12 +111,12 @@ if (!isMainThread) {
 /* ---------- main ---------- */
 const argv = process.argv.slice(2), opt = { html: 'index.html', seed: 1, pick: 'rand', workers: Math.max(1, require('os').cpus().length - 1) }, pos = [];
 for (let i = 0; i < argv.length; i++) { const k = argv[i]; if (k.startsWith('--')) opt[k.slice(2)] = argv[++i]; else pos.push(k); }
-const runs = +(pos[0] ?? 50), seed = +opt.seed, nW = +opt.workers, pick = opt.pick === 'rand' ? -1 : +opt.pick;
+const items = opt.items !== '0', runs = +(pos[0] ?? 50), seed = +opt.seed, nW = +opt.workers, pick = opt.pick === 'rand' ? -1 : +opt.pick;
 const root = path.join(__dirname, '..'), html = path.resolve(fs.existsSync(opt.html) ? opt.html : path.join(root, opt.html));
 const probe = loadGame(html, RUN_EXPOSE), NAMES = probe.sim.ROSTER.map(r => r.name), OPTS = probe.sim.OPTS.map(o => [o[0], o[1], o[2]]);
 const heroes = opt.hero != null ? [+opt.hero] : NAMES.map((_, i) => i);
 const jobs = []; for (const h of heroes) for (let s = 0; s < runs; s++) jobs.push([h, s]);
-console.log(`จำลอง ${jobs.length} รอบ (${runs} รอบต่อตัว) · เลือกการ์ด ${pick < 0 ? 'สุ่ม' : OPTS[pick][0]} · seed ${seed} · ${nW} worker`);
+console.log(`จำลอง ${jobs.length} รอบ (${runs} รอบต่อตัว) · เลือกการ์ด ${pick < 0 ? 'สุ่ม' : OPTS[pick][0]} · ${items ? 'ซื้อไอเทมที่ซื้อไหว' : 'ไม่ซื้อไอเทม'} · seed ${seed} · ${nW} worker`);
 const t0 = Date.now(), res = [], chunks = Array.from({ length: nW }, () => []);
 jobs.forEach((j, i) => chunks[i % nW].push(j));
 let live = 0;
@@ -139,7 +142,7 @@ const finish = () => {
 };
 chunks.forEach(list => {
   if (!list.length) return; live++;
-  const w = new Worker(__filename, { workerData: { html, jobs: list, seed, pick } });
+  const w = new Worker(__filename, { workerData: { html, jobs: list, seed, pick, items } });
   w.on('message', m => { if (m === 'done') return; res.push(m); if (res.length % 100 === 0) process.stderr.write(`  ${res.length}/${jobs.length}\r`); });
   w.on('error', e => { console.error('worker ผิดพลาด:', e && e.stack || e); process.exitCode = 1; });
   w.on('exit', () => { if (--live === 0) finish(); });

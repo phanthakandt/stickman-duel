@@ -2,7 +2,8 @@
    เลือกนักดาบหนึ่งตัว ไล่สู้ 12 ด่าน ศัตรูสุ่มไม่ซ้ำในรอบ บอสทุก 4 ด่าน (4, 8, 12) แพ้แล้วจบรอบ ผู้เล่นดูอย่างเดียว
    ชนะแล้วเลือก 1 จาก 3 (อัปเกรดล้วน ไม่มีข้อเสีย) สะสมทั้งรอบ ศัตรูได้ตัวเลือกเท่าผู้เล่น (รวมการ์ดเริ่มต้น) บอสได้มากกว่า 1 อันและเลือด +30%
    ค่าที่เลือกไปอยู่ใน f.mods ซึ่งเอนจินอ่าน (combat/core/physics) ตัวในโหมดอื่นไม่มี f.mods ผลจึงเหมือนเดิมทุกแมตช์
-   ยังไม่มี: เงิน ปลดล็อก เซฟระหว่างรอบ */
+   ไอเทม (ผู้ใช้ 12 ธ.ค.): ชนะแล้วได้ทอง (2-0 ได้มากกว่า 2-1) ร้านสุ่มไอเทมให้ซื้อ 2 ชิ้นต่อการชนะ ถือได้ 3 ชิ้น ขายคืนได้ครึ่งราคา ศัตรูไม่มีไอเทม
+   ยังไม่มี: ปลดล็อก เซฟระหว่างรอบ */
 let RUN=null;
 const RUN_N=12,RUN_BOSS=4;
 // the stage 1 foe is a little weaker so the player nearly always gets past it (ผู้ใช้ 9 ธ.ค.): its damage × hit, damage it takes × taken
@@ -14,7 +15,7 @@ const runAdj=i=>i===0?RUN_EASY:RUN_FOE; // the handicap on the foe of stage i (f
 const runBoss=i=>(i+1)%RUN_BOSS===0; // i = stage index from 0: stages 4, 8 and 12 are bosses
 function runRecords(){try{return JSON.parse(localStorage.getItem('sd-run')||'{}')}catch(e){return{}}}
 function runSave(n,clear){const r=runRecords(),k=ROSTER[RUN.hero].name,o=r[k]||{best:0,clears:0};o.best=Math.max(o.best,n);if(clear)o.clears++;r[k]=o;try{localStorage.setItem('sd-run',JSON.stringify(r))}catch(e){}return o}
-function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0,picks:[],offer:null,sel:null}} // stage 1 starts after the starting card (renderRoute, runPicked)
+function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0,picks:[],offer:null,sel:null,gold:0,items:[],shop:null,lastGold:null}} // stage 1 starts after the starting card (renderRoute, runPicked)
 /* ---------- ตัวเลือก: [ชื่อ, หายาก, ใช้เวท, ได้, เสีย (ว่าง: ผู้ใช้ 12 ธ.ค. ตัดข้อเสียออก การ์ดเป็นอัปเกรดล้วน), ผลต่อค่า] (docs/design.md: ชุดเริ่มต้น 23 แบบ ไม่ใช้ความเร็วเดิน) ---------- */
 const RUN_OPTS=[
   ['คมดาบเหี้ยม',0,0,'พลังโจมตี +10%','',m=>{m.cut*=1.1}],
@@ -81,10 +82,64 @@ function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0
   return RUN_NET.map(([k,lb,kind,low,suf])=>{const v=kind==='x'||kind==='inv'?(m[k]-1)*100:kind==='%'?m[k]*100:m[k];if(Math.abs(v)<.05)return null;
     if(kind==='inv')return [(v<0?lb[0]:lb[1])+' '+abs(v)+'%',v<0];
     return [lb+' '+num(v)+(kind==='n'?'':'%')+(suf||''),low?v<0:v>0]}).filter(Boolean)}
+/* ---------- ไอเทม (ผู้ใช้ 12 ธ.ค.): ซื้อด้วยทองที่ได้จากการชนะ ถือได้ 3 ชิ้น ขายคืนครึ่งราคา เฉพาะผู้เล่น (ศัตรูไม่มี)
+   [key, ชื่อ, ราคา, คำอธิบาย, ใช้เวท (ตัวไร้เวทไม่เห็น), ผลต่อค่า, icon path] — ผลตอนฟันโดน (hexP shockP venomP) ทำงานใน runOnHit ---------- */
+const RUN_GOLD={sweep:100,win:60,boss:50}; // 2-0 / 2-1 / extra for beating a boss
+const RUN_SLOTS=3,RUN_SHOP=2,HEX_T=120,HEX_CD=480,SHOCK_D=5;
+const RUN_ITEMS=[
+  ['crescent','ดาบเสี้ยวจันทร์',120,'ฟันโดนมีโอกาสติดคริติคอลเพิ่ม 15%',0,m=>{m.critP+=.15},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
+  ['hexstaff','ไม้เท้าแปลงร่าง',160,'ฟันโดนมีโอกาส 12% สาปศัตรูกลายเป็นไก่ 2 วินาที (โจมตีไม่ได้) ใช้ได้ทุก 8 วินาที',0,m=>{m.hexP=Math.max(m.hexP||0,.12)},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
+  ['ghoul','ดาบผีดิบ',120,'ดูดเลือด 12% จากการโจมตี',0,m=>{m.steal+=.12},'M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11zM10 14l2 2l2-2'],
+  ['tome','คัมภีร์ขยายเวท',140,'Spell Amp +25% (ดาเมจสกิลและอัลติ)',1,m=>{m.skill*=1.25;m.ult*=1.25},'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7M20 5v13h-7M15 9l2-2l2 2'],
+  ['thunder','ค้อนสายฟ้า',100,'ฟันโดนมีโอกาส 25% ฟ้าผ่าซ้ำ 5 ดาเมจเวท',0,m=>{m.shockP=Math.min(.6,(m.shockP||0)+.25)},'M13 2L5 13h6l-2 9l9-12h-6z'],
+  ['venom','มีดอาบพิษ',80,'ฟันโดนมีโอกาส 30% ติดพิษ 1 วินาที (ศัตรูช้าลง ดาเมจลดลง 30%)',0,m=>{m.venomP=Math.min(.8,(m.venomP||0)+.3)},'M4 20L14 10M14 10l4-6l2 2l-6 4M8 6c0 2-2 2-2 4M18 16c0 2-2 2-2 4'],
+  ['giant','หัวใจยักษ์',100,'HP สูงสุด +30',0,m=>{m.hpB+=30},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
+  ['boots','รองเท้าเงาลม',80,'อัตราหลบหลีก +10%',0,m=>{m.dodge+=.1},'M5 4v11l-2 3h11l5-3c1-1 0-3-2-3h-5l-1-8zM17 6h4M18 9h3'],
+  ['crystal','คริสตัลมานา',80,'ฟื้นฟูมานา +30% และมานาเริ่มต้น +20',1,m=>{m.mana*=1.3;m.mana0+=20},'M12 2l6 7l-6 13l-6-13zM6 9h12M12 2v20'],
+];
+const runItem=k=>RUN_ITEMS.find(t=>t[0]===k);
+const runItemIcon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runItem(k)[6]}"/></svg>`;
+const runSellPrice=k=>Math.floor(runItem(k)[2]/2);
+function runShopRoll(id){const pool=RUN_ITEMS.filter(t=>(runMagic(id)||!t[4])&&!RUN.items.includes(t[0])).map(t=>t[0]),out=[]; // two different items, none already held
+  while(out.length<RUN_SHOP&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);return out.map(k=>({k,sold:false}))}
+function runBuy(n){const it=RUN&&RUN.shop&&RUN.shop[n];if(!it||it.sold)return false;const price=runItem(it.k)[2];
+  if(RUN.gold<price||RUN.items.length>=RUN_SLOTS)return false;RUN.gold-=price;RUN.items.push(it.k);it.sold=true;return true}
+function runSell(n){const k=RUN&&RUN.items[n];if(!k)return false;RUN.gold+=runSellPrice(k);RUN.items.splice(n,1);return true}
+// what an item does when a cut lands (the hero's only: the foe has no items)
+function runOnHit(f,o){const m=f.mods;if(!m||o.st==='ko')return;
+  if(m.hexP&&!(f.hexCd>G.f)&&!(o.hexT>0)&&Math.random()<m.hexP){o.hexT=HEX_T;f.hexCd=G.f+HEX_CD;o.blockAt=0;sfx('cluck');pop(o.x,o.y-150,'กลายเป็นไก่!','#fff3c2',1);
+    for(let i=0;i<24;i++){const a=R(0,TAU),v=R(1.5,5);parts.push({x:o.x,y:o.y-70,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:RI(20,36),col:i%4?'#ffffff':'#ffd24a',r:R(2,3.5)})}fxs.push({ty:'ring',x:o.x,y:o.y-70,col:'#fff3c2',t:0,life:22})}
+  if(m.shockP&&Math.random()<m.shockP){hurtHp(o,SHOCK_D,1);pop(o.x+R(-10,10),o.y-140,''+SHOCK_D,'#9fe0ff');sfx('itemzap');
+    fxs.push({ty:'flash',x:o.x,y:o.y-90,r:50,t:0,life:8});for(let i=0;i<10;i++)parts.push({x:o.x+R(-8,8),y:o.y-R(60,140),vx:R(-3,3),vy:R(-3,3),life:RI(8,16),col:'#bfe9ff',r:R(1.5,2.5),fl:1});if(o.hp<=0)ko(f,o)}
+  if(m.venomP&&Math.random()<m.venomP)afflict(f,o,60,60)}
+addHook('onCut',[400,runOnHit],'run');
+// a hexed fighter is a chicken: it cannot attack, block or cast (ai.js), it is drawn as a chicken (draw.js), and it comes back in a puff of feathers
+defineState({hexT:0,hexCd:0});
+addHook('tick',[1050,f=>{if(!(f.hexT>0))return;if(f.st==='ko'){f.hexT=0;return}f.hexT--;if(f.hexT===0){sfx('cluck');for(let i=0;i<14;i++)parts.push({x:f.x+R(-20,20),y:f.y-R(20,90),vx:R(-2,2),vy:-R(.5,2.5),life:RI(16,28),col:'#ffffff',r:R(2,3)})}}],'run');
+function drawChicken(f){const s=f.s,x=f.x,y=f.y,b=Math.abs(Math.sin(G.f*.25))*3,hit=f.st==='hurt'?Math.sin(G.f*1.7)*3:0; // a plump white chicken, bobbing and pecking about
+  ctx.save();ctx.fillStyle='rgba(10,4,2,.45)';ctx.beginPath();ctx.ellipse(x,GY+3,26,6,0,0,7);ctx.fill();ctx.translate(x+hit,y-b);ctx.scale(1.5,1.5);ctx.lineJoin=ctx.lineCap='round';
+  ctx.strokeStyle='#e8952a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-4,-10);ctx.lineTo(-5,0);ctx.lineTo(-9,0);ctx.moveTo(5,-10);ctx.lineTo(4,0);ctx.lineTo(8,0);ctx.stroke(); // legs
+  ctx.fillStyle='#fffaf0';ctx.strokeStyle='#2a2018';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(-s*20,-30);ctx.lineTo(-s*28,-42);ctx.lineTo(-s*22,-28);ctx.lineTo(-s*30,-32);ctx.lineTo(-s*17,-22);ctx.closePath();ctx.fill();ctx.stroke(); // tail
+  ctx.beginPath();ctx.ellipse(0,-22,19,14,0,0,7);ctx.fill();ctx.stroke(); // body
+  ctx.beginPath();ctx.ellipse(-s*2,-22,9,6,s*-.3,0,7);ctx.strokeStyle='#c9c1b0';ctx.stroke(); // wing
+  const peck=Math.sin(G.f*.18)>.85?4:0;ctx.strokeStyle='#2a2018';ctx.fillStyle='#fffaf0';
+  ctx.beginPath();ctx.arc(s*14,-40+peck,8,0,7);ctx.fill();ctx.stroke(); // head
+  ctx.fillStyle='#e8352a';ctx.beginPath();ctx.moveTo(s*9,-47+peck);ctx.lineTo(s*11,-52+peck);ctx.lineTo(s*14,-48+peck);ctx.lineTo(s*17,-53+peck);ctx.lineTo(s*19,-46+peck);ctx.closePath();ctx.fill(); // comb
+  ctx.beginPath();ctx.ellipse(s*20,-34+peck,2,3.5,0,0,7);ctx.fill(); // wattle
+  ctx.fillStyle='#f2b51c';ctx.beginPath();ctx.moveTo(s*21,-42+peck);ctx.lineTo(s*28,-39+peck);ctx.lineTo(s*21,-37+peck);ctx.closePath();ctx.fill(); // beak
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(s*16,-42+peck,1.4,0,7);ctx.fill(); // eye
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=.85;ctx.fillStyle=f.col;ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(f.name,x,y-92);ctx.restore()} // whose chicken it is
+Object.assign(SFX,{
+  cluck(){const t=AC.currentTime;for(let k=0;k<3;k++){tone(t+k*.09,'square',k===2?620:520,k===2?380:300,.08,.05,SFXG,0,.003);nz(t+k*.09,{type:'bandpass',f:[[0,1800]],q:3,a:.002,d:.05,peak:.08})}}, // buk-buk-BAAK
+  coin(){const t=AC.currentTime;tone(t,'triangle',1320,1320,.08,.07,SFXG,0,.002);tone(t+.07,'triangle',1760,1760,.16,.07,SFXG,1,.002)}, // ka-ching
+  itemzap(){const t=AC.currentTime;nz(t,{type:'highpass',f:[[0,3000],[.15,1200]],q:1,a:.002,d:.16,peak:.35});tone(t,'sawtooth',900,200,.14,.06,SFXG,0,.002)},
+});
 // a fighter's basic stats: the base from ROSTER, and the total after the cards (same caps as runMods; max HP shown as HP,
 // not folded into damage taken). Rows [label, base, total, unit, lower is better?]; boss life and the stage 1 handicap as notes.
-function runStats(id,list,boss,adj){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
-  list.forEach(i=>RUN_OPTS[i][5](m));
+function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+  list.forEach(i=>RUN_OPTS[i][5](m));(items||[]).forEach(k=>runItem(k)[5](m));
   const P=v=>v*100,cd=ULT_CD/60,rows=[
     ['HP',100,Math.max(50,100+m.hpB),''],
     ['พลังโจมตี',P(R.pow),P(R.pow*m.cut*m.all),'%'],
@@ -106,21 +161,22 @@ function runDraw(id,n){ // n different options for this fighter (no magic ones f
   return out}
 // every pick folded into one set of numbers, with the caps from the design: crit ≤ 50%, parry and dodge +30% at most each,
 // damage taken cut by half at most, ultimate cooldown no shorter than 40%. Max HP works as how much of each wound is felt.
-function runMods(list,boss,adj){
+function runMods(list,boss,adj,items){
   const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
-  list.forEach(i=>RUN_OPTS[i][5](m));
+  list.forEach(i=>RUN_OPTS[i][5](m));(items||[]).forEach(k=>runItem(k)[5](m));
   m.parry=Math.min(m.parry,.3);m.dodge=Math.min(m.dodge,.3);m.taken=Math.max(m.taken,.5);m.ultCd=Math.max(m.ultCd,.4);
   m.critP=Math.max(0,Math.min(.5,.12+m.critP));m.cut*=m.all;m.skill*=m.all;m.ult*=m.all;
   m.taken*=100/Math.max(50,100+m.hpB)/(boss?1.3:1);if(adj){m.cut*=adj.hit;m.skill*=adj.hit;m.ult*=adj.hit;m.taken*=adj.taken}m.mana0=Math.min(m.mana0,60);return m}
-function runArm(f,list,boss,adj){const m=runMods(list,boss,adj);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
+function runArm(f,list,boss,adj,items){const m=runMods(list,boss,adj,items);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
 // a stage: the hero with every pick so far; the foe with as many (it gets a starting card too, ผู้ใช้ 9 ธ.ค.), a boss with one more and +30% life
 function runStage(){const i=RUN.idx,boss=runBoss(i),foe=RUN.queue[i],np=RUN.picks.length;
   if(!RUN.foe||RUN.foe.i!==i)RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};
-  picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false);runArm(F[1],RUN.foe.picks,boss,runAdj(i));RUN.offer=null;RUN.sel=null}
+  picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false,null,RUN.items);runArm(F[1],RUN.foe.picks,boss,runAdj(i));RUN.offer=null;RUN.sel=null}
 const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<RUN_N&&runBoss(RUN.idx)?' · บอส':''}`;
 function runResult(w){
   const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
-  if(w===h){RUN.idx++;
+  if(w===h){const boss=runBoss(RUN.idx),sweep=!(o.wins>0),g=(sweep?RUN_GOLD.sweep:RUN_GOLD.win)+(boss?RUN_GOLD.boss:0);RUN.gold+=g;RUN.lastGold={g,sweep,boss};RUN.idx++;
+    if(RUN.idx<RUN_N)RUN.shop=runShopRoll(RUN.hero);
     if(RUN.idx>=RUN_N){G.phase='runend';RUN.clear=true;const rec=runSave(RUN.idx,true);
       G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`};
       addLog(`🏆 <b style="color:${h.col}">${h.name}</b> พิชิตเส้นทางนักดาบ! (พิชิตมาแล้ว ${rec.clears} ครั้ง)`);setReady('','เล่นอีกรอบ')}
@@ -141,6 +197,14 @@ function renderRoute(){
   dots.innerHTML=Array.from({length:RUN_N},(_,i)=>`<span class="${[i<RUN.idx?'done':'',i===RUN.idx?'next':'',runBoss(i)?'boss':''].join(' ').trim()}"></span>`).join('');
   byId('rwCards').innerHTML=RUN.offer.map((i,k)=>{const [t,rare,,gain,cost]=RUN_OPTS[i],on=RUN.sel===k;
     return `<button class="rwCard${rare?' rare':''}${on?' on':''}" data-opt="${k}" aria-pressed="${on}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b><i class="ci">${runIcon(i)}</i>${t}</b><span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}</button>`}).join('');
+  // the shop: gold, the two items on offer after a win, and the bag (3 slots; tap a held item twice to sell it for half)
+  const sh=byId('rwShop');sh.hidden=!(RUN.shop||RUN.items.length||RUN.gold);
+  if(!sh.hidden){const lg=RUN.lastGold&&!pre?`<span class="gain">+${RUN.lastGold.g} ${RUN.lastGold.sweep?'ชนะรวด 2-0':'ชนะ 2-1'}${RUN.lastGold.boss?' · บอส':''}</span>`:'';
+    const shop=(RUN.shop||[]).map((it,n)=>{const [,nm,pr,ds]=runItem(it.k),full=RUN.items.length>=RUN_SLOTS,poor=RUN.gold<pr;
+      return `<button class="rwItem${it.sold?' sold':''}" data-buy="${n}" ${it.sold||full||poor?'disabled':''} aria-label="ซื้อ ${nm} ${pr} ทอง: ${ds}${full&&!it.sold?' (กระเป๋าเต็ม)':''}"><i class="ic">${runItemIcon(it.k)}</i><span class="tx"><b>${nm}</b><small>${ds}</small></span><span class="pr">${it.sold?'ซื้อแล้ว':pr+' ทอง'}</span></button>`}).join('');
+    const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];if(!k)return `<span class="rwSlot" aria-label="ช่องว่าง"></span>`;const [,nm,,ds]=runItem(k),arm=RUN.sellArm===n;
+      return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" title="${nm}: ${ds}" aria-label="${nm}: ${ds} · ${arm?'แตะอีกครั้งเพื่อขาย':'แตะเพื่อขาย'} +${runSellPrice(k)} ทอง">${runItemIcon(k)}${arm?`<span class="sell">ขาย +${runSellPrice(k)}</span>`:''}</button>`}).join('');
+    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>`}
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
   const go=byId('rwGo');go.disabled=RUN.sel==null;go.textContent=RUN.sel==null?'เลือก 1 อย่างก่อน':`ยืนยัน · ไปด่าน ${RUN.idx+1}`;

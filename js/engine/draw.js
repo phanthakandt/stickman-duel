@@ -262,7 +262,8 @@ function render(){
   ctx.drawImage(bg,0,0,W,H);
   if(G.dark>.01){ctx.fillStyle=`rgba(0,0,0,${G.dark})`;ctx.fillRect(-W,-H,W*3,H*3)}
   {const m=drawSplit(props,u=>u.draw());if(m.length)monoLayer(()=>m.forEach(u=>u.draw()))}
-  [...F].sort((a,b)=>(a.st==='ko')-(b.st==='ko')).reverse().forEach(f=>{if(f.banished>0)return;if(f.vanish>0)return;ctx.save();{const al=fighterAlpha(f);if(al!=null)ctx.globalAlpha=al}monoBuffed(f)?monoLayer(()=>drawFighter(f)):drawFighter(f);ctx.restore()});
+  [...F].sort((a,b)=>(a.st==='ko')-(b.st==='ko')).reverse().forEach(f=>{if(f.banished>0)return;if(f.vanish>0)return;if(f.hexT>0){drawChicken(f);return} // hexed: a chicken (run.js)
+    ctx.save();{const al=fighterAlpha(f);if(al!=null)ctx.globalAlpha=al}monoBuffed(f)?monoLayer(()=>drawFighter(f)):drawFighter(f);ctx.restore()});
   CL.forEach(c=>{ctx.save();ctx.globalAlpha=.62+.08*Math.sin(G.f*.2+c.x);isMirror(c)?monoLayer(()=>drawFighter(c)):drawFighter(c);ctx.restore()}); // shadow clones, a little see-through
   projs.forEach(p=>{
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(Math.sign(p.vx),1);

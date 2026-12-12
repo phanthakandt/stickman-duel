@@ -141,6 +141,7 @@ canvas,.hero,.arena{-webkit-user-select:none;user-select:none;-webkit-touch-call
 .ci{display:inline-flex;vertical-align:-3px;margin-right:6px}.ci svg{width:1.05em;height:1.05em}
 .rwCard .ci{color:#ffc94a}.rwCard.rare .ci{color:#3fbcff}
 .mods button.on{box-shadow:0 0 0 2px var(--gold)}
+.mods button.item{box-shadow:0 0 0 1.5px #c99a2e;color:var(--gold);background:#1e1408cc} /* items (ร้านไอเทม) next to the cards */
 /* each fighter's own sword, stuck point down, in a round gold-rimmed badge, its long hilt running out over the rim at the top (ผู้ใช้ 11 ธ.ค.), its wrap diamonds in the fighter's colour, just outside the outer end of its life bar (bars start 52 in from the edge of 960; the badge is 44 across, centred 26 in and on the bar and mana bar): tap for the stats (ผู้ใช้ 9 ธ.ค., badge 11 ธ.ค.) */
 .hilt{position:absolute;top:7.6%;left:2.708%;transform:translate(-50%,-50%);width:max(44px,4.6cqw);height:max(44px,4.6cqw);min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;display:flex;justify-content:center;align-items:center;filter:none} /* the box is at least 44px to tap; the badge drawn inside keeps its size */
 #hb1{left:auto;right:2.708%;transform:translate(50%,-50%)}
@@ -153,6 +154,7 @@ canvas,.hero,.arena{-webkit-user-select:none;user-select:none;-webkit-touch-call
 #mtip td.up{color:#8dffa8}#mtip td.dn{color:#ff8a9a}#mtip td.z{color:#5a4434}#mtip td.t{font-weight:700}
 #mtip{position:absolute;z-index:5;width:max-content;max-width:min(300px,46%);padding:8px 11px;border-radius:10px;background:#16110ef2;box-shadow:0 0 0 1.5px #5a4434,0 10px 26px #000a;pointer-events:none;font-size:14px;line-height:1.35}
 #mtip.rare{box-shadow:0 0 0 1.5px #3fbcff,0 10px 26px #000a}
+#mtip.item{box-shadow:0 0 0 1.5px #c99a2e,0 10px 26px #000a}
 #mtip b{display:block;font-size:15px}#mtip b small{margin-left:5px;font-size:12px;font-weight:600;color:var(--mute)}
 #mtip .g{display:block;color:#8dffa8}#mtip .c{display:block;color:#ff8a9a}
 #mtip .n{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
@@ -228,6 +230,19 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwCard .g,#rw .rwCard .c{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;font-size:16px;font-weight:600}
 #rw .rwCard .g{background:#12301c;color:#8dffa8}
 #rw .rwCard .c{background:#3a1416;color:#ff8a9a}
+/* ร้านไอเทม (ผู้ใช้ 12 ธ.ค.): ทอง · 2 ไอเทมให้ซื้อ · กระเป๋า 3 ช่อง (แตะ 2 ครั้งเพื่อขาย) */
+#rw .rwShop{display:flex;align-items:stretch;gap:10px;width:min(100%,1000px);flex:none}
+#rw .rwGold{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:6px 12px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;min-width:92px;flex:none}
+#rw .rwGold small{font-size:12px;color:var(--mute)}#rw .rwGold b{font-size:22px;line-height:1;color:var(--gold)}#rw .rwGold .gain{color:#8dffa8;font-size:11px;white-space:nowrap}
+#rw .rwItem{flex:1 1 0;display:flex;gap:8px;align-items:center;text-align:left;padding:7px 10px;min-height:0;border:0;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;color:#f6eadb;min-width:0}
+#rw .rwItem .ic{width:32px;height:32px;flex:none;color:var(--gold)}#rw .rwItem .ic svg{width:100%;height:100%}
+#rw .rwItem .tx{display:flex;flex-direction:column;min-width:0;gap:2px;flex:1 1 auto}#rw .rwItem b{font-size:15px}#rw .rwItem small{font-size:12px;color:var(--mute);line-height:1.25}
+#rw .rwItem .pr{flex:none;margin-left:auto;padding-left:6px;font-weight:700;color:var(--gold);white-space:nowrap;font-size:15px}
+#rw .rwItem:disabled{opacity:.45}#rw .rwItem.sold{opacity:.3;box-shadow:0 0 0 2px #3d2d22}
+#rw .rwBag{display:flex;gap:8px;align-items:center;flex:none}
+#rw .rwSlot{position:relative;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:12px;background:#120a07;box-shadow:0 0 0 1.5px #5a4434 inset;display:grid;place-items:center;color:var(--gold)}
+#rw .rwSlot svg{width:58%;height:58%}#rw .rwSlot.arm{box-shadow:0 0 0 2px #ff8a9a}
+#rw .rwSlot .sell{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:10px;line-height:15px;background:#3a1416;color:#ff8a9a;border-radius:999px;padding:0 6px;white-space:nowrap}
 #rw .rwBody{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 #rw .rwHero{margin:0;font-size:15px;color:var(--mute)}
 #rw .rwNext{margin:0;font-size:18px}
@@ -236,7 +251,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .foot{display:flex;gap:12px;justify-content:center;flex:none}
 #rw .foot .big{padding:0 40px}
 #rw .foot .row{min-height:56px;padding:0 22px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #3d2d22;font-size:17px}
-@media(max-height:500px){#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .foot .big,#rw .foot .row{min-height:46px}}
+@media(max-height:500px){#rw .rwItem{padding:4px 8px}#rw .rwItem .ic{width:24px;height:24px}#rw .rwItem b{font-size:13px}#rw .rwItem small{font-size:10.5px}#rw .rwItem .pr{font-size:13px}#rw .rwGold{min-width:74px;padding:4px 8px}#rw .rwGold b{font-size:18px}#rw .rwSlot{width:40px;height:40px}#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .foot .big,#rw .foot .row{min-height:46px}}
 #bk .bracket{flex:1;min-height:0}
 #bk .foot{display:flex;justify-content:center;flex:none}
 #bk .foot .big{padding:0 48px}
@@ -445,6 +460,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 <div class="rwDots" id="rwDots" role="img"></div>
 <p class="rwTip">เลือกอัปเกรด 1 อย่าง · สะสมไปตลอดทั้งรอบ</p>
 <div class="rwCards" id="rwCards" role="group" aria-label="ตัวเลือก"></div>
+<div class="rwShop" id="rwShop" role="group" aria-label="ร้านไอเทม" hidden></div>
 <div class="rwBody"><p class="rwHero" id="rwHero"></p><p class="rwNext" id="rwNext"></p></div>
 <div class="foot"><button id="rwHome" class="row">ออกไปหน้าแรก</button><button id="rwGo" class="gold big">ไปด่านต่อไป</button></div>
 </section>
@@ -4480,6 +4496,7 @@ function tryDodge(f,o){const D=DODGE[f.ult];if(!D||f.silence>0||f.y<GY||f.tslow)
   if(D.form){set(f,D.form);f.mh=-1;f.aid++;f.cd=RI(4,10);pop(f.x,f.y-172,'หลบ!',f.col);return true}
   if(f.en<MANA)return false;castSkill(f,o);if(D.skip)f.t=D.skip;pop(f.x,f.y-172,'หลบ!',f.col);return true}
 function brain(f,o){
+  if(f.hexT>0)return; // hexed into a chicken (an item of เส้นทางนักดาบ): no attacking, blocking, dodging or casting until it wears off
   if(f.st==='block'&&tryDodge(f,o))return; // a raised guard can still turn into a dash out of the way
   if(!['idle','walk','air'].includes(f.st))return;
   const dx=o.x-f.x,d=Math.abs(dx);let dir=Math.sign(dx)||1;
@@ -4912,7 +4929,8 @@ function render(){
   ctx.drawImage(bg,0,0,W,H);
   if(G.dark>.01){ctx.fillStyle=`rgba(0,0,0,${G.dark})`;ctx.fillRect(-W,-H,W*3,H*3)}
   {const m=drawSplit(props,u=>u.draw());if(m.length)monoLayer(()=>m.forEach(u=>u.draw()))}
-  [...F].sort((a,b)=>(a.st==='ko')-(b.st==='ko')).reverse().forEach(f=>{if(f.banished>0)return;if(f.vanish>0)return;ctx.save();{const al=fighterAlpha(f);if(al!=null)ctx.globalAlpha=al}monoBuffed(f)?monoLayer(()=>drawFighter(f)):drawFighter(f);ctx.restore()});
+  [...F].sort((a,b)=>(a.st==='ko')-(b.st==='ko')).reverse().forEach(f=>{if(f.banished>0)return;if(f.vanish>0)return;if(f.hexT>0){drawChicken(f);return} // hexed: a chicken (run.js)
+    ctx.save();{const al=fighterAlpha(f);if(al!=null)ctx.globalAlpha=al}monoBuffed(f)?monoLayer(()=>drawFighter(f)):drawFighter(f);ctx.restore()});
   CL.forEach(c=>{ctx.save();ctx.globalAlpha=.62+.08*Math.sin(G.f*.2+c.x);isMirror(c)?monoLayer(()=>drawFighter(c)):drawFighter(c);ctx.restore()}); // shadow clones, a little see-through
   projs.forEach(p=>{
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(Math.sign(p.vx),1);
@@ -5049,7 +5067,8 @@ function renderBracket(){if(!TN)return;document.getElementById('bracket').innerH
    เลือกนักดาบหนึ่งตัว ไล่สู้ 12 ด่าน ศัตรูสุ่มไม่ซ้ำในรอบ บอสทุก 4 ด่าน (4, 8, 12) แพ้แล้วจบรอบ ผู้เล่นดูอย่างเดียว
    ชนะแล้วเลือก 1 จาก 3 (อัปเกรดล้วน ไม่มีข้อเสีย) สะสมทั้งรอบ ศัตรูได้ตัวเลือกเท่าผู้เล่น (รวมการ์ดเริ่มต้น) บอสได้มากกว่า 1 อันและเลือด +30%
    ค่าที่เลือกไปอยู่ใน f.mods ซึ่งเอนจินอ่าน (combat/core/physics) ตัวในโหมดอื่นไม่มี f.mods ผลจึงเหมือนเดิมทุกแมตช์
-   ยังไม่มี: เงิน ปลดล็อก เซฟระหว่างรอบ */
+   ไอเทม (ผู้ใช้ 12 ธ.ค.): ชนะแล้วได้ทอง (2-0 ได้มากกว่า 2-1) ร้านสุ่มไอเทมให้ซื้อ 2 ชิ้นต่อการชนะ ถือได้ 3 ชิ้น ขายคืนได้ครึ่งราคา ศัตรูไม่มีไอเทม
+   ยังไม่มี: ปลดล็อก เซฟระหว่างรอบ */
 let RUN=null;
 const RUN_N=12,RUN_BOSS=4;
 // the stage 1 foe is a little weaker so the player nearly always gets past it (ผู้ใช้ 9 ธ.ค.): its damage × hit, damage it takes × taken
@@ -5061,7 +5080,7 @@ const runAdj=i=>i===0?RUN_EASY:RUN_FOE; // the handicap on the foe of stage i (f
 const runBoss=i=>(i+1)%RUN_BOSS===0; // i = stage index from 0: stages 4, 8 and 12 are bosses
 function runRecords(){try{return JSON.parse(localStorage.getItem('sd-run')||'{}')}catch(e){return{}}}
 function runSave(n,clear){const r=runRecords(),k=ROSTER[RUN.hero].name,o=r[k]||{best:0,clears:0};o.best=Math.max(o.best,n);if(clear)o.clears++;r[k]=o;try{localStorage.setItem('sd-run',JSON.stringify(r))}catch(e){}return o}
-function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0,picks:[],offer:null,sel:null}} // stage 1 starts after the starting card (renderRoute, runPicked)
+function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0,picks:[],offer:null,sel:null,gold:0,items:[],shop:null,lastGold:null}} // stage 1 starts after the starting card (renderRoute, runPicked)
 /* ---------- ตัวเลือก: [ชื่อ, หายาก, ใช้เวท, ได้, เสีย (ว่าง: ผู้ใช้ 12 ธ.ค. ตัดข้อเสียออก การ์ดเป็นอัปเกรดล้วน), ผลต่อค่า] (docs/design.md: ชุดเริ่มต้น 23 แบบ ไม่ใช้ความเร็วเดิน) ---------- */
 const RUN_OPTS=[
   ['คมดาบเหี้ยม',0,0,'พลังโจมตี +10%','',m=>{m.cut*=1.1}],
@@ -5128,10 +5147,64 @@ function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0
   return RUN_NET.map(([k,lb,kind,low,suf])=>{const v=kind==='x'||kind==='inv'?(m[k]-1)*100:kind==='%'?m[k]*100:m[k];if(Math.abs(v)<.05)return null;
     if(kind==='inv')return [(v<0?lb[0]:lb[1])+' '+abs(v)+'%',v<0];
     return [lb+' '+num(v)+(kind==='n'?'':'%')+(suf||''),low?v<0:v>0]}).filter(Boolean)}
+/* ---------- ไอเทม (ผู้ใช้ 12 ธ.ค.): ซื้อด้วยทองที่ได้จากการชนะ ถือได้ 3 ชิ้น ขายคืนครึ่งราคา เฉพาะผู้เล่น (ศัตรูไม่มี)
+   [key, ชื่อ, ราคา, คำอธิบาย, ใช้เวท (ตัวไร้เวทไม่เห็น), ผลต่อค่า, icon path] — ผลตอนฟันโดน (hexP shockP venomP) ทำงานใน runOnHit ---------- */
+const RUN_GOLD={sweep:100,win:60,boss:50}; // 2-0 / 2-1 / extra for beating a boss
+const RUN_SLOTS=3,RUN_SHOP=2,HEX_T=120,HEX_CD=480,SHOCK_D=5;
+const RUN_ITEMS=[
+  ['crescent','ดาบเสี้ยวจันทร์',120,'ฟันโดนมีโอกาสติดคริติคอลเพิ่ม 15%',0,m=>{m.critP+=.15},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
+  ['hexstaff','ไม้เท้าแปลงร่าง',160,'ฟันโดนมีโอกาส 12% สาปศัตรูกลายเป็นไก่ 2 วินาที (โจมตีไม่ได้) ใช้ได้ทุก 8 วินาที',0,m=>{m.hexP=Math.max(m.hexP||0,.12)},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
+  ['ghoul','ดาบผีดิบ',120,'ดูดเลือด 12% จากการโจมตี',0,m=>{m.steal+=.12},'M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11zM10 14l2 2l2-2'],
+  ['tome','คัมภีร์ขยายเวท',140,'Spell Amp +25% (ดาเมจสกิลและอัลติ)',1,m=>{m.skill*=1.25;m.ult*=1.25},'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7M20 5v13h-7M15 9l2-2l2 2'],
+  ['thunder','ค้อนสายฟ้า',100,'ฟันโดนมีโอกาส 25% ฟ้าผ่าซ้ำ 5 ดาเมจเวท',0,m=>{m.shockP=Math.min(.6,(m.shockP||0)+.25)},'M13 2L5 13h6l-2 9l9-12h-6z'],
+  ['venom','มีดอาบพิษ',80,'ฟันโดนมีโอกาส 30% ติดพิษ 1 วินาที (ศัตรูช้าลง ดาเมจลดลง 30%)',0,m=>{m.venomP=Math.min(.8,(m.venomP||0)+.3)},'M4 20L14 10M14 10l4-6l2 2l-6 4M8 6c0 2-2 2-2 4M18 16c0 2-2 2-2 4'],
+  ['giant','หัวใจยักษ์',100,'HP สูงสุด +30',0,m=>{m.hpB+=30},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
+  ['boots','รองเท้าเงาลม',80,'อัตราหลบหลีก +10%',0,m=>{m.dodge+=.1},'M5 4v11l-2 3h11l5-3c1-1 0-3-2-3h-5l-1-8zM17 6h4M18 9h3'],
+  ['crystal','คริสตัลมานา',80,'ฟื้นฟูมานา +30% และมานาเริ่มต้น +20',1,m=>{m.mana*=1.3;m.mana0+=20},'M12 2l6 7l-6 13l-6-13zM6 9h12M12 2v20'],
+];
+const runItem=k=>RUN_ITEMS.find(t=>t[0]===k);
+const runItemIcon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runItem(k)[6]}"/></svg>`;
+const runSellPrice=k=>Math.floor(runItem(k)[2]/2);
+function runShopRoll(id){const pool=RUN_ITEMS.filter(t=>(runMagic(id)||!t[4])&&!RUN.items.includes(t[0])).map(t=>t[0]),out=[]; // two different items, none already held
+  while(out.length<RUN_SHOP&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);return out.map(k=>({k,sold:false}))}
+function runBuy(n){const it=RUN&&RUN.shop&&RUN.shop[n];if(!it||it.sold)return false;const price=runItem(it.k)[2];
+  if(RUN.gold<price||RUN.items.length>=RUN_SLOTS)return false;RUN.gold-=price;RUN.items.push(it.k);it.sold=true;return true}
+function runSell(n){const k=RUN&&RUN.items[n];if(!k)return false;RUN.gold+=runSellPrice(k);RUN.items.splice(n,1);return true}
+// what an item does when a cut lands (the hero's only: the foe has no items)
+function runOnHit(f,o){const m=f.mods;if(!m||o.st==='ko')return;
+  if(m.hexP&&!(f.hexCd>G.f)&&!(o.hexT>0)&&Math.random()<m.hexP){o.hexT=HEX_T;f.hexCd=G.f+HEX_CD;o.blockAt=0;sfx('cluck');pop(o.x,o.y-150,'กลายเป็นไก่!','#fff3c2',1);
+    for(let i=0;i<24;i++){const a=R(0,TAU),v=R(1.5,5);parts.push({x:o.x,y:o.y-70,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:RI(20,36),col:i%4?'#ffffff':'#ffd24a',r:R(2,3.5)})}fxs.push({ty:'ring',x:o.x,y:o.y-70,col:'#fff3c2',t:0,life:22})}
+  if(m.shockP&&Math.random()<m.shockP){hurtHp(o,SHOCK_D,1);pop(o.x+R(-10,10),o.y-140,''+SHOCK_D,'#9fe0ff');sfx('itemzap');
+    fxs.push({ty:'flash',x:o.x,y:o.y-90,r:50,t:0,life:8});for(let i=0;i<10;i++)parts.push({x:o.x+R(-8,8),y:o.y-R(60,140),vx:R(-3,3),vy:R(-3,3),life:RI(8,16),col:'#bfe9ff',r:R(1.5,2.5),fl:1});if(o.hp<=0)ko(f,o)}
+  if(m.venomP&&Math.random()<m.venomP)afflict(f,o,60,60)}
+addHook('onCut',[400,runOnHit],'run');
+// a hexed fighter is a chicken: it cannot attack, block or cast (ai.js), it is drawn as a chicken (draw.js), and it comes back in a puff of feathers
+defineState({hexT:0,hexCd:0});
+addHook('tick',[1050,f=>{if(!(f.hexT>0))return;if(f.st==='ko'){f.hexT=0;return}f.hexT--;if(f.hexT===0){sfx('cluck');for(let i=0;i<14;i++)parts.push({x:f.x+R(-20,20),y:f.y-R(20,90),vx:R(-2,2),vy:-R(.5,2.5),life:RI(16,28),col:'#ffffff',r:R(2,3)})}}],'run');
+function drawChicken(f){const s=f.s,x=f.x,y=f.y,b=Math.abs(Math.sin(G.f*.25))*3,hit=f.st==='hurt'?Math.sin(G.f*1.7)*3:0; // a plump white chicken, bobbing and pecking about
+  ctx.save();ctx.fillStyle='rgba(10,4,2,.45)';ctx.beginPath();ctx.ellipse(x,GY+3,26,6,0,0,7);ctx.fill();ctx.translate(x+hit,y-b);ctx.scale(1.5,1.5);ctx.lineJoin=ctx.lineCap='round';
+  ctx.strokeStyle='#e8952a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-4,-10);ctx.lineTo(-5,0);ctx.lineTo(-9,0);ctx.moveTo(5,-10);ctx.lineTo(4,0);ctx.lineTo(8,0);ctx.stroke(); // legs
+  ctx.fillStyle='#fffaf0';ctx.strokeStyle='#2a2018';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(-s*20,-30);ctx.lineTo(-s*28,-42);ctx.lineTo(-s*22,-28);ctx.lineTo(-s*30,-32);ctx.lineTo(-s*17,-22);ctx.closePath();ctx.fill();ctx.stroke(); // tail
+  ctx.beginPath();ctx.ellipse(0,-22,19,14,0,0,7);ctx.fill();ctx.stroke(); // body
+  ctx.beginPath();ctx.ellipse(-s*2,-22,9,6,s*-.3,0,7);ctx.strokeStyle='#c9c1b0';ctx.stroke(); // wing
+  const peck=Math.sin(G.f*.18)>.85?4:0;ctx.strokeStyle='#2a2018';ctx.fillStyle='#fffaf0';
+  ctx.beginPath();ctx.arc(s*14,-40+peck,8,0,7);ctx.fill();ctx.stroke(); // head
+  ctx.fillStyle='#e8352a';ctx.beginPath();ctx.moveTo(s*9,-47+peck);ctx.lineTo(s*11,-52+peck);ctx.lineTo(s*14,-48+peck);ctx.lineTo(s*17,-53+peck);ctx.lineTo(s*19,-46+peck);ctx.closePath();ctx.fill(); // comb
+  ctx.beginPath();ctx.ellipse(s*20,-34+peck,2,3.5,0,0,7);ctx.fill(); // wattle
+  ctx.fillStyle='#f2b51c';ctx.beginPath();ctx.moveTo(s*21,-42+peck);ctx.lineTo(s*28,-39+peck);ctx.lineTo(s*21,-37+peck);ctx.closePath();ctx.fill(); // beak
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(s*16,-42+peck,1.4,0,7);ctx.fill(); // eye
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=.85;ctx.fillStyle=f.col;ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(f.name,x,y-92);ctx.restore()} // whose chicken it is
+Object.assign(SFX,{
+  cluck(){const t=AC.currentTime;for(let k=0;k<3;k++){tone(t+k*.09,'square',k===2?620:520,k===2?380:300,.08,.05,SFXG,0,.003);nz(t+k*.09,{type:'bandpass',f:[[0,1800]],q:3,a:.002,d:.05,peak:.08})}}, // buk-buk-BAAK
+  coin(){const t=AC.currentTime;tone(t,'triangle',1320,1320,.08,.07,SFXG,0,.002);tone(t+.07,'triangle',1760,1760,.16,.07,SFXG,1,.002)}, // ka-ching
+  itemzap(){const t=AC.currentTime;nz(t,{type:'highpass',f:[[0,3000],[.15,1200]],q:1,a:.002,d:.16,peak:.35});tone(t,'sawtooth',900,200,.14,.06,SFXG,0,.002)},
+});
 // a fighter's basic stats: the base from ROSTER, and the total after the cards (same caps as runMods; max HP shown as HP,
 // not folded into damage taken). Rows [label, base, total, unit, lower is better?]; boss life and the stage 1 handicap as notes.
-function runStats(id,list,boss,adj){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
-  list.forEach(i=>RUN_OPTS[i][5](m));
+function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+  list.forEach(i=>RUN_OPTS[i][5](m));(items||[]).forEach(k=>runItem(k)[5](m));
   const P=v=>v*100,cd=ULT_CD/60,rows=[
     ['HP',100,Math.max(50,100+m.hpB),''],
     ['พลังโจมตี',P(R.pow),P(R.pow*m.cut*m.all),'%'],
@@ -5153,21 +5226,22 @@ function runDraw(id,n){ // n different options for this fighter (no magic ones f
   return out}
 // every pick folded into one set of numbers, with the caps from the design: crit ≤ 50%, parry and dodge +30% at most each,
 // damage taken cut by half at most, ultimate cooldown no shorter than 40%. Max HP works as how much of each wound is felt.
-function runMods(list,boss,adj){
+function runMods(list,boss,adj,items){
   const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
-  list.forEach(i=>RUN_OPTS[i][5](m));
+  list.forEach(i=>RUN_OPTS[i][5](m));(items||[]).forEach(k=>runItem(k)[5](m));
   m.parry=Math.min(m.parry,.3);m.dodge=Math.min(m.dodge,.3);m.taken=Math.max(m.taken,.5);m.ultCd=Math.max(m.ultCd,.4);
   m.critP=Math.max(0,Math.min(.5,.12+m.critP));m.cut*=m.all;m.skill*=m.all;m.ult*=m.all;
   m.taken*=100/Math.max(50,100+m.hpB)/(boss?1.3:1);if(adj){m.cut*=adj.hit;m.skill*=adj.hit;m.ult*=adj.hit;m.taken*=adj.taken}m.mana0=Math.min(m.mana0,60);return m}
-function runArm(f,list,boss,adj){const m=runMods(list,boss,adj);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
+function runArm(f,list,boss,adj,items){const m=runMods(list,boss,adj,items);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
 // a stage: the hero with every pick so far; the foe with as many (it gets a starting card too, ผู้ใช้ 9 ธ.ค.), a boss with one more and +30% life
 function runStage(){const i=RUN.idx,boss=runBoss(i),foe=RUN.queue[i],np=RUN.picks.length;
   if(!RUN.foe||RUN.foe.i!==i)RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};
-  picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false);runArm(F[1],RUN.foe.picks,boss,runAdj(i));RUN.offer=null;RUN.sel=null}
+  picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false,null,RUN.items);runArm(F[1],RUN.foe.picks,boss,runAdj(i));RUN.offer=null;RUN.sel=null}
 const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<RUN_N&&runBoss(RUN.idx)?' · บอส':''}`;
 function runResult(w){
   const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
-  if(w===h){RUN.idx++;
+  if(w===h){const boss=runBoss(RUN.idx),sweep=!(o.wins>0),g=(sweep?RUN_GOLD.sweep:RUN_GOLD.win)+(boss?RUN_GOLD.boss:0);RUN.gold+=g;RUN.lastGold={g,sweep,boss};RUN.idx++;
+    if(RUN.idx<RUN_N)RUN.shop=runShopRoll(RUN.hero);
     if(RUN.idx>=RUN_N){G.phase='runend';RUN.clear=true;const rec=runSave(RUN.idx,true);
       G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`};
       addLog(`🏆 <b style="color:${h.col}">${h.name}</b> พิชิตเส้นทางนักดาบ! (พิชิตมาแล้ว ${rec.clears} ครั้ง)`);setReady('','เล่นอีกรอบ')}
@@ -5188,6 +5262,14 @@ function renderRoute(){
   dots.innerHTML=Array.from({length:RUN_N},(_,i)=>`<span class="${[i<RUN.idx?'done':'',i===RUN.idx?'next':'',runBoss(i)?'boss':''].join(' ').trim()}"></span>`).join('');
   byId('rwCards').innerHTML=RUN.offer.map((i,k)=>{const [t,rare,,gain,cost]=RUN_OPTS[i],on=RUN.sel===k;
     return `<button class="rwCard${rare?' rare':''}${on?' on':''}" data-opt="${k}" aria-pressed="${on}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b><i class="ci">${runIcon(i)}</i>${t}</b><span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}</button>`}).join('');
+  // the shop: gold, the two items on offer after a win, and the bag (3 slots; tap a held item twice to sell it for half)
+  const sh=byId('rwShop');sh.hidden=!(RUN.shop||RUN.items.length||RUN.gold);
+  if(!sh.hidden){const lg=RUN.lastGold&&!pre?`<span class="gain">+${RUN.lastGold.g} ${RUN.lastGold.sweep?'ชนะรวด 2-0':'ชนะ 2-1'}${RUN.lastGold.boss?' · บอส':''}</span>`:'';
+    const shop=(RUN.shop||[]).map((it,n)=>{const [,nm,pr,ds]=runItem(it.k),full=RUN.items.length>=RUN_SLOTS,poor=RUN.gold<pr;
+      return `<button class="rwItem${it.sold?' sold':''}" data-buy="${n}" ${it.sold||full||poor?'disabled':''} aria-label="ซื้อ ${nm} ${pr} ทอง: ${ds}${full&&!it.sold?' (กระเป๋าเต็ม)':''}"><i class="ic">${runItemIcon(it.k)}</i><span class="tx"><b>${nm}</b><small>${ds}</small></span><span class="pr">${it.sold?'ซื้อแล้ว':pr+' ทอง'}</span></button>`}).join('');
+    const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];if(!k)return `<span class="rwSlot" aria-label="ช่องว่าง"></span>`;const [,nm,,ds]=runItem(k),arm=RUN.sellArm===n;
+      return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" title="${nm}: ${ds}" aria-label="${nm}: ${ds} · ${arm?'แตะอีกครั้งเพื่อขาย':'แตะเพื่อขาย'} +${runSellPrice(k)} ทอง">${runItemIcon(k)}${arm?`<span class="sell">ขาย +${runSellPrice(k)}</span>`:''}</button>`}).join('');
+    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>`}
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
   const go=byId('rwGo');go.disabled=RUN.sel==null;go.textContent=RUN.sel==null?'เลือก 1 อย่างก่อน':`ยืนยัน · ไปด่าน ${RUN.idx+1}`;
@@ -6908,7 +6990,7 @@ function sandTick(f,o){
   if(f.sandT===0){monoRun(isMirror(f),()=>{for(let i=0;i<20;i++)sandGrain(f.x+f.s*R(10,90),f.y-R(60,150),f.col,1.5);pop(f.x,f.y-180,'ทรายคืนร่างเป็นดาบ',SAND_PALE,1)});return}
   // a lash from afar: while the blade is sand he needs no reach — anywhere on the field, as long as he faces the foe
   const d=Math.abs(o.x-f.x);
-  if(G.phase==='fight'&&!G.ult&&f.lashCd<=0&&f.y>=GY&&(f.st==='idle'||f.st==='walk')&&d>110&&o.st!=='ko'&&!(o.banished>0)&&!(o.vanish>0)&&!(f.silence>0)){
+  if(G.phase==='fight'&&!G.ult&&f.lashCd<=0&&f.y>=GY&&(f.st==='idle'||f.st==='walk')&&d>110&&o.st!=='ko'&&!(o.banished>0)&&!(o.vanish>0)&&!(f.silence>0)&&!(f.hexT>0)){
     f.s=o.x>f.x?1:-1;set(f,'s_lash');f.mh=-1;f.aid++;f.lashCd=RI(28,52)}
 }
 // the ultimate: the sand spirals up round the foe into a ball, lifts them into the air, and is cut three times (ผู้ใช้ 12 ธ.ค.)
@@ -7175,16 +7257,20 @@ goBtn.addEventListener('click',goPress);
 let mdKey='',tipAt=null,tipT=0; // the card tooltip shows only on a tap/click (ผู้ใช้ 9 ธ.ค.), never on hover
 const runPicksOf=k=>!(G.run&&RUN)?[]:k?(RUN.foe?RUN.foe.picks:[]):RUN.picks; // k 0 = the player, 1 = this stage's foe
 const countPicks=l=>{const n=new Map();l.forEach(i=>n.set(i,(n.get(i)||0)+1));return n}; // same card twice → one icon with ×2
-function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-')+picks.join();if(key===mdKey)return;mdKey=key;hideTip();
+const runItemsOf=k=>!(G.run&&RUN)||k?[]:RUN.items; // the foe has no items
+function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-')+picks.join()+'|'+runItemsOf(0).join();if(key===mdKey)return;mdKey=key;hideTip();
   F.forEach((f,k)=>{const b=byId('hb'+k);b.style.setProperty('--c',f.col);b.style.setProperty('--d',f.dark)});
-  L.forEach((l,k)=>{const el=byId('md'+k);el.hidden=!l.length;
+  L.forEach((l,k)=>{const el=byId('md'+k),it=runItemsOf(k);el.hidden=!l.length&&!it.length;
     el.innerHTML=[...countPicks(l)].map(([i,c])=>{const [t,rare]=RUN_OPTS[i];
-      return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')})}
+      return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')
+      +it.map(key=>{const [,nm]=runItem(key);return `<button class="item" data-k="${k}" data-item="${key}" aria-label="ไอเทม ${nm}" title="${nm}">${runItemIcon(key)}</button>`}).join('')})}
 const mtip=byId('mtip');let mdOp=1;
 function fadeMods(){const op=G.ult?0:Math.max(0,1-Math.min(1,(G.dark||0)*1.5)),q=Math.round(op*50)/50; // same fade as the HUD drawn in the canvas
   if(q===mdOp)return;mdOp=q;for(const el of [byId('md0'),byId('md1'),byId('hb0'),byId('hb1')]){el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
 function hideTip(){if(tipAt)tipAt.classList.remove('on','hon');tipAt=null;mtip.hidden=true;clearTimeout(tipT)}
-function showTip(b){const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
+function showTip(b){if(b.dataset.item){const [,nm,pr,ds]=runItem(b.dataset.item);hideTip();tipAt=b;b.classList.add('on');mtip.className='item';
+    mtip.innerHTML=`<b>${nm}<small>ไอเทม · ขายได้ ${runSellPrice(b.dataset.item)} ทอง</small></b><span class="g">▲ ${ds}</span>`;placeTip(b,5000);return}
+  const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
   const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}`;
   mtip.className=rare?'rare':'';
   mtip.innerHTML=`<b>${t}<small>${rare?'หายาก':'ธรรมดา'}${c>1?` · ${c} ใบ`:''}</small></b>${lines}${c>1?'<span class="n">รวมผลของทั้ง '+c+' ใบแล้ว</span>':''}`;
@@ -7194,17 +7280,21 @@ function placeTip(b,ms){mtip.hidden=false;const A=b.closest('.arena').getBoundin
   tipT=setTimeout(hideTip,ms)}
 // the hilt: a fighter's basic stats, base and with the cards (เส้นทางนักดาบ; elsewhere the base only)
 function showStats(k,b){hideTip();tipAt=b;b.classList.add('hon');const f=F[k],run=G.run&&RUN,l=runPicksOf(k),fi=run&&k&&RUN.foe?RUN.foe.i:-1;
-  const {rows,notes}=runStats(picks[k],l,fi>=0&&runBoss(fi),fi>=0?runAdj(fi):null),fmt=(v,u)=>(Math.round(v*10)/10).toFixed(u===' วิ'&&v%1?1:0)+u;
+  const {rows,notes}=runStats(picks[k],l,fi>=0&&runBoss(fi),fi>=0?runAdj(fi):null,runItemsOf(k)),fmt=(v,u)=>(Math.round(v*10)/10).toFixed(u===' วิ'&&v%1?1:0)+u;
   const body=rows.map(([lb,a,t,u,low])=>{const d=Math.round((t-a)*10)/10,cls=!d?'z':(low?d<0:d>0)?'up':'dn';
     return `<tr><td>${lb}</td><td>${fmt(a,u)}</td>${run?`<td class="${cls}">${d?(d>0?'+':'−')+fmt(Math.abs(d),u):'—'}</td><td class="t">${fmt(t,u)}</td>`:''}</tr>`}).join('');
-  mtip.className='st';mtip.innerHTML=`<b style="color:${f.col}">${f.name}<small>${k?'ศัตรู':'ผู้เล่น'}${run?` · การ์ด ${l.length} ใบ`:''}</small></b><table><tr><th>ค่าพลัง</th><th>พื้นฐาน</th>${run?'<th>การ์ด</th><th>รวม</th>':''}</tr>${body}</table>${notes.map(n=>`<span class="n">${n}</span>`).join('')}`;
+  mtip.className='st';mtip.innerHTML=`<b style="color:${f.col}">${f.name}<small>${k?'ศัตรู':'ผู้เล่น'}${run?` · การ์ด ${l.length} ใบ${runItemsOf(k).length?` · ไอเทม ${runItemsOf(k).length}`:''}`:''}</small></b><table><tr><th>ค่าพลัง</th><th>พื้นฐาน</th>${run?'<th>อัปเกรด</th><th>รวม</th>':''}</tr>${body}</table>${notes.map(n=>`<span class="n">${n}</span>`).join('')}`;
   placeTip(b,8000)}
 [0,1].forEach(k=>byId('hb'+k).addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(tipAt===b)hideTip();else showStats(k,b)}));
 [0,1].forEach(k=>{const el=byId('md'+k);
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;e.stopPropagation();if(tipAt===b)hideTip();else showTip(b)});});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i],[data-item]');if(!b)return;e.stopPropagation();if(tipAt===b)hideTip();else showTip(b)});});
 document.addEventListener('click',()=>{if(tipAt)hideTip()});
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
+byId('rwShop').addEventListener('click',e=>{if(!RUN)return;const b=e.target.closest('[data-buy],[data-sell]');if(!b){RUN.sellArm=null;renderRoute();return}
+  if(b.dataset.buy!=null){RUN.sellArm=null;if(runBuy(+b.dataset.buy))sfx('coin');}
+  else{const n=+b.dataset.sell;if(RUN.sellArm===n){RUN.sellArm=null;if(runSell(n))sfx('coin')}else RUN.sellArm=n}
+  renderRoute()});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
 byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
 function runBegin(hero){runStart(hero);renderRoute();showScr('rw');focusIn(byId('rwCards').querySelector('[data-opt]'))} // a run opens on the route screen: a starting card before stage 1
@@ -7307,7 +7397,7 @@ function recPaint(){
     const [x,y,w,h]=at(svg.getBoundingClientRect()),sx=w/e.vb.width,sy=h/e.vb.height;
     RCX.globalAlpha=+(el.style.opacity||1);RCX.drawImage(e.im,x+(e.bb.x-e.vb.x)*sx,y+(e.bb.y-e.vb.y)*sy,e.bb.width*sx,e.bb.height*sy)}
   for(const id of ['md0','md1']){const box=byId(id);if(!seen(box))continue;RCX.globalAlpha=+(box.style.opacity||1);
-    for(const b of box.querySelectorAll('button')){const [x,y,w,h]=at(b.getBoundingClientRect()),cs=getComputedStyle(b),rr=w*.22,ring=b.classList.contains('on')?'#ffc94a':b.classList.contains('rare')?'#3fbcff':'#5a4434';
+    for(const b of box.querySelectorAll('button')){const [x,y,w,h]=at(b.getBoundingClientRect()),cs=getComputedStyle(b),rr=w*.22,ring=b.classList.contains('on')?'#ffc94a':b.classList.contains('rare')?'#3fbcff':b.classList.contains('item')?'#c99a2e':'#5a4434';
       rrect(x,y,w,h,rr);RCX.fillStyle='#120a07cc';RCX.fill();RCX.lineWidth=1.5*k;RCX.strokeStyle=ring;RCX.stroke();
       const svg=b.querySelector('svg');if(svg){const e=svgImage(svg,cs.color,{});if(e.im.complete&&e.im.naturalWidth){const [ix,iy,iw,ih]=at(svg.getBoundingClientRect());RCX.drawImage(e.im,ix,iy,iw,ih)}}
       const n=b.querySelector('b');if(n&&n.textContent){const [bx,by,bw,bh]=at(n.getBoundingClientRect());rrect(bx,by,bw,bh,bh/2);RCX.fillStyle='#ffc94a';RCX.fill();

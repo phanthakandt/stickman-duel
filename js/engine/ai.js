@@ -12,6 +12,7 @@ function tryDodge(f,o){const D=DODGE[f.ult];if(!D||f.silence>0||f.y<GY||f.tslow)
   if(D.form){set(f,D.form);f.mh=-1;f.aid++;f.cd=RI(4,10);pop(f.x,f.y-172,'หลบ!',f.col);return true}
   if(f.en<MANA)return false;castSkill(f,o);if(D.skip)f.t=D.skip;pop(f.x,f.y-172,'หลบ!',f.col);return true}
 function brain(f,o){
+  if(f.hexT>0)return; // hexed into a chicken (an item of เส้นทางนักดาบ): no attacking, blocking, dodging or casting until it wears off
   if(f.st==='block'&&tryDodge(f,o))return; // a raised guard can still turn into a dash out of the way
   if(!['idle','walk','air'].includes(f.st))return;
   const dx=o.x-f.x,d=Math.abs(dx);let dir=Math.sign(dx)||1;

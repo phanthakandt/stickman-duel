@@ -141,6 +141,7 @@ canvas,.hero,.arena{-webkit-user-select:none;user-select:none;-webkit-touch-call
 .ci{display:inline-flex;vertical-align:-3px;margin-right:6px}.ci svg{width:1.05em;height:1.05em}
 .rwCard .ci{color:#ffc94a}.rwCard.rare .ci{color:#3fbcff}
 .mods button.on{box-shadow:0 0 0 2px var(--gold)}
+.mods button.item{box-shadow:0 0 0 1.5px #c99a2e;color:var(--gold);background:#1e1408cc} /* items (ร้านไอเทม) next to the cards */
 /* each fighter's own sword, stuck point down, in a round gold-rimmed badge, its long hilt running out over the rim at the top (ผู้ใช้ 11 ธ.ค.), its wrap diamonds in the fighter's colour, just outside the outer end of its life bar (bars start 52 in from the edge of 960; the badge is 44 across, centred 26 in and on the bar and mana bar): tap for the stats (ผู้ใช้ 9 ธ.ค., badge 11 ธ.ค.) */
 .hilt{position:absolute;top:7.6%;left:2.708%;transform:translate(-50%,-50%);width:max(44px,4.6cqw);height:max(44px,4.6cqw);min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;display:flex;justify-content:center;align-items:center;filter:none} /* the box is at least 44px to tap; the badge drawn inside keeps its size */
 #hb1{left:auto;right:2.708%;transform:translate(50%,-50%)}
@@ -153,6 +154,7 @@ canvas,.hero,.arena{-webkit-user-select:none;user-select:none;-webkit-touch-call
 #mtip td.up{color:#8dffa8}#mtip td.dn{color:#ff8a9a}#mtip td.z{color:#5a4434}#mtip td.t{font-weight:700}
 #mtip{position:absolute;z-index:5;width:max-content;max-width:min(300px,46%);padding:8px 11px;border-radius:10px;background:#16110ef2;box-shadow:0 0 0 1.5px #5a4434,0 10px 26px #000a;pointer-events:none;font-size:14px;line-height:1.35}
 #mtip.rare{box-shadow:0 0 0 1.5px #3fbcff,0 10px 26px #000a}
+#mtip.item{box-shadow:0 0 0 1.5px #c99a2e,0 10px 26px #000a}
 #mtip b{display:block;font-size:15px}#mtip b small{margin-left:5px;font-size:12px;font-weight:600;color:var(--mute)}
 #mtip .g{display:block;color:#8dffa8}#mtip .c{display:block;color:#ff8a9a}
 #mtip .n{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
@@ -228,6 +230,19 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwCard .g,#rw .rwCard .c{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;font-size:16px;font-weight:600}
 #rw .rwCard .g{background:#12301c;color:#8dffa8}
 #rw .rwCard .c{background:#3a1416;color:#ff8a9a}
+/* ร้านไอเทม (ผู้ใช้ 12 ธ.ค.): ทอง · 2 ไอเทมให้ซื้อ · กระเป๋า 3 ช่อง (แตะ 2 ครั้งเพื่อขาย) */
+#rw .rwShop{display:flex;align-items:stretch;gap:10px;width:min(100%,1000px);flex:none}
+#rw .rwGold{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:6px 12px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;min-width:92px;flex:none}
+#rw .rwGold small{font-size:12px;color:var(--mute)}#rw .rwGold b{font-size:22px;line-height:1;color:var(--gold)}#rw .rwGold .gain{color:#8dffa8;font-size:11px;white-space:nowrap}
+#rw .rwItem{flex:1 1 0;display:flex;gap:8px;align-items:center;text-align:left;padding:7px 10px;min-height:0;border:0;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;color:#f6eadb;min-width:0}
+#rw .rwItem .ic{width:32px;height:32px;flex:none;color:var(--gold)}#rw .rwItem .ic svg{width:100%;height:100%}
+#rw .rwItem .tx{display:flex;flex-direction:column;min-width:0;gap:2px;flex:1 1 auto}#rw .rwItem b{font-size:15px}#rw .rwItem small{font-size:12px;color:var(--mute);line-height:1.25}
+#rw .rwItem .pr{flex:none;margin-left:auto;padding-left:6px;font-weight:700;color:var(--gold);white-space:nowrap;font-size:15px}
+#rw .rwItem:disabled{opacity:.45}#rw .rwItem.sold{opacity:.3;box-shadow:0 0 0 2px #3d2d22}
+#rw .rwBag{display:flex;gap:8px;align-items:center;flex:none}
+#rw .rwSlot{position:relative;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:12px;background:#120a07;box-shadow:0 0 0 1.5px #5a4434 inset;display:grid;place-items:center;color:var(--gold)}
+#rw .rwSlot svg{width:58%;height:58%}#rw .rwSlot.arm{box-shadow:0 0 0 2px #ff8a9a}
+#rw .rwSlot .sell{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:10px;line-height:15px;background:#3a1416;color:#ff8a9a;border-radius:999px;padding:0 6px;white-space:nowrap}
 #rw .rwBody{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 #rw .rwHero{margin:0;font-size:15px;color:var(--mute)}
 #rw .rwNext{margin:0;font-size:18px}
@@ -236,7 +251,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .foot{display:flex;gap:12px;justify-content:center;flex:none}
 #rw .foot .big{padding:0 40px}
 #rw .foot .row{min-height:56px;padding:0 22px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #3d2d22;font-size:17px}
-@media(max-height:500px){#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .foot .big,#rw .foot .row{min-height:46px}}
+@media(max-height:500px){#rw .rwItem{padding:4px 8px}#rw .rwItem .ic{width:24px;height:24px}#rw .rwItem b{font-size:13px}#rw .rwItem small{font-size:10.5px}#rw .rwItem .pr{font-size:13px}#rw .rwGold{min-width:74px;padding:4px 8px}#rw .rwGold b{font-size:18px}#rw .rwSlot{width:40px;height:40px}#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .foot .big,#rw .foot .row{min-height:46px}}
 #bk .bracket{flex:1;min-height:0}
 #bk .foot{display:flex;justify-content:center;flex:none}
 #bk .foot .big{padding:0 48px}
@@ -445,6 +460,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 <div class="rwDots" id="rwDots" role="img"></div>
 <p class="rwTip">เลือกอัปเกรด 1 อย่าง · สะสมไปตลอดทั้งรอบ</p>
 <div class="rwCards" id="rwCards" role="group" aria-label="ตัวเลือก"></div>
+<div class="rwShop" id="rwShop" role="group" aria-label="ร้านไอเทม" hidden></div>
 <div class="rwBody"><p class="rwHero" id="rwHero"></p><p class="rwNext" id="rwNext"></p></div>
 <div class="foot"><button id="rwHome" class="row">ออกไปหน้าแรก</button><button id="rwGo" class="gold big">ไปด่านต่อไป</button></div>
 </section>
