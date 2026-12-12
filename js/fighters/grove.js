@@ -39,9 +39,10 @@ function vines(f,o,x){ // grass and vines that sprout around the foe and bind th
       if(this.bound>0){this.bound--;if(this.t%15===0&&o.st!=='ko'&&!G.ult){hurtHp(o,2);pop(o.x+R(-10,10),o.y-120,'2',f.col);
           if(o.hp<=0)ko(f,o)}}
       if(this.t>=this.life)this.dead=1},
-    draw(){const g=Math.min(1,(this.t-6)/10);if(g<=0||(this.bound>0&&(o.vanish>0||o.banished>0)))return;const a=Math.min(1,(this.life-this.t)/40),cx=this.bound>0?o.x:x;
+    draw(){this.paint(0)},top(){this.paint(1)}, // a few strands behind the foe, the rest over them, so they are bound in it (ผู้ใช้ 12 ธ.ค.: ไม่ใช่อยู่หลังตัว)
+    paint(front){const g=Math.min(1,(this.t-6)/10);if(g<=0||(this.bound>0&&(o.vanish>0||o.banished>0)))return;const a=Math.min(1,(this.life-this.t)/40),cx=this.bound>0?o.x:x;
       ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';
-      strands.forEach(s=>{const hh=s.h*g*(this.bound>0?1.15:.8),wv=Math.sin(G.f*.08+s.ph)*6;ctx.beginPath();ctx.moveTo(cx+s.dx,GY);
+      strands.forEach((s,k)=>{if((k%3===0)===!!front)return;const hh=s.h*g*(this.bound>0?1.15:.8),wv=Math.sin(G.f*.08+s.ph)*6;ctx.beginPath();ctx.moveTo(cx+s.dx,GY);
         ctx.bezierCurveTo(cx+s.dx+wv,GY-hh*.4,cx+s.dx*(this.bound>0?.25:1)-wv,GY-hh*.75,cx+s.dx*(this.bound>0?.15:1)+wv*.5,GY-hh);
         ctx.strokeStyle='#0b1f10';ctx.lineWidth=s.w+2;ctx.stroke();ctx.strokeStyle=f.col;ctx.lineWidth=s.w*.55;ctx.globalCompositeOperation='lighter';ctx.stroke();ctx.globalCompositeOperation='source-over'});
       ctx.restore()}};

@@ -61,8 +61,9 @@ defineFighter({id:7,key:'breath',
     onCut:[100,(f,o)=>{if(f.fireBlade>0)ignite(f,o,180)}],
     drawAura:D=>{const {f,s,hip,neck,head,hx,hy,wv,rim,body,flash,shape}=D;
   if(f.fireBody>0){const fl=.75+Math.random()*.25,fa=Math.min(1,f.fireBody/30);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fl*fa;
+    {ctx.save();const m=ctx.getTransform();ctx.rotate(-Math.atan2(m.b,m.a));ctx.translate(0,Math.max(0,GY-f.y)); // the ring lies flat on the ground under him: not turned with the body when he falls (ผู้ใช้ 12 ธ.ค.), and on the ground when he jumps
     const gg=ctx.createRadialGradient(0,0,10,0,0,AURA);gg.addColorStop(0,f.col+'77');gg.addColorStop(1,f.col+'00');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(0,0,AURA,AURA*.2,0,0,7);ctx.fill();
-    ctx.globalAlpha=fa*(.5+.3*Math.sin(G.f*.3));ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,AURA,AURA*.2,0,0,7);ctx.stroke();
+    ctx.globalAlpha=fa*(.5+.3*Math.sin(G.f*.3));ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,AURA,AURA*.2,0,0,7);ctx.stroke();ctx.restore();ctx.globalAlpha=fl*fa}
     const ag=ctx.createRadialGradient(hip[0],hip[1]-30,6,hip[0],hip[1]-30,110);ag.addColorStop(0,f.col+'88');ag.addColorStop(1,f.col+'00');ctx.globalAlpha=fl*fa;ctx.fillStyle=ag;ctx.beginPath();ctx.arc(hip[0],hip[1]-30,110,0,7);ctx.fill();
     if(IMG_ON){ctx.restore();IMG.put(breathTex('shell',f.col),hip[0],hip[1]-38,0,fa*(.55+.25*Math.sin(G.f*.5))/.8,true);return}
     ctx.globalAlpha=fa*(.55+.25*Math.sin(G.f*.5));ctx.strokeStyle='#ffe2a8';ctx.lineWidth=2.5;ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(hip[0],hip[1]-38,46,86,0,0,7);ctx.stroke();ctx.restore()}},
