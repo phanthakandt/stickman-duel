@@ -233,7 +233,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwCard .g{background:#12301c;color:#8dffa8}
 #rw .rwCard .c{background:#3a1416;color:#ff8a9a}
 /* ร้านไอเทม (ผู้ใช้ 12 ธ.ค.): ทอง · 2 ไอเทมให้ซื้อ · กระเป๋า 3 ช่อง (แตะ 2 ครั้งเพื่อขาย) */
-#rw .rwShop{display:flex;align-items:stretch;gap:10px;width:min(100%,1000px);flex:none}
+#rw .rwShop{position:relative;display:flex;align-items:stretch;gap:10px;width:min(100%,1000px);flex:none}
 #rw .rwGold{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:6px 12px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;min-width:92px;flex:none}
 #rw .rwGold small{font-size:12px;color:var(--mute)}#rw .rwGold b{font-size:22px;line-height:1;color:var(--gold)}#rw .rwGold .gain{color:#8dffa8;font-size:11px;white-space:nowrap}
 #rw .rwItem{flex:1 1 0;display:flex;gap:8px;align-items:center;text-align:left;padding:7px 10px;min-height:0;border:0;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;color:#f6eadb;min-width:0}
@@ -243,8 +243,13 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwItem:disabled{opacity:.45}#rw .rwItem.sold{opacity:.3;box-shadow:0 0 0 2px #3d2d22}
 #rw .rwBag{display:flex;gap:8px;align-items:center;flex:none}
 #rw .rwSlot{position:relative;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:12px;background:#120a07;box-shadow:0 0 0 1.5px #5a4434 inset;display:grid;place-items:center;color:var(--gold)}
-#rw .rwSlot svg{width:58%;height:58%}#rw .rwSlot.arm{box-shadow:0 0 0 2px #ff8a9a}
-#rw .rwSlot .sell{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:10px;line-height:15px;background:#3a1416;color:#ff8a9a;border-radius:999px;padding:0 6px;white-space:nowrap}
+#rw .rwSlot svg{width:58%;height:58%}
+#rw .rwSlot.arm{box-shadow:0 0 0 2px var(--gold)}
+#rw .rwPop{position:absolute;right:0;bottom:calc(100% + 10px);z-index:5;width:min(300px,90vw);box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#1a120ccc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1.5px #c99a2e,0 8px 24px #000a;display:flex;flex-direction:column;gap:5px;text-align:left} /* the tapped item in the bag: details + sell */
+#rw .rwPop b{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:15px}#rw .rwPop .ic{display:inline-flex;width:20px;height:20px}#rw .rwPop .ic svg{width:100%;height:100%}
+#rw .rwPop .d{color:#7dffa8;font-size:12.5px;line-height:1.35}#rw .rwPop .p{color:#d8c8b4;font-size:12px}#rw .rwPop .p em{font-style:normal;color:var(--gold);font-weight:700}
+#rw .rwPop .bt{display:flex;gap:8px;margin-top:3px}#rw .rwPop .bt button{flex:1;min-height:34px;padding:4px 8px;border-radius:9px;font-size:13px;background:#2a1d14;color:#f6eadb;border:1px solid #5a4434}
+#rw .rwPop .bt button.sell{background:#3a1416;color:#ff9aa8;border-color:#a8404c;font-weight:700}
 #rw .rwBody{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 #rw .rwHero{margin:0;font-size:15px;color:var(--mute)}
 #rw .rwNext{margin:0;font-size:18px}
@@ -5272,8 +5277,10 @@ function renderRoute(){
     const shop=(RUN.shop||[]).map((it,n)=>{const [,nm,pr,ds]=runItem(it.k),full=RUN.items.length>=RUN_SLOTS,poor=RUN.gold<pr;
       return `<button class="rwItem${it.sold?' sold':''}" data-buy="${n}" ${it.sold||full||poor?'disabled':''} aria-label="ซื้อ ${nm} ${pr} ทอง: ${ds}${full&&!it.sold?' (กระเป๋าเต็ม)':''}"><i class="ic">${runItemIcon(it.k)}</i><span class="tx"><b>${nm}</b><small>${ds}</small></span><span class="pr">${it.sold?'ซื้อแล้ว':pr+' ทอง'}</span></button>`}).join('');
     const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];if(!k)return `<span class="rwSlot" aria-label="ช่องว่าง"></span>`;const [,nm,,ds]=runItem(k),arm=RUN.sellArm===n;
-      return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" title="${nm}: ${ds}" aria-label="${nm}: ${ds} · ${arm?'แตะอีกครั้งเพื่อขาย':'แตะเพื่อขาย'} +${runSellPrice(k)} ทอง">${runItemIcon(k)}${arm?`<span class="sell">ขาย +${runSellPrice(k)}</span>`:''}</button>`}).join('');
-    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>`}
+      return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" aria-expanded="${arm}" aria-label="${nm} · แตะเพื่อดูรายละเอียดและขาย">${runItemIcon(k)}</button>`}).join('');
+    const ak=RUN.sellArm!=null&&RUN.items[RUN.sellArm],pop=ak?(()=>{const [,nm,pr,ds]=runItem(ak),sp=runSellPrice(ak); // the tapped item: what it does, and selling it
+      return `<div class="rwPop" role="dialog" aria-label="${nm}"><b><span class="ic">${runItemIcon(ak)}</span>${nm}</b><span class="d">▲ ${ds}</span><span class="p">ซื้อมา ${pr} ทอง · ขายได้ <em>${sp} ทอง</em></span><div class="bt"><button data-close>เก็บไว้</button><button class="sell" data-sellok="${RUN.sellArm}">ขาย +${sp} ทอง</button></div></div>`})():'';
+    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>${pop}`}
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
   const go=byId('rwGo');go.disabled=RUN.sel==null;go.textContent=RUN.sel==null?'เลือก 1 อย่างก่อน':`ยืนยัน · ไปด่าน ${RUN.idx+1}`;
@@ -7297,9 +7304,12 @@ function showStats(k,b){hideTip();tipAt=b;b.classList.add('hon');const f=F[k],ru
 document.addEventListener('click',()=>{if(tipAt)hideTip()});
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
-byId('rwShop').addEventListener('click',e=>{if(!RUN)return;const b=e.target.closest('[data-buy],[data-sell]');if(!b){RUN.sellArm=null;renderRoute();return}
+byId('rwShop').addEventListener('click',e=>{if(!RUN)return;if(e.target.closest('.rwPop')&&!e.target.closest('[data-sellok],[data-close]'))return; // a tap on the item's details keeps them open
+  const b=e.target.closest('[data-buy],[data-sell],[data-sellok],[data-close]');if(!b){RUN.sellArm=null;renderRoute();return}
   if(b.dataset.buy!=null){RUN.sellArm=null;if(runBuy(+b.dataset.buy))sfx('coin');}
-  else{const n=+b.dataset.sell;if(RUN.sellArm===n){RUN.sellArm=null;if(runSell(n))sfx('coin')}else RUN.sellArm=n}
+  else if(b.dataset.sellok!=null){RUN.sellArm=null;if(runSell(+b.dataset.sellok))sfx('coin')}
+  else if(b.dataset.close!=null)RUN.sellArm=null;
+  else{const n=+b.dataset.sell;RUN.sellArm=RUN.sellArm===n?null:n}
   renderRoute()});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
 byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});

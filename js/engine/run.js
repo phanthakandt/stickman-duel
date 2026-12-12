@@ -205,8 +205,10 @@ function renderRoute(){
     const shop=(RUN.shop||[]).map((it,n)=>{const [,nm,pr,ds]=runItem(it.k),full=RUN.items.length>=RUN_SLOTS,poor=RUN.gold<pr;
       return `<button class="rwItem${it.sold?' sold':''}" data-buy="${n}" ${it.sold||full||poor?'disabled':''} aria-label="ซื้อ ${nm} ${pr} ทอง: ${ds}${full&&!it.sold?' (กระเป๋าเต็ม)':''}"><i class="ic">${runItemIcon(it.k)}</i><span class="tx"><b>${nm}</b><small>${ds}</small></span><span class="pr">${it.sold?'ซื้อแล้ว':pr+' ทอง'}</span></button>`}).join('');
     const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];if(!k)return `<span class="rwSlot" aria-label="ช่องว่าง"></span>`;const [,nm,,ds]=runItem(k),arm=RUN.sellArm===n;
-      return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" title="${nm}: ${ds}" aria-label="${nm}: ${ds} · ${arm?'แตะอีกครั้งเพื่อขาย':'แตะเพื่อขาย'} +${runSellPrice(k)} ทอง">${runItemIcon(k)}${arm?`<span class="sell">ขาย +${runSellPrice(k)}</span>`:''}</button>`}).join('');
-    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>`}
+      return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" aria-expanded="${arm}" aria-label="${nm} · แตะเพื่อดูรายละเอียดและขาย">${runItemIcon(k)}</button>`}).join('');
+    const ak=RUN.sellArm!=null&&RUN.items[RUN.sellArm],pop=ak?(()=>{const [,nm,pr,ds]=runItem(ak),sp=runSellPrice(ak); // the tapped item: what it does, and selling it
+      return `<div class="rwPop" role="dialog" aria-label="${nm}"><b><span class="ic">${runItemIcon(ak)}</span>${nm}</b><span class="d">▲ ${ds}</span><span class="p">ซื้อมา ${pr} ทอง · ขายได้ <em>${sp} ทอง</em></span><div class="bt"><button data-close>เก็บไว้</button><button class="sell" data-sellok="${RUN.sellArm}">ขาย +${sp} ทอง</button></div></div>`})():'';
+    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>${pop}`}
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
   const go=byId('rwGo');go.disabled=RUN.sel==null;go.textContent=RUN.sel==null?'เลือก 1 อย่างก่อน':`ยืนยัน · ไปด่าน ${RUN.idx+1}`;

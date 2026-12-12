@@ -233,7 +233,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwCard .g{background:#12301c;color:#8dffa8}
 #rw .rwCard .c{background:#3a1416;color:#ff8a9a}
 /* ร้านไอเทม (ผู้ใช้ 12 ธ.ค.): ทอง · 2 ไอเทมให้ซื้อ · กระเป๋า 3 ช่อง (แตะ 2 ครั้งเพื่อขาย) */
-#rw .rwShop{display:flex;align-items:stretch;gap:10px;width:min(100%,1000px);flex:none}
+#rw .rwShop{position:relative;display:flex;align-items:stretch;gap:10px;width:min(100%,1000px);flex:none}
 #rw .rwGold{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:6px 12px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;min-width:92px;flex:none}
 #rw .rwGold small{font-size:12px;color:var(--mute)}#rw .rwGold b{font-size:22px;line-height:1;color:var(--gold)}#rw .rwGold .gain{color:#8dffa8;font-size:11px;white-space:nowrap}
 #rw .rwItem{flex:1 1 0;display:flex;gap:8px;align-items:center;text-align:left;padding:7px 10px;min-height:0;border:0;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;color:#f6eadb;min-width:0}
@@ -243,8 +243,13 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwItem:disabled{opacity:.45}#rw .rwItem.sold{opacity:.3;box-shadow:0 0 0 2px #3d2d22}
 #rw .rwBag{display:flex;gap:8px;align-items:center;flex:none}
 #rw .rwSlot{position:relative;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:12px;background:#120a07;box-shadow:0 0 0 1.5px #5a4434 inset;display:grid;place-items:center;color:var(--gold)}
-#rw .rwSlot svg{width:58%;height:58%}#rw .rwSlot.arm{box-shadow:0 0 0 2px #ff8a9a}
-#rw .rwSlot .sell{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:10px;line-height:15px;background:#3a1416;color:#ff8a9a;border-radius:999px;padding:0 6px;white-space:nowrap}
+#rw .rwSlot svg{width:58%;height:58%}
+#rw .rwSlot.arm{box-shadow:0 0 0 2px var(--gold)}
+#rw .rwPop{position:absolute;right:0;bottom:calc(100% + 10px);z-index:5;width:min(300px,90vw);box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#1a120ccc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1.5px #c99a2e,0 8px 24px #000a;display:flex;flex-direction:column;gap:5px;text-align:left} /* the tapped item in the bag: details + sell */
+#rw .rwPop b{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:15px}#rw .rwPop .ic{display:inline-flex;width:20px;height:20px}#rw .rwPop .ic svg{width:100%;height:100%}
+#rw .rwPop .d{color:#7dffa8;font-size:12.5px;line-height:1.35}#rw .rwPop .p{color:#d8c8b4;font-size:12px}#rw .rwPop .p em{font-style:normal;color:var(--gold);font-weight:700}
+#rw .rwPop .bt{display:flex;gap:8px;margin-top:3px}#rw .rwPop .bt button{flex:1;min-height:34px;padding:4px 8px;border-radius:9px;font-size:13px;background:#2a1d14;color:#f6eadb;border:1px solid #5a4434}
+#rw .rwPop .bt button.sell{background:#3a1416;color:#ff9aa8;border-color:#a8404c;font-weight:700}
 #rw .rwBody{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 #rw .rwHero{margin:0;font-size:15px;color:var(--mute)}
 #rw .rwNext{margin:0;font-size:18px}

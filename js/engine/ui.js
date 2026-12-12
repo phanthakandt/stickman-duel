@@ -196,9 +196,12 @@ function showStats(k,b){hideTip();tipAt=b;b.classList.add('hon');const f=F[k],ru
 document.addEventListener('click',()=>{if(tipAt)hideTip()});
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
-byId('rwShop').addEventListener('click',e=>{if(!RUN)return;const b=e.target.closest('[data-buy],[data-sell]');if(!b){RUN.sellArm=null;renderRoute();return}
+byId('rwShop').addEventListener('click',e=>{if(!RUN)return;if(e.target.closest('.rwPop')&&!e.target.closest('[data-sellok],[data-close]'))return; // a tap on the item's details keeps them open
+  const b=e.target.closest('[data-buy],[data-sell],[data-sellok],[data-close]');if(!b){RUN.sellArm=null;renderRoute();return}
   if(b.dataset.buy!=null){RUN.sellArm=null;if(runBuy(+b.dataset.buy))sfx('coin');}
-  else{const n=+b.dataset.sell;if(RUN.sellArm===n){RUN.sellArm=null;if(runSell(n))sfx('coin')}else RUN.sellArm=n}
+  else if(b.dataset.sellok!=null){RUN.sellArm=null;if(runSell(+b.dataset.sellok))sfx('coin')}
+  else if(b.dataset.close!=null)RUN.sellArm=null;
+  else{const n=+b.dataset.sell;RUN.sellArm=RUN.sellArm===n?null:n}
   renderRoute()});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
 byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
