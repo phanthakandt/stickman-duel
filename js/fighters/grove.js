@@ -54,7 +54,7 @@ defineFighter({id:8,key:'grove',
     {[[-12,-12,-2.2],[-15,-2,-2.7],[-4,-18,-1.7]].forEach(([dx,dy,a],k)=>{const sw=Math.sin(G.f*.12+k)*.12;ctx.save();ctx.translate(hx+s*dx,hy+dy);ctx.rotate((a+sw)*s);
     ctx.beginPath();ctx.ellipse(0,-9,4.5,10,0,0,7);ctx.fillStyle=body;ctx.fill();ctx.strokeStyle=rim;ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle=f.col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-16);ctx.stroke();ctx.restore()})}}},
   icon:'<path d="M12 22V11M12 15l-4-3M12 13l4-3M12 3c-4 0-6 3-6 6s2 4 6 4s6-1 6-4s-2-6-6-6z"/>',
-  sktxt:[['ไม้ผลุดพุ่ง','ต้นไม้งอกพรวดขึ้นใต้เท้าคู่ต่อสู้ กระแทกให้ลอย'],['เถาหญ้าพันธนาการ','เถาวัลย์พันขาคู่ต่อสู้ให้ขยับไม่ได้และเสียเลือดต่อเนื่อง แล้วรีบเข้าไปฟัน'],['พนาพฤกษ์','ปลูกต้นไม้ใหญ่ที่ฟื้นเลือดให้ตัวเองเรื่อยๆ พร้อมต้นไม้เล็กอีก 2 ต้น']],
+  sktxt:[['ไม้ผลุดพุ่ง','ต้นไม้งอกพรวดขึ้นใต้เท้าคู่ต่อสู้ กระแทกให้ลอย'],['เถาหญ้าพันธนาการ','เถาวัลย์พันขาคู่ต่อสู้ให้ขยับไม่ได้ และรับดาเมจต่อเนื่อง แล้วรีบเข้าไปฟัน'],['พนาพฤกษ์','ปลูกต้นไม้ใหญ่ที่ฟื้นฟู HP ให้ตัวเองเรื่อยๆ พร้อมต้นไม้เล็กอีก 2 ต้น']],
   skill:{name:'ไม้ผลุดพุ่ง',lead:26,want:d=>.32,run(f,o,t){ // a tree bursts up under the foe and throws them
     if(t===1){f.upose=[.15,24,30,.5,.6,.15,-.45,-.65];f.uk=.45}
     if(t===10){const tx=o.x;ufx.push(marker(tx,f.col,16,55));

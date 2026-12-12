@@ -43,7 +43,7 @@ let pcs=[],infoI=0,tnHint='';
 const oneHero=()=>MODE==='gauntlet'||MODE==='path'; // modes with a single hero: a tap swaps the hero, there is no second slot
 const picked=i=>MODE==='tourney'?TNP.includes(i):oneHero()?picks[0]===i:picks.includes(i);
 /* skill descriptions: a popup next to the skill's row */
-const MANA_TXT=['สกิล 1 · ใช้มานา 1 ช่อง','สกิล 2 · ใช้มานา 2 ช่อง','ท่าไม้ตาย · มานาเต็มและเลือดต่ำกว่า 40% · คูลดาวน์ 40 วิ'];
+const MANA_TXT=['สกิล 1 · ใช้มานา 1 ช่อง','สกิล 2 · ใช้มานา 2 ช่อง','ท่าไม้ตาย · มานาเต็มและ HP ต่ำกว่า 40% · คูลดาวน์ 40 วิ'];
 const skpop=document.createElement('div');skpop.id='skpop';skpop.hidden=true;skpop.setAttribute('role','dialog');skpop.setAttribute('aria-live','polite');
 let skOpen=null;
 function closeSk(){skpop.hidden=true;if(skOpen){skOpen.classList.remove('open');skOpen.setAttribute('aria-expanded','false')}skOpen=null}

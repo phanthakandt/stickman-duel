@@ -17,29 +17,29 @@ function runSave(n,clear){const r=runRecords(),k=ROSTER[RUN.hero].name,o=r[k]||{
 function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0,picks:[],offer:null,sel:null}} // stage 1 starts after the starting card (renderRoute, runPicked)
 /* ---------- ตัวเลือก: [ชื่อ, หายาก, ใช้เวท, ได้, เสีย, ผลต่อค่า] (docs/design.md: ชุดเริ่มต้น 23 แบบ ไม่ใช้ความเร็วเดิน) ---------- */
 const RUN_OPTS=[
-  ['คมดาบเหี้ยม',0,0,'ดาเมจฟัน +10%','เลือดสูงสุด −5',m=>{m.cut*=1.1;m.hpB-=5}],
-  ['กายเหล็ก',0,0,'เลือดสูงสุด +10','ดาเมจฟัน −4%',m=>{m.hpB+=10;m.cut*=.96}],
-  ['มือไว',0,0,'ความถี่ออกดาบ +8%','โอกาสปัด −3%',m=>{m.rate*=1.08;m.parry-=.03}],
-  ['ตาเหยี่ยว',0,0,'โอกาสคริ +4%','ดาเมจฟัน −3%',m=>{m.critP+=.04;m.cut*=.97}],
-  ['ฟันลึก',0,0,'ดาเมจคริ +15%','โอกาสคริ −2%',m=>{m.critD*=1.15;m.critP-=.02}],
-  ['ใจนิ่ง',0,0,'โอกาสปัด +5%','โอกาสคริ −2%',m=>{m.parry+=.05;m.critP-=.02}],
-  ['ตัวเบา',0,0,'โอกาสหลบ +5%','เลือดสูงสุด −4',m=>{m.dodge+=.05;m.hpB-=4}],
-  ['หนังหนา',0,0,'ดาเมจที่โดน −6%','ความถี่ออกดาบ −4%',m=>{m.taken*=.94;m.rate*=.96}],
-  ['ดาบกระหายเลือด',0,0,'ดูดเลือด 3% ของดาเมจฟัน','เลือดสูงสุด −5',m=>{m.steal+=.03;m.hpB-=5}],
-  ['ลมหายใจเวท',0,1,'มานาที่ได้ +10%','ดาเมจฟัน −4%',m=>{m.mana*=1.1;m.cut*=.96}],
-  ['คาถาแหลม',0,1,'ดาเมจสกิลและอัลติ +10%','มานาที่ได้ −5%',m=>{m.skill*=1.1;m.ult*=1.1;m.mana*=.95}], // the ultimate counts as a skill (ผู้ใช้ 9 ธ.ค.)
-  ['สมาธิเร็ว',0,1,'คูลดาวน์อัลติ −8%','เลือดสูงสุด −4',m=>{m.ultCd*=.92;m.hpB-=4}],
+  ['คมดาบเหี้ยม',0,0,'พลังโจมตี +10%','HP สูงสุด −5',m=>{m.cut*=1.1;m.hpB-=5}],
+  ['กายเหล็ก',0,0,'HP สูงสุด +10','พลังโจมตี −4%',m=>{m.hpB+=10;m.cut*=.96}],
+  ['มือไว',0,0,'ความเร็วโจมตี +8%','อัตราปัดป้อง −3%',m=>{m.rate*=1.08;m.parry-=.03}],
+  ['ตาเหยี่ยว',0,0,'อัตราคริติคอล +4%','พลังโจมตี −3%',m=>{m.critP+=.04;m.cut*=.97}],
+  ['ฟันลึก',0,0,'ดาเมจคริติคอล +15%','อัตราคริติคอล −2%',m=>{m.critD*=1.15;m.critP-=.02}],
+  ['ใจนิ่ง',0,0,'อัตราปัดป้อง +5%','อัตราคริติคอล −2%',m=>{m.parry+=.05;m.critP-=.02}],
+  ['ตัวเบา',0,0,'อัตราหลบหลีก +5%','HP สูงสุด −4',m=>{m.dodge+=.05;m.hpB-=4}],
+  ['หนังหนา',0,0,'ต้านทานดาเมจ 6%','ความเร็วโจมตี −4%',m=>{m.taken*=.94;m.rate*=.96}],
+  ['ดาบกระหายเลือด',0,0,'ดูดเลือด 3% จากการโจมตี','HP สูงสุด −5',m=>{m.steal+=.03;m.hpB-=5}],
+  ['ลมหายใจเวท',0,1,'ฟื้นฟูมานา +10%','พลังโจมตี −4%',m=>{m.mana*=1.1;m.cut*=.96}],
+  ['คาถาแหลม',0,1,'ดาเมจสกิลและอัลติ +10%','ฟื้นฟูมานา −5%',m=>{m.skill*=1.1;m.ult*=1.1;m.mana*=.95}], // the ultimate counts as a skill (ผู้ใช้ 9 ธ.ค.)
+  ['สมาธิเร็ว',0,1,'ลดคูลดาวน์อัลติ 8%','HP สูงสุด −4',m=>{m.ultCd*=.92;m.hpB-=4}],
   ['ปลดปล่อยเต็มแรง',0,1,'ดาเมจอัลติ +10%','คูลดาวน์อัลติ +5%',m=>{m.ult*=1.1;m.ultCd*=1.05}],
-  ['เวทสมดุล',0,1,'ดาเมจสกิลและอัลติ +6%','ดาเมจฟัน −4%',m=>{m.skill*=1.06;m.ult*=1.06;m.cut*=.96}],
-  ['พร้อมรบ',0,1,'เริ่มแต่ละยกด้วยมานา +15','เลือดสูงสุด −5',m=>{m.mana0+=15;m.hpB-=5}],
-  ['ดาบโลหิต',1,0,'ดาเมจฟัน +25%','เลือดสูงสุด −12',m=>{m.cut*=1.25;m.hpB-=12}],
-  ['ป้อมปราการ',1,0,'เลือดสูงสุด +25','ความถี่ออกดาบ −10%',m=>{m.hpB+=25;m.rate*=.9}],
-  ['นักฆ่า',1,0,'โอกาสคริ +10%','โอกาสปัด −6%',m=>{m.critP+=.1;m.parry-=.06}],
-  ['พายุดาบ',1,0,'ความถี่ออกดาบ +18%','เลือดสูงสุด −10',m=>{m.rate*=1.18;m.hpB-=10}],
-  ['เกราะศิลา',1,0,'ดาเมจที่โดน −15%','ดาเมจฟัน −8%',m=>{m.taken*=.85;m.cut*=.92}],
-  ['เดิมพันชีวิต',1,0,'ดาเมจทุกแบบ +20%','ดาเมจที่โดน +10%',m=>{m.all*=1.2;m.taken*=1.1}],
-  ['ไม้ตายต่อเนื่อง',1,1,'คูลดาวน์อัลติ −20%','ดาเมจสกิล −10%',m=>{m.ultCd*=.8;m.skill*=.9}],
-  ['ธารมานา',1,1,'มานาที่ได้ +25%','ดาเมจอัลติ −12%',m=>{m.mana*=1.25;m.ult*=.88}],
+  ['เวทสมดุล',0,1,'ดาเมจสกิลและอัลติ +6%','พลังโจมตี −4%',m=>{m.skill*=1.06;m.ult*=1.06;m.cut*=.96}],
+  ['พร้อมรบ',0,1,'มานาเริ่มต้น +15','HP สูงสุด −5',m=>{m.mana0+=15;m.hpB-=5}],
+  ['ดาบโลหิต',1,0,'พลังโจมตี +25%','HP สูงสุด −12',m=>{m.cut*=1.25;m.hpB-=12}],
+  ['ป้อมปราการ',1,0,'HP สูงสุด +25','ความเร็วโจมตี −10%',m=>{m.hpB+=25;m.rate*=.9}],
+  ['นักฆ่า',1,0,'อัตราคริติคอล +10%','อัตราปัดป้อง −6%',m=>{m.critP+=.1;m.parry-=.06}],
+  ['พายุดาบ',1,0,'ความเร็วโจมตี +18%','HP สูงสุด −10',m=>{m.rate*=1.18;m.hpB-=10}],
+  ['เกราะศิลา',1,0,'ต้านทานดาเมจ 15%','พลังโจมตี −8%',m=>{m.taken*=.85;m.cut*=.92}],
+  ['เดิมพันชีวิต',1,0,'ดาเมจทั้งหมด +20%','รับดาเมจเพิ่ม 10%',m=>{m.all*=1.2;m.taken*=1.1}],
+  ['ไม้ตายต่อเนื่อง',1,1,'ลดคูลดาวน์อัลติ 20%','ดาเมจสกิล −10%',m=>{m.ultCd*=.8;m.skill*=.9}],
+  ['ธารมานา',1,1,'ฟื้นฟูมานา +25%','ดาเมจอัลติ −12%',m=>{m.mana*=1.25;m.ult*=.88}],
 ];
 // one icon per option, same order as RUN_OPTS (SVG path in a 24×24 box, lines only)
 const RUN_ICON=[
@@ -70,30 +70,33 @@ const RUN_ICON=[
 const runIcon=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${RUN_ICON[i]}"/></svg>`;
 // the net effect of one card held c times, as lines [text, good?]: multipliers compound (+10% twice = +21%), flat values add
 // [field, label, kind ('x' multiplier / '%' added fraction / 'n' added number), lower is better?, suffix]
-const RUN_NET=[['all','ดาเมจทุกแบบ','x'],['cut','ดาเมจฟัน','x'],['skill','ดาเมจสกิล','x'],['ult','ดาเมจอัลติ','x'],['critP','โอกาสคริ','%'],['critD','ดาเมจคริ','x'],
-  ['rate','ความถี่ออกดาบ','x'],['parry','โอกาสปัด','%'],['dodge','โอกาสหลบ','%'],['hpB','เลือดสูงสุด','n'],['taken','ดาเมจที่โดน','x',1],['steal','ดูดเลือด','%',0,' ของดาเมจฟัน'],
-  ['mana','มานาที่ได้','x'],['mana0','เริ่มแต่ละยกด้วยมานา','n'],['ultCd','คูลดาวน์อัลติ','x',1]];
+// a field lower-is-better gets two labels (kind 'inv'): when it went down, the gain ('ต้านทานดาเมจ 6%'); when it went up, the cost ('รับดาเมจเพิ่ม 10%')
+const RUN_NET=[['all','ดาเมจทั้งหมด','x'],['cut','พลังโจมตี','x'],['skill','ดาเมจสกิล','x'],['ult','ดาเมจอัลติ','x'],['critP','อัตราคริติคอล','%'],['critD','ดาเมจคริติคอล','x'],
+  ['rate','ความเร็วโจมตี','x'],['parry','อัตราปัดป้อง','%'],['dodge','อัตราหลบหลีก','%'],['hpB','HP สูงสุด','n'],['taken',['ต้านทานดาเมจ','รับดาเมจเพิ่ม'],'inv'],['steal','ดูดเลือด','%',0,' จากการโจมตี'],
+  ['mana','ฟื้นฟูมานา','x'],['mana0','มานาเริ่มต้น','n'],['ultCd',['ลดคูลดาวน์อัลติ','คูลดาวน์อัลตินานขึ้น'],'inv']];
 function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   for(let k=0;k<c;k++)RUN_OPTS[i][5](m);
   const num=v=>{const s=(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');return (v>0?'+':'−')+s.replace('-','')};
-  return RUN_NET.map(([k,lb,kind,low,suf])=>{const v=kind==='x'?(m[k]-1)*100:kind==='%'?m[k]*100:m[k];if(Math.abs(v)<.05)return null;
+  const abs=v=>(Math.round(Math.abs(v)*10)/10).toFixed(1).replace(/\.0$/,'');
+  return RUN_NET.map(([k,lb,kind,low,suf])=>{const v=kind==='x'||kind==='inv'?(m[k]-1)*100:kind==='%'?m[k]*100:m[k];if(Math.abs(v)<.05)return null;
+    if(kind==='inv')return [(v<0?lb[0]:lb[1])+' '+abs(v)+'%',v<0];
     return [lb+' '+num(v)+(kind==='n'?'':'%')+(suf||''),low?v<0:v>0]}).filter(Boolean)}
 // a fighter's basic stats: the base from ROSTER, and the total after the cards (same caps as runMods; max HP shown as HP,
 // not folded into damage taken). Rows [label, base, total, unit, lower is better?]; boss life and the stage 1 handicap as notes.
 function runStats(id,list,boss,adj){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   list.forEach(i=>RUN_OPTS[i][5](m));
   const P=v=>v*100,cd=ULT_CD/60,rows=[
-    ['เลือด',100,Math.max(50,100+m.hpB),''],
-    ['พลังฟัน',P(R.pow),P(R.pow*m.cut*m.all),'%'],
-    ['ความถี่ออกดาบ',P(R.agg),P(Math.min(.95,R.agg*m.rate)),'%'],
-    ['โอกาสปัด',P(R.pb),P(Math.max(0,Math.min(.9,R.pb+Math.min(m.parry,.3)))),'%'],
-    ['โอกาสหลบ',P(R.agi),P(Math.max(0,Math.min(.6,R.agi+Math.min(m.dodge,.3)))),'%'],
-    ['โอกาสคริ',12,P(Math.max(0,Math.min(.5,.12+m.critP))),'%'],
-    ['ดาเมจคริ',250,250*m.critD,'%'],
-    ['ดาเมจที่โดน',100,P(Math.max(m.taken,.5)),'%',1],
+    ['HP',100,Math.max(50,100+m.hpB),''],
+    ['พลังโจมตี',P(R.pow),P(R.pow*m.cut*m.all),'%'],
+    ['ความเร็วโจมตี',P(R.agg),P(Math.min(.95,R.agg*m.rate)),'%'],
+    ['อัตราปัดป้อง',P(R.pb),P(Math.max(0,Math.min(.9,R.pb+Math.min(m.parry,.3)))),'%'],
+    ['อัตราหลบหลีก',P(R.agi),P(Math.max(0,Math.min(.6,R.agi+Math.min(m.dodge,.3)))),'%'],
+    ['อัตราคริติคอล',12,P(Math.max(0,Math.min(.5,.12+m.critP))),'%'],
+    ['ดาเมจคริติคอล',250,250*m.critD,'%'],
+    ['ต้านทานดาเมจ',0,100-P(Math.max(m.taken,.5)),'%'],
     ['ดูดเลือด',0,P(m.steal),'%']];
-  if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดาเมจอัลติ',100,P(m.ult*m.all),'%'],['คูลดาวน์อัลติ',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['มานาที่ได้',100,P(m.mana),'%'],['มานาตอนเริ่มยก',0,Math.min(m.mana0,60),'']);
-  const notes=[];if(boss)notes.push('บอส: ทนกว่าปกติเท่ากับเลือด +30%');if(adj)notes.push(`${adj===RUN_EASY?'ด่านแรก':'ศัตรู'}: ทำดาเมจ ×${adj.hit} · โดนดาเมจ ×${adj.taken}`);
+  if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดาเมจอัลติ',100,P(m.ult*m.all),'%'],['คูลดาวน์อัลติ',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['ฟื้นฟูมานา',100,P(m.mana),'%'],['มานาเริ่มต้น',0,Math.min(m.mana0,60),'']);
+  const notes=[];if(boss)notes.push('บอส: HP +30%');if(adj)notes.push(`${adj===RUN_EASY?'ด่านแรก':'ศัตรู'}: ดาเมจ −${Math.round((1-adj.hit)*100)}% · รับดาเมจเพิ่ม ${Math.round((adj.taken-1)*100)}%`);
   return {rows,notes}}
 const RUN_RARE=.2; // a card comes up rare about 1 time in 5
 const runMagic=id=>KITS[ROSTER[id].ult].magic!==false;
