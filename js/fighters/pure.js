@@ -47,6 +47,9 @@ const MST={
         ufx.push(streak(x0,f.x,f.y-70,f.col));for(let i=0;i<3;i++)parts.push({x:x0+(f.x-x0)*Math.random(),y:f.y-R(20,130),vx:-f.s*R(1,3),vy:0,life:RI(8,14),col:'#fff',r:R(1,2),fl:1});
         if(Math.abs(d)<=34){f.carr=1;f.dashing=0}}
       if(t===11){f.dashing=0;f.s=o.x>f.x?1:-1}}},
+  m_spellcut:{end:22,k:.95, // ฟันเวทขาด: a short, very fast rising cut into whatever spell is coming; it never touches the foe (reach -20)
+    keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[3,[.3,40,-20,-2.2,.8,.2,-.5,-.8]],[8,[.42,52,8,1.2,.95,.25,-.7,-1]],[18,[.2,30,14,.6,.6,.1,-.45,-.7]]],
+    hits:[[3,8,[0,0],-20,0,0,1.3]]},
   m_flourish:{end:34,k:.6, // nothing to cut: he just spins the sword idly in one hand
     keys:[[0,[.04,14,12,-.78,.45,.05,-.3,-.5]],[10,[.04,18,14,-.78+Math.PI,.45,.05,-.3,-.5]],[20,[.04,18,14,-.78+TAU,.45,.05,-.3,-.5]],[28,[.04,14,24,-.78+TAU,.45,.05,-.3,-.5]]],hits:[]},
 };
@@ -59,13 +62,14 @@ function pureChase(f){ // ถึงไหนถึงกัน: if the foe dashe
   if(!(o.dashing||Math.abs(o.x-px)>=14)||Math.abs(o.x-f.x)<95)return;
   set(f,'m_chase');f.mh=-1;f.chaseCd=CHASE_CD;pop(f.x,f.y-172,'ถึงไหนถึงกัน!',f.col,1)}
 const CHASE_CD=150;
-const PURE_RES=.5,PURE_HP=.87; // a body with no magic in it: half damage from magic, but only 87% of the usual life
+const PURE_RES=.5,PURE_HP=.87,PURE_CUT=.4,PURE_CUT_CD=80,PURE_CUT_WIN=24; // ฟันเวทขาด (ผู้ใช้ 12 ธ.ค.): a 40% chance to cut an incoming spell apart, then 24 frames in which the rest of it is cut too, and 80 frames before the next
+//  // a body with no magic in it: half damage from magic, but only 87% of the usual life
 defineFighter({id:18,key:'pure',
   name:'วัชระไร้เวท',stance:'muso',alt:['#7fa8d8','#2c4a70'],col:'#b5a55a',dark:'#4f4520',acc:'hachigane',style:'สายดาบบริสุทธิ์',desc:'ใช้เวทไม่ได้เลย แต่ฝีมือดาบสุดทุกด้าน กายต้านเวท',agg:.82,pb:.52,agi:.3,jumpy:.2,spd:3.2,pow:1.22,
   pose:[.04,14,12,-.78,.45,.05,-.3,-.5], // relaxed and upright, sword held reversed: the pommel toward the foe, the blade trailing down behind him
   magic:false, // no skills, no ultimate, no mana bar; nobody can borrow from him
   hudLabel:'ไร้เวท · ต้านเวท 50%',
-  skLabels:['ไร้เวท','ต้านเวท','สุดฝีมือ'],
+  skLabels:['ไร้เวท','ฟันเวทขาด','สุดฝีมือ'],
   skNote:'ความสามารถติดตัว · ทำงานตลอดเวลา',
   trail:11, // the master's blade leaves a longer wake
   forms:MST,
@@ -83,8 +87,18 @@ defineFighter({id:18,key:'pure',
     ctx.beginPath();ctx.moveTo(hx-s*9,hy-12);ctx.lineTo(hx+s*13,hy-12);ctx.lineTo(hx+s*14,hy-3);ctx.lineTo(hx-s*9,hy-3);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(hx+s*3,hy-7.5,1.8,0,7);ctx.fill();ctx.restore()}}},
   icon:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8M9 16l7-9"/>',
-  sktxt:[['ไร้เวท (ติดตัว)','ใช้สกิลและท่าไม้ตายไม่ได้เลยแม้แต่ท่าเดียว ไม่มีแถบมานา สู้ด้วยดาบล้วนๆ ตั้งแต่ต้นจนจบ จันทราสะท้อนก็ยืมอะไรจากเขาไม่ได้ ข้อเสียคือเป็นร่างมนุษย์ธรรมดา พลังชีวิตน้อยกว่าคนอื่นราว 13%'],['กายต้านเวท (ติดตัว)','ดาเมจที่ไม่ได้มาจากคมดาบ ทั้งสกิล ท่าไม้ตาย ไฟ พิษ หมอก และแมลง ลดลงเหลือครึ่งเดียว เกิดวงแสงซีดตรงจุดที่โดน'],['สุดยอดฝีมือ (ติดตัว)','ความดุดัน การป้องกัน การหลบหลีก ความเร็ว และพลังโจมตี สูงสุดทุกด้าน ใช้ดาบเหมือนเป็นส่วนหนึ่งของร่างกาย มีกระบวนท่าเฉพาะตัว 8 ท่าที่ผสมดาบเข้ากับร่างกาย: ถีบยอดหน้า (ถีบกระเด็นแล้วตามฟัน) โขกหัวทลายฟ้า (โขกจนมึนแล้วฟันเสย) ด้ามพิฆาต (กระแทกด้วยด้ามแล้วฟันข้ามหัว) ดาบหมุนวงจันทร์ (ควงดาบสองรอบแล้วแทง) ดาบเงาหลัง (สะบัดดาบจากหลังข้ามหัว) ดาบแสงวาบ (พุ่งแทงไกล) วงดาบรอบกาย (หมุนตัวฟัน) และพริบตาประหาร (พุ่งทะลุผ่านศัตรูไปอีกฝั่ง แล้วรอยดาบจึงปรากฏตามหลัง) ยามว่างยังควงดาบเล่นในมือ และถึงไหนถึงกัน: ถ้าศัตรูพุ่งหรือวาร์ปหนี เขาจะพุ่งตามไปติดตัวแล้วฟันทันที']],
+  sktxt:[['ไร้เวท (ติดตัว)','ใช้สกิลและท่าไม้ตายไม่ได้เลยแม้แต่ท่าเดียว ไม่มีแถบมานา สู้ด้วยดาบล้วนๆ ตั้งแต่ต้นจนจบ จันทราสะท้อนก็ยืมอะไรจากเขาไม่ได้ ข้อเสียคือเป็นร่างมนุษย์ธรรมดา พลังชีวิตน้อยกว่าคนอื่นราว 13%'],['กายต้านเวท · ฟันเวทขาด (ติดตัว)','ดาเมจที่ไม่ได้มาจากคมดาบ ทั้งสกิล ท่าไม้ตาย ไฟ พิษ หมอก และแมลง ลดลงเหลือครึ่งเดียว เกิดวงแสงซีดตรงจุดที่โดน และเมื่อสกิลหรือกระสุนเวทพุ่งเข้ามา มีโอกาส 40% ที่เขาจะหันไปฟันจนเวทแตกสลายเป็นเศษเสี้ยว ไม่โดนเลยแม้แต่นิดเดียว (ท่าไม้ตายฟันไม่ได้)'],['สุดยอดฝีมือ (ติดตัว)','ความดุดัน การป้องกัน การหลบหลีก ความเร็ว และพลังโจมตี สูงสุดทุกด้าน ใช้ดาบเหมือนเป็นส่วนหนึ่งของร่างกาย มีกระบวนท่าเฉพาะตัว 8 ท่าที่ผสมดาบเข้ากับร่างกาย: ถีบยอดหน้า (ถีบกระเด็นแล้วตามฟัน) โขกหัวทลายฟ้า (โขกจนมึนแล้วฟันเสย) ด้ามพิฆาต (กระแทกด้วยด้ามแล้วฟันข้ามหัว) ดาบหมุนวงจันทร์ (ควงดาบสองรอบแล้วแทง) ดาบเงาหลัง (สะบัดดาบจากหลังข้ามหัว) ดาบแสงวาบ (พุ่งแทงไกล) วงดาบรอบกาย (หมุนตัวฟัน) และพริบตาประหาร (พุ่งทะลุผ่านศัตรูไปอีกฝั่ง แล้วรอยดาบจึงปรากฏตามหลัง) ยามว่างยังควงดาบเล่นในมือ และถึงไหนถึงกัน: ถ้าศัตรูพุ่งหรือวาร์ปหนี เขาจะพุ่งตามไปติดตัวแล้วฟันทันที']],
+  state:{cutWin:0,cutCd:0},
+  sfx:{spellcut(){const t=AC.currentTime;nz(t,{type:'highpass',f:[[0,6000],[.12,2500]],q:1,a:.001,d:.14,peak:.5}); // a clean cut, and the spell shattering like glass
+      for(let k=0;k<9;k++)tone(t+.03+k*.022,'sine',R(1800,4200),R(900,2000),.18,.05,SFXG,1,.002);thump(t,140,.15,.35)}},
   hooks:{
+    evade:(f,o,kind)=>{if(kind!=='skill'||o.ult!=='pure'||o.clone)return; // ฟันเวทขาด: he cuts the spell itself apart
+      if(o.cutWin>G.f)return true; // the rest of a spell he has already cut
+      if(o.cutCd>G.f||!['idle','walk','block','parry','air'].includes(o.st)||Math.random()>=PURE_CUT)return;
+      o.cutWin=G.f+PURE_CUT_WIN;o.cutCd=G.f+PURE_CUT_CD;o.s=Math.sign(f.x-o.x)||o.s;if(o.y>=GY){set(o,'m_spellcut');o.mh=-1}
+      const px=o.x+o.s*46,py=o.y-104;slashFx(px,py,-.9,'#fff');slashFx(px,py,-.75,o.col);flashFx(px,py,90);G.hitstop=Math.max(G.hitstop,5);sfx('spellcut');
+      for(let i=0;i<26;i++){const a=R(0,TAU),v=R(2,8);parts.push({x:px,y:py,vx:Math.cos(a)*v+o.s*2,vy:Math.sin(a)*v-1,life:RI(14,28),col:i%3?f.col:'#fff',r:R(1.5,3.2),fl:1})} // the spell in shards, in its caster's colour
+      pop(o.x,o.y-190,'ฟันเวทขาด!',o.col,2);return true},
     hurt:[100,(o,d,m)=>{if(o.ult==='pure'){if(!m)d*=PURE_RES;d/=PURE_HP}return d}], // a body with no magic in it
     resist:[200,(o,d,x,y)=>{if(o.ult!=='pure'||o.clone)return;d=Math.max(1,Math.round(d*PURE_RES));
   fxs.push({ty:'ring',x,y,col:'#f6eadb',t:0,life:16});if(!(o.resPop>G.f)){o.resPop=G.f+70;pop(o.x,o.y-185,'ต้านเวท',o.col,1)}return d}],
