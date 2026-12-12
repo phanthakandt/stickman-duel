@@ -28,25 +28,29 @@ function sandTick(f,o){
   if(G.phase==='fight'&&!G.ult&&f.lashCd<=0&&f.y>=GY&&(f.st==='idle'||f.st==='walk')&&d>110&&o.st!=='ko'&&!(o.banished>0)&&!(o.vanish>0)&&!(f.silence>0)){
     f.s=o.x>f.x?1:-1;set(f,'s_lash');f.mh=-1;f.aid++;f.lashCd=RI(28,52)}
 }
-// the ultimate: a sand blade the height of the field sweeping across it
-function sandSweep(f,o,dir,dmg){const y=o.y-92,x0=dir>0?-60:W+60,x1=dir>0?W+60:-60,T=14;let done=0;
-  return{t:0,x:x0,upd(){this.t++;const px=this.x;this.x=x0+(x1-x0)*Math.min(1,this.t/T);
-      if(!done&&(px-o.x)*(this.x-o.x)<=0){done=1;if(!hiddenFx(o)){cut(f,o,dir>0?.1:Math.PI-.1,dmg);for(let i=0;i<22;i++)sandGrain(o.x,y+R(-30,30),f.col,3)}}
-      if(this.t>T+10)this.dead=1},
-    draw(){const a=this.t<=T?1:Math.max(0,1-(this.t-T)/10),x=this.x;ctx.save();ctx.globalCompositeOperation='lighter';
-      for(let k=0;k<70;k++){const u=k/70,bx=x-dir*u*240,by=y+Math.sin(u*7+this.t)*14*u+(k%5-2)*3;ctx.globalAlpha=a*(1-u)*.9;ctx.fillStyle=k%3?f.col:k%2?SAND_PALE:'#fff';ctx.fillRect(bx-1.5,by-1.5,3,3)}
-      ctx.globalAlpha=a*.55;ctx.strokeStyle=f.col;ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y-70);ctx.quadraticCurveTo(x+dir*26,y,x,y+70);ctx.stroke();
-      ctx.globalAlpha=a;ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();ctx.restore()}}}
-function sandColossus(f,o,T){const tx=o.x,top=-40,bot=Math.min(o.y,GY)-40;let hit=0; // a sword of sand as tall as the sky falls point first onto the foe
-  return{t:0,upd(){this.t++;if(this.t===T&&!hit){hit=1;sfx('sandlash',1);ultHit(f,o,16,1,tx,bot);G.shake=26;G.white=.2;fxs.push({ty:'ring',x:tx,y:GY,col:f.col,t:0,life:40,big:1});for(let i=0;i<70;i++)sandGrain(tx+R(-60,60),GY-R(0,40),f.col,5)}
-      if(this.t>T+22)this.dead=1},
-    draw(){const u=Math.min(1,this.t/T),ease=u*u,y=top+(bot-top)*ease,a=this.t<=T?Math.min(1,this.t/6):Math.max(0,1-(this.t-T)/14);if(a<=0)return;
-      ctx.save();ctx.globalCompositeOperation='lighter';const L=380,w=22;
-      for(let k=0;k<240;k++){const v=(k*0.6180339)%1,yy=y-v*L,hw=w*(v<.08?v/.08:1)*(1-v*.35),xx=tx+Math.sin(k*12.97)*hw;
-        ctx.globalAlpha=a*(.4+.6*((k*7)%10)/10);ctx.fillStyle=k%3?f.col:k%2?SAND_PALE:'#fff';ctx.fillRect(xx-1.6,yy-1.6,3.2,3.2)}
-      ctx.globalAlpha=a*.4;ctx.fillStyle=f.col;ctx.fillRect(tx-w*.7,y-L,w*1.4,L-6);
-      ctx.globalAlpha=a*.9;ctx.fillStyle='#fff';ctx.fillRect(tx-1.5,y-L,3,L);
-      ctx.globalAlpha=a*.25;ctx.beginPath();ctx.ellipse(tx,GY+2,40+60*ease,8,0,0,TAU);ctx.fill();ctx.restore()}}}
+// the ultimate: the sand spirals up round the foe into a ball, lifts them into the air, and is cut three times (ผู้ใช้ 12 ธ.ค.)
+function sandOrb(f,o,life){const x=o.x,y0=Math.min(o.y,GY)-74,RAD=82,RISE=130,FORM=18;let lifted=0;
+  return{t:0,sq:0,burst:0,x,y:y0,upd(){this.t++;if(this.sq>0)this.sq--;const t=this.t;
+      if(t<FORM)for(let i=0;i<4;i++){const an=R(0,TAU),d=R(70,130);parts.push({x:x+Math.cos(an)*d,y:GY-R(0,20),vx:-Math.cos(an)*d/12,vy:-R(4,7),life:12,col:Math.random()<.5?f.col:SAND_PALE,r:R(1.5,2.6)})}
+      const u=Math.min(1,Math.max(0,(t-FORM)/22)),e=1-Math.pow(1-u,3);this.y=y0-RISE*e;
+      if(!this.burst&&!hiddenFx(o)){o.y=Math.min(GY,this.y+74);o.vy=0;lifted=1} // the foe rises inside it
+      if(this.burst===1){this.burst=2;for(let i=0;i<90;i++){const an=R(0,TAU),v=R(3,10);parts.push({x:this.x+Math.cos(an)*R(0,40),y:this.y+Math.sin(an)*R(0,40),vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:RI(20,38),col:i%3?SAND_PALE:f.col,r:R(2,4)})}
+        fxs.push({ty:'ring',x:this.x,y:this.y,col:f.col,t:0,life:36,big:1});if(lifted&&!hiddenFx(o))o.vy=-2} // let go: the foe drops
+      if(this.burst||t>life)this.dead=this.burst?(t>this.bt+1):t>life;if(this.burst&&!this.bt)this.bt=t},
+    draw(){if(this.burst)return;const t=this.t,form=Math.min(1,t/FORM),r=RAD*(.35+.65*(1-Math.pow(1-form,2)))*(1-this.sq*.025),x=this.x,y=this.y;
+      ctx.save();
+      ctx.globalAlpha=.3*form;ctx.fillStyle='#0a0604';ctx.beginPath();ctx.ellipse(x,GY+3,r*(.9-.4*(y0-y)/RISE),9,0,0,TAU);ctx.fill(); // its shadow, shrinking as it rises
+      ctx.globalAlpha=form;ctx.fillStyle='#3e2a18';ctx.beginPath();ctx.arc(x,y,r+3,0,TAU);ctx.fill();
+      const gr=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,'#ecd6a8');gr.addColorStop(.55,'#c9a777');gr.addColorStop(1,'#8a6a40');
+      ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+      ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.clip(); // bands of sand swirling round it, and grains
+      ctx.lineCap='round';for(let b=0;b<5;b++){const ph=t*.09*(b%2?1:-1.3)+b*1.3,yy=y+(b-2)*r*.36;ctx.strokeStyle=b%2?'rgba(255,240,210,.35)':'rgba(90,60,30,.3)';ctx.lineWidth=5;
+        ctx.beginPath();ctx.ellipse(x,yy,r*1.05,r*.22,Math.sin(ph)*.25,ph,ph+2.4);ctx.stroke()}
+      for(let k=0;k<170;k++){const h=Math.sin(k*91.7)*4375.85,u=h-Math.floor(h),h2=Math.sin(k*47.3)*2381.3,v=h2-Math.floor(h2),an=u*TAU+t*.05*(k%2?1:-1),d=Math.sqrt(v)*r;
+        ctx.fillStyle=k%3?'#f2e2bc':k%2?f.col:'#7a5a34';ctx.fillRect(x+Math.cos(an)*d-1.2,y+Math.sin(an)*d*.95-1.2,2.4,2.4)}
+      ctx.restore();
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=form*(.35+this.sq*.12);ctx.strokeStyle=f.col;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,r+1,0,TAU);ctx.stroke();
+      ctx.restore()}}}
 function sandStorm(f,life){const G0=Array.from({length:140},()=>[R(0,W),R(0,H),R(4,10),R(1,3)]);
   return{t:0,upd(){if(++this.t>life)this.dead=1},draw(){const a=Math.min(1,this.t/20,(life-this.t)/20);ctx.save();
     ctx.globalAlpha=a*.22;ctx.fillStyle=f.col;ctx.fillRect(0,0,W,H);ctx.globalAlpha=a*.7;
@@ -72,7 +76,7 @@ defineFighter({id:23,key:'sand',
       ctx.save();ctx.strokeStyle='#b8a888';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(hx-s*12,hy-8);ctx.quadraticCurveTo(hx,hy-14,hx+s*13,hy-6);ctx.moveTo(hx-s*9,hy-15);ctx.quadraticCurveTo(hx+s*2,hy-19,hx+s*11,hy-13);ctx.stroke();
       ctx.fillStyle=f.col;ctx.strokeStyle='#2a2018';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(hx+s*6,hy-15);ctx.lineTo(hx+s*9,hy-11);ctx.lineTo(hx+s*6,hy-7);ctx.lineTo(hx+s*3,hy-11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}},
   icon:'<path d="M3 21l3-3M4 16l4 4M7 17l4-4"/><path d="M12.5 11.5l1.5-1.5M15.5 8.5l1-1M18 6l.8-.8M20.3 3.7l.4-.4"/><path d="M14 14c2 1 4 0 6 2M16 18c1.5 0 3 .5 4 2"/>',
-  sktxt:[['แส้ธุลีรัด','สะบัดแส้ทรายพุ่งไปถึงศัตรูไม่ว่าอยู่ตรงไหนของสนาม ถ้าโดนจะกระชากศัตรูเข้ามาหาตัว'],['ดาบธุลี','ใบดาบสลายเป็นผงทราย 7 วินาที ระหว่างนั้นฟาดเป็นแส้ยาวได้ทั่วทั้งสนาม ศัตรูอยู่ไกลแค่ไหนก็ฟันถึง'],['มหาพายุทราย','พายุทรายปกคลุมสนาม ใบดาบทรายยักษ์กวาดผ่านทั้งสนาม 3 ครั้ง แล้วดาบทรายสูงเท่าฟ้าพุ่งลงปักศัตรู']],
+  sktxt:[['แส้ธุลีรัด','สะบัดแส้ทรายพุ่งไปถึงศัตรูไม่ว่าอยู่ตรงไหนของสนาม ถ้าโดนจะกระชากศัตรูเข้ามาหาตัว'],['ดาบธุลี','ใบดาบสลายเป็นผงทราย 7 วินาที ระหว่างนั้นฟาดเป็นแส้ยาวได้ทั่วทั้งสนาม ศัตรูอยู่ไกลแค่ไหนก็ฟันถึง'],['มหาพายุทราย','ทรายหมุนวนขึ้นจากพื้นกลืนศัตรูไว้ในก้อนทรายกลมแล้วลอยขึ้นกลางอากาศ พายุทรายปกคลุมสนาม ใบดาบที่กลายเป็นทรายฟันก้อนทราย 3 ครั้ง ครั้งสุดท้ายก้อนทรายแตกกระจาย']],
   skill:{name:'แส้ธุลีรัด',lead:12,want:d=>d>220?.55:d>140?.25:.05,run(f,o,t){ // a whip of sand flung out to the foe wherever they are, then hauled back
     if(t===1){f.upose=[-.12,-6,-34,-2.5,.45,.05,-.3,-.5];f.uk=.4;for(let i=0;i<10;i++)sandGrain(f.x+f.s*R(10,60),f.y-R(80,140),f.col,1)}
     if(t===10){f.upose=[.38,46,6,.9,.9,.2,-.7,-1];f.uk=.8;sfx('sandlash');ufx.push(sandWhip(f,o.x,o.y-90,22,1.3));
@@ -86,18 +90,24 @@ defineFighter({id:23,key:'sand',
     if(t===14){f.sandT=SAND_T;f.lashCd=8;sfx('sandform');flashFx(f.x,f.y-120,70);pop(f.x,f.y-205,'ดาบกลายเป็นทราย',f.col,1);fxs.push({ty:'ring',x:f.x,y:f.y-62,col:f.col,t:0,life:24})}
     if(t===22){f.upose=ST.suna;f.uk=.3}
     return t>=28}},
-  ult(f,o,e){ // ธุลีมรุ: มหาพายุทราย. A storm over the field, three sweeps of a sand blade across all of it, then a sword of sand falls from the sky
-    if(e===0){set(f,'ult');f.upose=[-.1,6,-48,-1.6,...LB];f.uk=.3;sfx('sandstorm');ufx.push(sandStorm(f,150))}
-    if(e===22||e===42||e===62){const k=(e-22)/20,dir=k%2?-1:1;f.upose=k%2?[.3,-30,0,-2.6,.7,.15,-.45,-.7]:[.35,44,4,.8,.9,.2,-.7,-1];f.uk=.8;f.s=o.x>f.x?1:-1;sfx('sandlash');ufx.push(sandSweep(f,o,dir,5));if(k===0)pop(o.x,o.y-200,'มหาพายุทราย!',f.col,3)}
-    if(e===84){f.upose=[-.05,4,-56,-1.57,...LB];f.uk=.5;ufx.push(sandColossus(f,o,22))}
-    if(e===108){f.upose=ST.suna;f.uk=.3}
-    return e>=140;
+  ult(f,o,e){ // ธุลีมรุ: มหาพายุทราย. The sand swallows the foe into a ball and lifts them; in a storm, his blade turned to sand cuts the ball three times and it bursts
+    if(e===0){set(f,'ult');f.upose=[-.05,4,-50,-1.57,...LB];f.uk=.4;sfx('sandgrab');f.sandHold=sandOrb(f,o,140);ufx.push(f.sandHold);G.shake=8}
+    if(e===18){pop(o.x,o.y-215,'ทรายกลืนร่าง!',f.col,3);ultHit(f,o,2,0,o.x,o.y-88);sfx('sandstorm');ufx.push(sandStorm(f,110))}
+    const B=f.sandHold;
+    if(B&&(e===46||e===62||e===80)){const k=(e-46)/16,last=e===80; // three cuts of the sand blade into the ball
+      f.s=B.x>f.x?1:-1;f.upose=k===1?[-.1,-4,-36,-2.4,.6,.1,-.4,-.6]:[.38,48,4,.7,.95,.2,-.7,-1];f.uk=.9;sfx('sandlash',last?1:0);B.sq=5;
+      ufx.push(sandWhip(f,B.x+R(-10,10),B.y+R(-20,20),last?20:12,last?1.8:1.2));for(let i=0;i<14;i++)sandGrain(B.x+R(-50,50),B.y+R(-50,50),f.col,3);
+      if(!last)cut(f,o,k?R(-.9,-.4):R(.4,.9),6);else{B.burst=1;ultHit(f,o,14,1,B.x,B.y);G.shake=24;G.white=.18}}
+    if(e===104){f.upose=ST.suna;f.uk=.3}
+    return e>=128;
   },
   sfx:{
     sandlash(big){const t=AC.currentTime,d=big?.9:.32;nz(t,{type:'bandpass',f:[[0,big?900:1600],[d*.4,big?3200:5200],[d,1200]],q:1.2,a:.01,d,peak:big?.6:.38}); // a hiss of sand cracking out like a whip
       nz(t+d*.35,{type:'highpass',f:[[0,3000]],q:.7,a:.002,d:.06,peak:.3});if(big)thump(t+.05,60,.6,.7)},
     sandform(){const t=AC.currentTime;nz(t,{type:'bandpass',f:[[0,5200],[.6,900]],q:1,a:.05,d:.7,peak:.4}); // steel crumbling to sand: a long falling hiss
       for(let k=0;k<8;k++)nz(t+k*.05,{type:'highpass',f:[[0,R(4000,8000)]],q:2,a:.001,d:.03,peak:.12});tone(t,'sine',520,180,.6,.05,SFXG,1,.01)},
+    sandgrab(){const t=AC.currentTime;thump(t,55,.9,.8);nz(t,{type:'lowpass',f:[[0,300],[.5,1200],[1,500]],q:.7,a:.05,d:1,peak:.5}); // the ground heaving up into hands
+      for(let k=0;k<6;k++)nz(t+.1+k*.07,{type:'bandpass',f:[[0,R(1500,4000)]],q:3,a:.002,d:.06,peak:.18})},
     sandstorm(){const t=AC.currentTime;nz(t,{type:'bandpass',f:[[0,400],[.8,1400],[2.2,600]],q:.8,a:.4,d:2.2,peak:.45,rev:1});nz(t+.2,{type:'lowpass',f:[[0,300]],q:.5,a:.3,d:2,peak:.3})}, // a desert wind rising
   },
   state:{sandT:0,lashCd:0,whipT:0},
