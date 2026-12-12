@@ -197,12 +197,19 @@ document.addEventListener('click',()=>{if(tipAt)hideTip()});
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
 byId('rwShop').addEventListener('click',e=>{if(!RUN)return;if(e.target.closest('.rwPop')&&!e.target.closest('[data-sellok],[data-close]'))return; // a tap on the item's details keeps them open
-  const b=e.target.closest('[data-buy],[data-sell],[data-sellok],[data-close]');if(!b){RUN.sellArm=null;renderRoute();return}
-  if(b.dataset.buy!=null){RUN.sellArm=null;if(runBuy(+b.dataset.buy))sfx('coin');}
+  const b=e.target.closest('[data-shop],[data-sell],[data-sellok],[data-close]');if(!b){RUN.sellArm=null;renderRoute();return}
+  if(b.dataset.shop!=null){RUN.sellArm=null;RUN.shopOpen=true;renderRoute();byId('shop').querySelector('.shIt.on')?.focus();return}
   else if(b.dataset.sellok!=null){RUN.sellArm=null;if(runSell(+b.dataset.sellok))sfx('coin')}
   else if(b.dataset.close!=null)RUN.sellArm=null;
   else{const n=+b.dataset.sell;RUN.sellArm=RUN.sellArm===n?null:n}
   renderRoute()});
+const closeShop=()=>{if(!RUN||!RUN.shopOpen)return;RUN.shopOpen=false;renderRoute();byId('rwShop').querySelector('[data-shop]')?.focus()};
+byId('shop').addEventListener('click',e=>{if(!RUN)return;const b=e.target.closest('[data-pick],[data-buyk],[data-sellk],[data-closeshop]');if(!b)return;
+  if(b.dataset.closeshop!=null){closeShop();return}
+  if(b.dataset.pick){RUN.shopSel=b.dataset.pick}
+  else if(b.dataset.buyk){if(runBuy(b.dataset.buyk))sfx('coin')}
+  else if(b.dataset.sellk){const n=RUN.items.indexOf(b.dataset.sellk);if(n>=0&&runSell(n))sfx('coin')}
+  const keep=b.dataset.pick||b.dataset.buyk||b.dataset.sellk;renderRoute();(byId('shop').querySelector(`.shIt[data-pick="${keep}"]`)||byId('shop').querySelector('.shBuy'))?.focus()});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
 byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
 function runBegin(hero){runStart(hero);renderRoute();showScr('rw');focusIn(byId('rwCards').querySelector('[data-opt]'))} // a run opens on the route screen: a starting card before stage 1
@@ -242,6 +249,7 @@ addEventListener('keydown',e=>{
   if(skOpen){closeSk();return}
   if(!byId('clip').hidden){dropClip();return}
   if(tipAt){hideTip();return}
+  if(SCR==='rw'&&RUN&&RUN.shopOpen){closeShop();return}
   if(SCR==='fight'&&!pmEl.hidden){closePause();return}
   if(SCR==='sel'||SCR==='set'||SCR==='bk')goBack(SCR);
 });

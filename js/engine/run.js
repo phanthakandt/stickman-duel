@@ -85,7 +85,7 @@ function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0
 /* ---------- ไอเทม (ผู้ใช้ 12 ธ.ค.): ซื้อด้วยทองที่ได้จากการชนะ ถือได้ 3 ชิ้น ขายคืนครึ่งราคา เฉพาะผู้เล่น (ศัตรูไม่มี)
    [key, ชื่อ, ราคา, คำอธิบาย, ใช้เวท (ตัวไร้เวทไม่เห็น), ผลต่อค่า, icon path] — ผลตอนฟันโดน (hexP shockP venomP) ทำงานใน runOnHit ---------- */
 const RUN_GOLD={sweep:100,win:60,boss:50}; // 2-0 / 2-1 / extra for beating a boss
-const RUN_SLOTS=3,RUN_SHOP=2,HEX_T=120,HEX_CD=480,SHOCK_D=5;
+const RUN_SLOTS=3,HEX_T=120,HEX_CD=480,SHOCK_D=5;
 const RUN_ITEMS=[
   ['crescent','ดาบเสี้ยวจันทร์',120,'ฟันโดนมีโอกาสติดคริติคอลเพิ่ม 15%',0,m=>{m.critP+=.15},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
   ['hexstaff','ไม้เท้าแปลงร่าง',160,'ฟันโดนมีโอกาส 12% สาปศัตรูกลายเป็นไก่ 2 วินาที (โจมตีไม่ได้) ใช้ได้ทุก 8 วินาที',0,m=>{m.hexP=Math.max(m.hexP||0,.12)},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
@@ -100,10 +100,12 @@ const RUN_ITEMS=[
 const runItem=k=>RUN_ITEMS.find(t=>t[0]===k);
 const runItemIcon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runItem(k)[6]}"/></svg>`;
 const runSellPrice=k=>Math.floor(runItem(k)[2]/2);
-function runShopRoll(id){const pool=RUN_ITEMS.filter(t=>(runMagic(id)||!t[4])&&!RUN.items.includes(t[0])).map(t=>t[0]),out=[]; // two different items, none already held
-  while(out.length<RUN_SHOP&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);return out.map(k=>({k,sold:false}))}
-function runBuy(n){const it=RUN&&RUN.shop&&RUN.shop[n];if(!it||it.sold)return false;const price=runItem(it.k)[2];
-  if(RUN.gold<price||RUN.items.length>=RUN_SLOTS)return false;RUN.gold-=price;RUN.items.push(it.k);it.sold=true;return true}
+// the shop (ผู้ใช้ 13 ธ.ค.: ซื้อได้อิสระทุกชิ้น เก็บทองไว้ซื้อทีหลังได้ หน้าตาคล้ายร้านของ Dota 2): three shelves
+const RUN_SHELF=[['โจมตี','#ff6a5a',['crescent','ghoul','thunder','venom']],['ป้องกัน','#6fdc8c',['giant','boots']],['เวทมนตร์','#5ab8ff',['tome','crystal','hexstaff']]];
+// why an item cannot be bought now ('' = it can)
+function runCantBuy(k){const t=runItem(k);if(!t)return'?';if(t[4]&&!runMagic(RUN.hero))return'ใช้ไม่ได้กับนักดาบไร้เวท';if(RUN.items.includes(k))return'มีแล้ว';
+  if(RUN.items.length>=RUN_SLOTS)return'กระเป๋าเต็ม ขายของก่อน';if(RUN.gold<t[2])return`ทองไม่พอ ขาดอีก ${t[2]-RUN.gold}`;return''}
+function runBuy(k){if(!RUN||runCantBuy(k))return false;RUN.gold-=runItem(k)[2];RUN.items.push(k);return true}
 function runSell(n){const k=RUN&&RUN.items[n];if(!k)return false;RUN.gold+=runSellPrice(k);RUN.items.splice(n,1);return true}
 // the foe buys as many items as the hero holds (a boss one more, up to the slots), drawn at random from what suits it
 function runFoeItems(id,n){const pool=RUN_ITEMS.filter(t=>runMagic(id)||!t[4]).map(t=>t[0]),out=[];while(out.length<n&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);return out}
@@ -178,7 +180,6 @@ const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<
 function runResult(w){
   const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
   if(w===h){const boss=runBoss(RUN.idx),sweep=!(o.wins>0),g=(sweep?RUN_GOLD.sweep:RUN_GOLD.win)+(boss?RUN_GOLD.boss:0);RUN.gold+=g;RUN.lastGold={g,sweep,boss};RUN.idx++;
-    if(RUN.idx<RUN_N)RUN.shop=runShopRoll(RUN.hero);
     if(RUN.idx>=RUN_N){G.phase='runend';RUN.clear=true;const rec=runSave(RUN.idx,true);
       G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`};
       addLog(`🏆 <b style="color:${h.col}">${h.name}</b> พิชิตเส้นทางนักดาบ! (พิชิตมาแล้ว ${rec.clears} ครั้ง)`);setReady('','เล่นอีกรอบ')}
@@ -199,11 +200,10 @@ function renderRoute(){
   dots.innerHTML=Array.from({length:RUN_N},(_,i)=>`<span class="${[i<RUN.idx?'done':'',i===RUN.idx?'next':'',runBoss(i)?'boss':''].join(' ').trim()}"></span>`).join('');
   byId('rwCards').innerHTML=RUN.offer.map((i,k)=>{const [t,rare,,gain,cost]=RUN_OPTS[i],on=RUN.sel===k;
     return `<button class="rwCard${rare?' rare':''}${on?' on':''}" data-opt="${k}" aria-pressed="${on}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b><i class="ci">${runIcon(i)}</i>${t}</b><span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}</button>`}).join('');
-  // the shop: gold, the two items on offer after a win, and the bag (3 slots; tap a held item twice to sell it for half)
-  const sh=byId('rwShop');sh.hidden=!(RUN.shop||RUN.items.length||RUN.gold);
-  if(!sh.hidden){const lg=RUN.lastGold&&!pre?`<span class="gain">+${RUN.lastGold.g} ${RUN.lastGold.sweep?'ชนะรวด 2-0':'ชนะ 2-1'}${RUN.lastGold.boss?' · บอส':''}</span>`:'';
-    const shop=(RUN.shop||[]).map((it,n)=>{const [,nm,pr,ds]=runItem(it.k),full=RUN.items.length>=RUN_SLOTS,poor=RUN.gold<pr;
-      return `<button class="rwItem${it.sold?' sold':''}" data-buy="${n}" ${it.sold||full||poor?'disabled':''} aria-label="ซื้อ ${nm} ${pr} ทอง: ${ds}${full&&!it.sold?' (กระเป๋าเต็ม)':''}"><i class="ic">${runItemIcon(it.k)}</i><span class="tx"><b>${nm}</b><small>${ds}</small></span><span class="pr">${it.sold?'ซื้อแล้ว':pr+' ทอง'}</span></button>`}).join('');
+  // gold, the shop's door and the bag (3 slots; tap a held item for its details and to sell it for half)
+  const sh=byId('rwShop');sh.hidden=false;
+  {const lg=RUN.lastGold&&!pre?`<span class="gain">+${RUN.lastGold.g} ${RUN.lastGold.sweep?'ชนะรวด 2-0':'ชนะ 2-1'}${RUN.lastGold.boss?' · บอส':''}</span>`:'';
+    const shop=`<button class="rwDoor" data-shop aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2M9 20a1 1 0 1 0 0-.1M18 20a1 1 0 1 0 0-.1"/></svg><span><b>ร้านค้า</b><small>ซื้อไอเทม ${RUN_ITEMS.length} ชนิด</small></span></button>`;
     const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];if(!k)return `<span class="rwSlot" aria-label="ช่องว่าง"></span>`;const [,nm,,ds]=runItem(k),arm=RUN.sellArm===n;
       return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" aria-expanded="${arm}" aria-label="${nm} · แตะเพื่อดูรายละเอียดและขาย">${runItemIcon(k)}</button>`}).join('');
     const ak=RUN.sellArm!=null&&RUN.items[RUN.sellArm],pop=ak?(()=>{const [,nm,pr,ds]=runItem(ak),sp=runSellPrice(ak); // the tapped item: what it does, and selling it
@@ -211,6 +211,21 @@ function renderRoute(){
     sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>${pop}`}
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
+  renderShop();
   const go=byId('rwGo');go.disabled=RUN.sel==null;go.textContent=RUN.sel==null?'เลือก 1 อย่างก่อน':`ยืนยัน · ไปด่าน ${RUN.idx+1}`;
 }
 function runPicked(){if(!RUN||RUN.sel==null)return false;RUN.picks.push(RUN.offer[RUN.sel]);runStage();return true}
+
+// the shop screen: the shelves (left), the chosen item and the bag (right)
+const coinSvg='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffc94a" stroke="#8a5a12" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#b9821c" stroke-width="1.3"/></svg>';
+function renderShop(){const el=byId('shop');if(!el)return;el.hidden=!(RUN&&RUN.shopOpen);if(el.hidden)return;
+  const sel=RUN.shopSel||RUN_SHELF[0][2][0],own=RUN.items.includes(sel),t=runItem(sel),why=runCantBuy(sel),cat=RUN_SHELF.find(s=>s[2].includes(sel));
+  const shelves=RUN_SHELF.map(([nm,col,ks])=>`<div class="shCol" style="--cc:${col}"><h3>${nm}</h3><div class="shGrid">${ks.map(k=>{const [,n,pr,,mg]=runItem(k),lock=mg&&!runMagic(RUN.hero),has=RUN.items.includes(k),poor=RUN.gold<pr;
+    return `<button class="shIt${k===sel?' on':''}${lock?' lock':''}${has?' has':''}${poor&&!has?' poor':''}" data-pick="${k}" aria-pressed="${k===sel}" aria-label="${n} ${pr} ทอง${has?' (มีแล้ว)':lock?' (ใช้ไม่ได้)':''}"><i>${runItemIcon(k)}</i><span class="pr">${has?'✓':pr}</span></button>`}).join('')}</div></div>`).join('');
+  const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];return k?`<button class="shSlot${k===sel?' on':''}" data-pick="${k}" aria-label="${runItem(k)[1]} (ในกระเป๋า)">${runItemIcon(k)}</button>`:'<span class="shSlot" aria-label="ช่องว่าง"></span>'}).join('');
+  const act=own?`<button class="shBuy sell" data-sellk="${sel}">ขาย +${runSellPrice(sel)} ทอง</button>`:`<button class="shBuy" data-buyk="${sel}" ${why?'disabled':''}>${coinSvg}ซื้อ ${t[2]} ทอง</button>`;
+  el.innerHTML=`<div class="shTop"><h2 id="shopH">ร้านค้า</h2><span class="shGold">${coinSvg}<b>${RUN.gold}</b></span><button class="shX" data-closeshop aria-label="ปิดร้านค้า">✕</button></div>
+<div class="shMain"><div class="shShelves">${shelves}</div>
+<div class="shSide"><div class="shCard" style="--cc:${cat[1]}"><div class="shHd"><i>${runItemIcon(sel)}</i><span><b>${t[1]}</b><small>${cat[0]}${t[4]?' · ใช้มานา':''}</small></span></div>
+<p class="d">${t[3]}</p><p class="p">${own?`ซื้อมา ${t[2]} ทอง · ขายคืนได้ครึ่งราคา`:`ราคา ${coinSvg}<b>${t[2]}</b>`}</p>${!own&&why?`<p class="why">${why}</p>`:''}${act}</div>
+<div class="shBag"><small>กระเป๋า ${RUN.items.length}/${RUN_SLOTS}</small><div>${bag}</div></div></div></div>`}

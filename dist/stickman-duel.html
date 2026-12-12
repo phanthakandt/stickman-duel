@@ -232,15 +232,43 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwCard .g,#rw .rwCard .c{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;font-size:16px;font-weight:600}
 #rw .rwCard .g{background:#12301c;color:#8dffa8}
 #rw .rwCard .c{background:#3a1416;color:#ff8a9a}
-/* ร้านไอเทม (ผู้ใช้ 12 ธ.ค.): ทอง · 2 ไอเทมให้ซื้อ · กระเป๋า 3 ช่อง (แตะ 2 ครั้งเพื่อขาย) */
+/* ทอง · ปุ่มเข้าร้านค้า · กระเป๋า 3 ช่อง (แตะดูรายละเอียดและขาย) */
 #rw .rwShop{position:relative;display:flex;align-items:stretch;gap:10px;width:min(100%,1000px);flex:none}
 #rw .rwGold{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:6px 12px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;min-width:92px;flex:none}
 #rw .rwGold small{font-size:12px;color:var(--mute)}#rw .rwGold b{font-size:22px;line-height:1;color:var(--gold)}#rw .rwGold .gain{color:#8dffa8;font-size:11px;white-space:nowrap}
-#rw .rwItem{flex:1 1 0;display:flex;gap:8px;align-items:center;text-align:left;padding:7px 10px;min-height:0;border:0;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #8a5a12;color:#f6eadb;min-width:0}
-#rw .rwItem .ic{width:32px;height:32px;flex:none;color:var(--gold)}#rw .rwItem .ic svg{width:100%;height:100%}
-#rw .rwItem .tx{display:flex;flex-direction:column;min-width:0;gap:2px;flex:1 1 auto}#rw .rwItem b{font-size:15px}#rw .rwItem small{font-size:12px;color:var(--mute);line-height:1.25}
-#rw .rwItem .pr{flex:none;margin-left:auto;padding-left:6px;font-weight:700;color:var(--gold);white-space:nowrap;font-size:15px}
-#rw .rwItem:disabled{opacity:.45}#rw .rwItem.sold{opacity:.3;box-shadow:0 0 0 2px #3d2d22}
+#rw .rwShop{justify-content:center}
+#rw .rwDoor{display:flex;align-items:center;gap:10px;padding:6px 18px;min-height:0;border:0;border-radius:14px;background:linear-gradient(#3a2a12,#22180c);box-shadow:0 0 0 2px #c99a2e,0 0 18px #c99a2e33;color:var(--gold);text-align:left}
+#rw .rwDoor svg{width:28px;height:28px;flex:none}#rw .rwDoor span{display:flex;flex-direction:column}#rw .rwDoor b{font-size:17px}#rw .rwDoor small{font-size:11.5px;color:#d8c8b4}
+/* ร้านค้า (ผู้ใช้ 13 ธ.ค.): หน้าเต็มแบบร้านของ Dota 2 — ชั้นไอเทม 3 หมวดด้านซ้าย รายละเอียด + ปุ่มซื้อ/ขาย + กระเป๋าด้านขวา */
+.shop{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;padding:max(16px,var(--st)) max(20px,var(--sr)) max(16px,var(--sb)) max(20px,var(--sl));background:radial-gradient(ellipse at 30% 0%,#22303a,#0b0e12 70%);color:#e8edf2;text-align:left}
+.shop[hidden]{display:none}
+.shTop{display:flex;align-items:center;gap:14px;flex:none;border-bottom:1px solid #ffffff1a;padding-bottom:8px}
+.shTop h2{margin:0;font-size:22px;letter-spacing:.04em;color:#e8edf2}
+.shGold{display:flex;align-items:center;gap:6px;margin-left:auto;padding:4px 14px;border-radius:999px;background:#00000066;box-shadow:inset 0 0 0 1px #c99a2e88}.shGold b{font-size:20px;color:var(--gold)}
+.shop .coin{width:18px;height:18px;flex:none;vertical-align:-3px}
+.shX{width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:10px;background:#ffffff12;color:#e8edf2;font-size:18px}
+.shMain{flex:1;min-height:0;display:flex;gap:16px}
+.shShelves{flex:1;min-width:0;display:flex;gap:12px;overflow:auto}
+.shCol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:#ffffff08;box-shadow:inset 0 2px 0 var(--cc)}
+.shCol h3{margin:0;font-size:13px;letter-spacing:.06em;color:var(--cc)}
+.shGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}
+.shIt{position:relative;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:8px;background:linear-gradient(160deg,#2a3440,#141a21);box-shadow:inset 0 0 0 1px #ffffff1f;color:#f0d78a;display:grid;place-items:center}
+.shIt i{display:grid;place-items:center;width:56%;height:56%;margin-bottom:12%}.shIt i svg{width:100%;height:100%}
+.shIt .pr{position:absolute;left:0;right:0;bottom:0;padding:1px 0;border-radius:0 0 8px 8px;background:#000000a0;font-size:12px;font-weight:700;color:var(--gold);text-align:center}
+.shIt.poor .pr{color:#ff7a7a}.shIt.has{opacity:.55}.shIt.has .pr{color:#7dffa8}.shIt.lock{opacity:.3;filter:grayscale(1)}
+.shIt.on{box-shadow:inset 0 0 0 2px var(--gold),0 0 14px #ffc94a55}
+.shSide{width:min(320px,38%);flex:none;display:flex;flex-direction:column;gap:12px;min-height:0}
+.shCard{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:linear-gradient(#1c242d,#12171d);box-shadow:inset 0 3px 0 var(--cc),inset 0 0 0 1px #ffffff14}
+.shHd{display:flex;align-items:center;gap:10px}.shHd i{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:10px;background:linear-gradient(160deg,#2a3440,#141a21);box-shadow:inset 0 0 0 1px #ffffff26;color:#f0d78a}.shHd i svg{width:62%;height:62%}
+.shHd span{display:flex;flex-direction:column}.shHd b{font-size:18px;color:#f6eadb}.shHd small{font-size:12px;color:var(--cc)}
+.shCard .d{margin:0;font-size:14px;line-height:1.45;color:#7dffa8}.shCard .p{margin:0;font-size:13px;color:#b9c4cf}.shCard .p b{color:var(--gold);font-size:16px}
+.shCard .why{margin:0;font-size:12.5px;color:#ff8a8a}
+.shBuy{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:10px;background:linear-gradient(#3e7a2e,#25501a);box-shadow:inset 0 0 0 1px #8fe07a66;color:#f0ffe8;font-size:16px;font-weight:700}
+.shBuy:disabled{background:#2a3138;box-shadow:inset 0 0 0 1px #ffffff1a;color:#7d8790}
+.shBuy.sell{background:linear-gradient(#6e2430,#45141c);box-shadow:inset 0 0 0 1px #ff8a9a66;color:#ffd6dc}
+.shBag{flex:none;display:flex;flex-direction:column;gap:6px}.shBag small{font-size:12px;color:#b9c4cf}.shBag div{display:flex;gap:8px}
+.shSlot{width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:8px;background:#0006;box-shadow:inset 0 0 0 1px #ffffff1f;color:#f0d78a;display:grid;place-items:center}.shSlot svg{width:58%;height:58%}.shSlot.on{box-shadow:inset 0 0 0 2px var(--gold)}
+@media(max-height:500px){.shop{gap:6px;padding-top:max(8px,var(--st));padding-bottom:max(8px,var(--sb))}.shTop{padding-bottom:4px}.shTop h2{font-size:18px}.shX{width:34px;height:34px}.shCol{padding:7px;gap:5px}.shGrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.shCard{padding:10px;gap:5px}.shHd i{width:40px;height:40px}.shHd b{font-size:16px}.shCard .d{font-size:12.5px}.shBuy{min-height:38px;font-size:14px}.shSlot{width:42px;height:42px}.shMain{gap:10px}.shShelves{gap:8px}}
 #rw .rwBag{display:flex;gap:8px;align-items:center;flex:none}
 #rw .rwSlot{position:relative;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:12px;background:#120a07;box-shadow:0 0 0 1.5px #5a4434 inset;display:grid;place-items:center;color:var(--gold)}
 #rw .rwSlot svg{width:58%;height:58%}
@@ -258,7 +286,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .foot{display:flex;gap:12px;justify-content:center;flex:none}
 #rw .foot .big{padding:0 40px}
 #rw .foot .row{min-height:56px;padding:0 22px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #3d2d22;font-size:17px}
-@media(max-height:500px){#rw .rwItem{padding:4px 8px}#rw .rwItem .ic{width:24px;height:24px}#rw .rwItem b{font-size:13px}#rw .rwItem small{font-size:10.5px}#rw .rwItem .pr{font-size:13px}#rw .rwGold{min-width:74px;padding:4px 8px}#rw .rwGold b{font-size:18px}#rw .rwSlot{width:40px;height:40px}#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .foot .big,#rw .foot .row{min-height:46px}}
+@media(max-height:500px){#rw .rwDoor{padding:4px 12px}#rw .rwDoor svg{width:22px;height:22px}#rw .rwDoor b{font-size:15px}#rw .rwGold{min-width:74px;padding:4px 8px}#rw .rwGold b{font-size:18px}#rw .rwSlot{width:40px;height:40px}#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .foot .big,#rw .foot .row{min-height:46px}}
 #bk .bracket{flex:1;min-height:0}
 #bk .foot{display:flex;justify-content:center;flex:none}
 #bk .foot .big{padding:0 48px}
@@ -467,7 +495,8 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 <div class="rwDots" id="rwDots" role="img"></div>
 <p class="rwTip">เลือกอัปเกรด 1 อย่าง · สะสมไปตลอดทั้งรอบ</p>
 <div class="rwCards" id="rwCards" role="group" aria-label="ตัวเลือก"></div>
-<div class="rwShop" id="rwShop" role="group" aria-label="ร้านไอเทม" hidden></div>
+<div class="rwShop" id="rwShop" role="group" aria-label="ทองและไอเทม" hidden></div>
+<div id="shop" class="shop" role="dialog" aria-modal="true" aria-labelledby="shopH" hidden></div>
 <div class="rwBody"><p class="rwHero" id="rwHero"></p><p class="rwNext" id="rwNext"></p></div>
 <div class="foot"><button id="rwHome" class="row">ออกไปหน้าแรก</button><button id="rwGo" class="gold big">ไปด่านต่อไป</button></div>
 </section>
@@ -5157,7 +5186,7 @@ function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0
 /* ---------- ไอเทม (ผู้ใช้ 12 ธ.ค.): ซื้อด้วยทองที่ได้จากการชนะ ถือได้ 3 ชิ้น ขายคืนครึ่งราคา เฉพาะผู้เล่น (ศัตรูไม่มี)
    [key, ชื่อ, ราคา, คำอธิบาย, ใช้เวท (ตัวไร้เวทไม่เห็น), ผลต่อค่า, icon path] — ผลตอนฟันโดน (hexP shockP venomP) ทำงานใน runOnHit ---------- */
 const RUN_GOLD={sweep:100,win:60,boss:50}; // 2-0 / 2-1 / extra for beating a boss
-const RUN_SLOTS=3,RUN_SHOP=2,HEX_T=120,HEX_CD=480,SHOCK_D=5;
+const RUN_SLOTS=3,HEX_T=120,HEX_CD=480,SHOCK_D=5;
 const RUN_ITEMS=[
   ['crescent','ดาบเสี้ยวจันทร์',120,'ฟันโดนมีโอกาสติดคริติคอลเพิ่ม 15%',0,m=>{m.critP+=.15},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
   ['hexstaff','ไม้เท้าแปลงร่าง',160,'ฟันโดนมีโอกาส 12% สาปศัตรูกลายเป็นไก่ 2 วินาที (โจมตีไม่ได้) ใช้ได้ทุก 8 วินาที',0,m=>{m.hexP=Math.max(m.hexP||0,.12)},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
@@ -5172,10 +5201,12 @@ const RUN_ITEMS=[
 const runItem=k=>RUN_ITEMS.find(t=>t[0]===k);
 const runItemIcon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runItem(k)[6]}"/></svg>`;
 const runSellPrice=k=>Math.floor(runItem(k)[2]/2);
-function runShopRoll(id){const pool=RUN_ITEMS.filter(t=>(runMagic(id)||!t[4])&&!RUN.items.includes(t[0])).map(t=>t[0]),out=[]; // two different items, none already held
-  while(out.length<RUN_SHOP&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);return out.map(k=>({k,sold:false}))}
-function runBuy(n){const it=RUN&&RUN.shop&&RUN.shop[n];if(!it||it.sold)return false;const price=runItem(it.k)[2];
-  if(RUN.gold<price||RUN.items.length>=RUN_SLOTS)return false;RUN.gold-=price;RUN.items.push(it.k);it.sold=true;return true}
+// the shop (ผู้ใช้ 13 ธ.ค.: ซื้อได้อิสระทุกชิ้น เก็บทองไว้ซื้อทีหลังได้ หน้าตาคล้ายร้านของ Dota 2): three shelves
+const RUN_SHELF=[['โจมตี','#ff6a5a',['crescent','ghoul','thunder','venom']],['ป้องกัน','#6fdc8c',['giant','boots']],['เวทมนตร์','#5ab8ff',['tome','crystal','hexstaff']]];
+// why an item cannot be bought now ('' = it can)
+function runCantBuy(k){const t=runItem(k);if(!t)return'?';if(t[4]&&!runMagic(RUN.hero))return'ใช้ไม่ได้กับนักดาบไร้เวท';if(RUN.items.includes(k))return'มีแล้ว';
+  if(RUN.items.length>=RUN_SLOTS)return'กระเป๋าเต็ม ขายของก่อน';if(RUN.gold<t[2])return`ทองไม่พอ ขาดอีก ${t[2]-RUN.gold}`;return''}
+function runBuy(k){if(!RUN||runCantBuy(k))return false;RUN.gold-=runItem(k)[2];RUN.items.push(k);return true}
 function runSell(n){const k=RUN&&RUN.items[n];if(!k)return false;RUN.gold+=runSellPrice(k);RUN.items.splice(n,1);return true}
 // the foe buys as many items as the hero holds (a boss one more, up to the slots), drawn at random from what suits it
 function runFoeItems(id,n){const pool=RUN_ITEMS.filter(t=>runMagic(id)||!t[4]).map(t=>t[0]),out=[];while(out.length<n&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);return out}
@@ -5250,7 +5281,6 @@ const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<
 function runResult(w){
   const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
   if(w===h){const boss=runBoss(RUN.idx),sweep=!(o.wins>0),g=(sweep?RUN_GOLD.sweep:RUN_GOLD.win)+(boss?RUN_GOLD.boss:0);RUN.gold+=g;RUN.lastGold={g,sweep,boss};RUN.idx++;
-    if(RUN.idx<RUN_N)RUN.shop=runShopRoll(RUN.hero);
     if(RUN.idx>=RUN_N){G.phase='runend';RUN.clear=true;const rec=runSave(RUN.idx,true);
       G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`};
       addLog(`🏆 <b style="color:${h.col}">${h.name}</b> พิชิตเส้นทางนักดาบ! (พิชิตมาแล้ว ${rec.clears} ครั้ง)`);setReady('','เล่นอีกรอบ')}
@@ -5271,11 +5301,10 @@ function renderRoute(){
   dots.innerHTML=Array.from({length:RUN_N},(_,i)=>`<span class="${[i<RUN.idx?'done':'',i===RUN.idx?'next':'',runBoss(i)?'boss':''].join(' ').trim()}"></span>`).join('');
   byId('rwCards').innerHTML=RUN.offer.map((i,k)=>{const [t,rare,,gain,cost]=RUN_OPTS[i],on=RUN.sel===k;
     return `<button class="rwCard${rare?' rare':''}${on?' on':''}" data-opt="${k}" aria-pressed="${on}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b><i class="ci">${runIcon(i)}</i>${t}</b><span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}</button>`}).join('');
-  // the shop: gold, the two items on offer after a win, and the bag (3 slots; tap a held item twice to sell it for half)
-  const sh=byId('rwShop');sh.hidden=!(RUN.shop||RUN.items.length||RUN.gold);
-  if(!sh.hidden){const lg=RUN.lastGold&&!pre?`<span class="gain">+${RUN.lastGold.g} ${RUN.lastGold.sweep?'ชนะรวด 2-0':'ชนะ 2-1'}${RUN.lastGold.boss?' · บอส':''}</span>`:'';
-    const shop=(RUN.shop||[]).map((it,n)=>{const [,nm,pr,ds]=runItem(it.k),full=RUN.items.length>=RUN_SLOTS,poor=RUN.gold<pr;
-      return `<button class="rwItem${it.sold?' sold':''}" data-buy="${n}" ${it.sold||full||poor?'disabled':''} aria-label="ซื้อ ${nm} ${pr} ทอง: ${ds}${full&&!it.sold?' (กระเป๋าเต็ม)':''}"><i class="ic">${runItemIcon(it.k)}</i><span class="tx"><b>${nm}</b><small>${ds}</small></span><span class="pr">${it.sold?'ซื้อแล้ว':pr+' ทอง'}</span></button>`}).join('');
+  // gold, the shop's door and the bag (3 slots; tap a held item for its details and to sell it for half)
+  const sh=byId('rwShop');sh.hidden=false;
+  {const lg=RUN.lastGold&&!pre?`<span class="gain">+${RUN.lastGold.g} ${RUN.lastGold.sweep?'ชนะรวด 2-0':'ชนะ 2-1'}${RUN.lastGold.boss?' · บอส':''}</span>`:'';
+    const shop=`<button class="rwDoor" data-shop aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2M9 20a1 1 0 1 0 0-.1M18 20a1 1 0 1 0 0-.1"/></svg><span><b>ร้านค้า</b><small>ซื้อไอเทม ${RUN_ITEMS.length} ชนิด</small></span></button>`;
     const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];if(!k)return `<span class="rwSlot" aria-label="ช่องว่าง"></span>`;const [,nm,,ds]=runItem(k),arm=RUN.sellArm===n;
       return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" aria-expanded="${arm}" aria-label="${nm} · แตะเพื่อดูรายละเอียดและขาย">${runItemIcon(k)}</button>`}).join('');
     const ak=RUN.sellArm!=null&&RUN.items[RUN.sellArm],pop=ak?(()=>{const [,nm,pr,ds]=runItem(ak),sp=runSellPrice(ak); // the tapped item: what it does, and selling it
@@ -5283,9 +5312,24 @@ function renderRoute(){
     sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>${pop}`}
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
+  renderShop();
   const go=byId('rwGo');go.disabled=RUN.sel==null;go.textContent=RUN.sel==null?'เลือก 1 อย่างก่อน':`ยืนยัน · ไปด่าน ${RUN.idx+1}`;
 }
 function runPicked(){if(!RUN||RUN.sel==null)return false;RUN.picks.push(RUN.offer[RUN.sel]);runStage();return true}
+
+// the shop screen: the shelves (left), the chosen item and the bag (right)
+const coinSvg='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffc94a" stroke="#8a5a12" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#b9821c" stroke-width="1.3"/></svg>';
+function renderShop(){const el=byId('shop');if(!el)return;el.hidden=!(RUN&&RUN.shopOpen);if(el.hidden)return;
+  const sel=RUN.shopSel||RUN_SHELF[0][2][0],own=RUN.items.includes(sel),t=runItem(sel),why=runCantBuy(sel),cat=RUN_SHELF.find(s=>s[2].includes(sel));
+  const shelves=RUN_SHELF.map(([nm,col,ks])=>`<div class="shCol" style="--cc:${col}"><h3>${nm}</h3><div class="shGrid">${ks.map(k=>{const [,n,pr,,mg]=runItem(k),lock=mg&&!runMagic(RUN.hero),has=RUN.items.includes(k),poor=RUN.gold<pr;
+    return `<button class="shIt${k===sel?' on':''}${lock?' lock':''}${has?' has':''}${poor&&!has?' poor':''}" data-pick="${k}" aria-pressed="${k===sel}" aria-label="${n} ${pr} ทอง${has?' (มีแล้ว)':lock?' (ใช้ไม่ได้)':''}"><i>${runItemIcon(k)}</i><span class="pr">${has?'✓':pr}</span></button>`}).join('')}</div></div>`).join('');
+  const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];return k?`<button class="shSlot${k===sel?' on':''}" data-pick="${k}" aria-label="${runItem(k)[1]} (ในกระเป๋า)">${runItemIcon(k)}</button>`:'<span class="shSlot" aria-label="ช่องว่าง"></span>'}).join('');
+  const act=own?`<button class="shBuy sell" data-sellk="${sel}">ขาย +${runSellPrice(sel)} ทอง</button>`:`<button class="shBuy" data-buyk="${sel}" ${why?'disabled':''}>${coinSvg}ซื้อ ${t[2]} ทอง</button>`;
+  el.innerHTML=`<div class="shTop"><h2 id="shopH">ร้านค้า</h2><span class="shGold">${coinSvg}<b>${RUN.gold}</b></span><button class="shX" data-closeshop aria-label="ปิดร้านค้า">✕</button></div>
+<div class="shMain"><div class="shShelves">${shelves}</div>
+<div class="shSide"><div class="shCard" style="--cc:${cat[1]}"><div class="shHd"><i>${runItemIcon(sel)}</i><span><b>${t[1]}</b><small>${cat[0]}${t[4]?' · ใช้มานา':''}</small></span></div>
+<p class="d">${t[3]}</p><p class="p">${own?`ซื้อมา ${t[2]} ทอง · ขายคืนได้ครึ่งราคา`:`ราคา ${coinSvg}<b>${t[2]}</b>`}</p>${!own&&why?`<p class="why">${why}</p>`:''}${act}</div>
+<div class="shBag"><small>กระเป๋า ${RUN.items.length}/${RUN_SLOTS}</small><div>${bag}</div></div></div></div>`}
 </script>
 <script>/* js/fighters/dash.js */
 /* ศึกสติ๊กแมน · ชาดอัสดง (dash) — สายบุกดุดัน: ฟันรัวไม่หยุด แต่การ์ดหลวม */
@@ -7305,12 +7349,19 @@ document.addEventListener('click',()=>{if(tipAt)hideTip()});
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
 byId('rwGo').addEventListener('click',()=>{if(!runPicked())return;showScr('fight');focusIn(goBtn)});
 byId('rwShop').addEventListener('click',e=>{if(!RUN)return;if(e.target.closest('.rwPop')&&!e.target.closest('[data-sellok],[data-close]'))return; // a tap on the item's details keeps them open
-  const b=e.target.closest('[data-buy],[data-sell],[data-sellok],[data-close]');if(!b){RUN.sellArm=null;renderRoute();return}
-  if(b.dataset.buy!=null){RUN.sellArm=null;if(runBuy(+b.dataset.buy))sfx('coin');}
+  const b=e.target.closest('[data-shop],[data-sell],[data-sellok],[data-close]');if(!b){RUN.sellArm=null;renderRoute();return}
+  if(b.dataset.shop!=null){RUN.sellArm=null;RUN.shopOpen=true;renderRoute();byId('shop').querySelector('.shIt.on')?.focus();return}
   else if(b.dataset.sellok!=null){RUN.sellArm=null;if(runSell(+b.dataset.sellok))sfx('coin')}
   else if(b.dataset.close!=null)RUN.sellArm=null;
   else{const n=+b.dataset.sell;RUN.sellArm=RUN.sellArm===n?null:n}
   renderRoute()});
+const closeShop=()=>{if(!RUN||!RUN.shopOpen)return;RUN.shopOpen=false;renderRoute();byId('rwShop').querySelector('[data-shop]')?.focus()};
+byId('shop').addEventListener('click',e=>{if(!RUN)return;const b=e.target.closest('[data-pick],[data-buyk],[data-sellk],[data-closeshop]');if(!b)return;
+  if(b.dataset.closeshop!=null){closeShop();return}
+  if(b.dataset.pick){RUN.shopSel=b.dataset.pick}
+  else if(b.dataset.buyk){if(runBuy(b.dataset.buyk))sfx('coin')}
+  else if(b.dataset.sellk){const n=RUN.items.indexOf(b.dataset.sellk);if(n>=0&&runSell(n))sfx('coin')}
+  const keep=b.dataset.pick||b.dataset.buyk||b.dataset.sellk;renderRoute();(byId('shop').querySelector(`.shIt[data-pick="${keep}"]`)||byId('shop').querySelector('.shBuy'))?.focus()});
 byId('rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b||!RUN)return;RUN.sel=+b.dataset.opt;renderRoute();focusIn(byId('rwCards').querySelector(`[data-opt="${RUN.sel}"]`))});
 byId('rwHome').addEventListener('click',()=>{RUN=null;openHome()});
 function runBegin(hero){runStart(hero);renderRoute();showScr('rw');focusIn(byId('rwCards').querySelector('[data-opt]'))} // a run opens on the route screen: a starting card before stage 1
@@ -7350,6 +7401,7 @@ addEventListener('keydown',e=>{
   if(skOpen){closeSk();return}
   if(!byId('clip').hidden){dropClip();return}
   if(tipAt){hideTip();return}
+  if(SCR==='rw'&&RUN&&RUN.shopOpen){closeShop();return}
   if(SCR==='fight'&&!pmEl.hidden){closePause();return}
   if(SCR==='sel'||SCR==='set'||SCR==='bk')goBack(SCR);
 });
