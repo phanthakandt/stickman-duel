@@ -170,7 +170,7 @@ function fadeMods(){const op=G.ult?0:Math.max(0,1-Math.min(1,(G.dark||0)*1.5)),q
   if(q===mdOp)return;mdOp=q;for(const el of [byId('md0'),byId('md1'),byId('hb0'),byId('hb1')]){el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
 function hideTip(){if(tipAt)tipAt.classList.remove('on','hon');tipAt=null;mtip.hidden=true;clearTimeout(tipT)}
 function showTip(b){const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
-  const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span>`;
+  const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}`;
   mtip.className=rare?'rare':'';
   mtip.innerHTML=`<b>${t}<small>${rare?'หายาก':'ธรรมดา'}${c>1?` · ${c} ใบ`:''}</small></b>${lines}${c>1?'<span class="n">รวมผลของทั้ง '+c+' ใบแล้ว</span>':''}`;
   placeTip(b,5000)}

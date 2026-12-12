@@ -205,7 +205,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 
 /* ---------- ตารางทัวร์นาเมนต์ ---------- */
 #bk{background:radial-gradient(ellipse at 50% 0,#3a1d17,#16110e 70%)}
-#rw{background:radial-gradient(ellipse at 50% 20%,#4a2418,#16110e 70%);align-items:center;text-align:center}
+#rw{background:radial-gradient(ellipse at 50% 20%,#4a2418,#16110e 70%);align-items:center;justify-content:center;text-align:center}
 #rw .rwTop{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
 #rw .rwV{font:44px/1 Bungee,sans-serif;color:var(--gold)}
 #rw #rwSub{font-size:20px;font-weight:600}
@@ -217,7 +217,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwDots span.next{width:16px;height:16px;background:var(--bg);box-shadow:0 0 0 3px var(--gold)}
 #rw .rwDots span.boss.next{width:24px;height:24px;background:#5a1a20;box-shadow:0 0 0 3px var(--gold),0 0 0 6px #e0142e}
 #rw .rwTip{margin:0;font-size:17px;color:var(--mute);flex:none}
-#rw .rwCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(100%,1000px);flex:1;min-height:0;max-height:270px}
+#rw .rwCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(100%,1000px);flex:0 1 auto;min-height:0;max-height:270px} /* as tall as the cards need: an upgrade line, no cost line (ผู้ใช้ 12 ธ.ค.) */
 #rw .rwCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;color:#f6eadb;gap:10px;padding:18px;border:0;border-radius:18px;text-align:left;background:#221a15;box-shadow:0 0 0 2px #3d2d22;min-height:0}
 #rw .rwCard.rare{box-shadow:0 0 0 2px #3fbcff}
 #rw .rwCard.on{background:#3d2d22;box-shadow:0 0 0 3px var(--gold),0 18px 40px #000a}
@@ -443,7 +443,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 <section id="rw" class="scr" aria-labelledby="rwH" hidden>
 <div class="rwTop"><span class="rwV" id="rwH">VICTORY</span><span id="rwSub"></span></div>
 <div class="rwDots" id="rwDots" role="img"></div>
-<p class="rwTip">เลือก 1 อย่าง · ได้อย่างหนึ่ง ต้องแลกด้วยอีกอย่าง</p>
+<p class="rwTip">เลือกอัปเกรด 1 อย่าง · สะสมไปตลอดทั้งรอบ</p>
 <div class="rwCards" id="rwCards" role="group" aria-label="ตัวเลือก"></div>
 <div class="rwBody"><p class="rwHero" id="rwHero"></p><p class="rwNext" id="rwNext"></p></div>
 <div class="foot"><button id="rwHome" class="row">ออกไปหน้าแรก</button><button id="rwGo" class="gold big">ไปด่านต่อไป</button></div>

@@ -205,7 +205,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 
 /* ---------- ตารางทัวร์นาเมนต์ ---------- */
 #bk{background:radial-gradient(ellipse at 50% 0,#3a1d17,#16110e 70%)}
-#rw{background:radial-gradient(ellipse at 50% 20%,#4a2418,#16110e 70%);align-items:center;text-align:center}
+#rw{background:radial-gradient(ellipse at 50% 20%,#4a2418,#16110e 70%);align-items:center;justify-content:center;text-align:center}
 #rw .rwTop{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
 #rw .rwV{font:44px/1 Bungee,sans-serif;color:var(--gold)}
 #rw #rwSub{font-size:20px;font-weight:600}
@@ -217,7 +217,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .rwDots span.next{width:16px;height:16px;background:var(--bg);box-shadow:0 0 0 3px var(--gold)}
 #rw .rwDots span.boss.next{width:24px;height:24px;background:#5a1a20;box-shadow:0 0 0 3px var(--gold),0 0 0 6px #e0142e}
 #rw .rwTip{margin:0;font-size:17px;color:var(--mute);flex:none}
-#rw .rwCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(100%,1000px);flex:1;min-height:0;max-height:270px}
+#rw .rwCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(100%,1000px);flex:0 1 auto;min-height:0;max-height:270px} /* as tall as the cards need: an upgrade line, no cost line (ผู้ใช้ 12 ธ.ค.) */
 #rw .rwCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;color:#f6eadb;gap:10px;padding:18px;border:0;border-radius:18px;text-align:left;background:#221a15;box-shadow:0 0 0 2px #3d2d22;min-height:0}
 #rw .rwCard.rare{box-shadow:0 0 0 2px #3fbcff}
 #rw .rwCard.on{background:#3d2d22;box-shadow:0 0 0 3px var(--gold),0 18px 40px #000a}
@@ -443,7 +443,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 <section id="rw" class="scr" aria-labelledby="rwH" hidden>
 <div class="rwTop"><span class="rwV" id="rwH">VICTORY</span><span id="rwSub"></span></div>
 <div class="rwDots" id="rwDots" role="img"></div>
-<p class="rwTip">เลือก 1 อย่าง · ได้อย่างหนึ่ง ต้องแลกด้วยอีกอย่าง</p>
+<p class="rwTip">เลือกอัปเกรด 1 อย่าง · สะสมไปตลอดทั้งรอบ</p>
 <div class="rwCards" id="rwCards" role="group" aria-label="ตัวเลือก"></div>
 <div class="rwBody"><p class="rwHero" id="rwHero"></p><p class="rwNext" id="rwNext"></p></div>
 <div class="foot"><button id="rwHome" class="row">ออกไปหน้าแรก</button><button id="rwGo" class="gold big">ไปด่านต่อไป</button></div>
@@ -5047,7 +5047,7 @@ function renderBracket(){if(!TN)return;document.getElementById('bracket').innerH
 <script>/* js/engine/run.js */
 /* ศึกสติ๊กแมน · run: เส้นทางนักดาบ (โหมดหลัก, docs/design.md section 2)
    เลือกนักดาบหนึ่งตัว ไล่สู้ 12 ด่าน ศัตรูสุ่มไม่ซ้ำในรอบ บอสทุก 4 ด่าน (4, 8, 12) แพ้แล้วจบรอบ ผู้เล่นดูอย่างเดียว
-   ชนะแล้วเลือก 1 จาก 3 (ได้อย่างหนึ่ง แลกอีกอย่าง) สะสมทั้งรอบ ศัตรูได้ตัวเลือกเท่าผู้เล่น (รวมการ์ดเริ่มต้น) บอสได้มากกว่า 1 อันและเลือด +30%
+   ชนะแล้วเลือก 1 จาก 3 (อัปเกรดล้วน ไม่มีข้อเสีย) สะสมทั้งรอบ ศัตรูได้ตัวเลือกเท่าผู้เล่น (รวมการ์ดเริ่มต้น) บอสได้มากกว่า 1 อันและเลือด +30%
    ค่าที่เลือกไปอยู่ใน f.mods ซึ่งเอนจินอ่าน (combat/core/physics) ตัวในโหมดอื่นไม่มี f.mods ผลจึงเหมือนเดิมทุกแมตช์
    ยังไม่มี: เงิน ปลดล็อก เซฟระหว่างรอบ */
 let RUN=null;
@@ -5062,31 +5062,31 @@ const runBoss=i=>(i+1)%RUN_BOSS===0; // i = stage index from 0: stages 4, 8 and 
 function runRecords(){try{return JSON.parse(localStorage.getItem('sd-run')||'{}')}catch(e){return{}}}
 function runSave(n,clear){const r=runRecords(),k=ROSTER[RUN.hero].name,o=r[k]||{best:0,clears:0};o.best=Math.max(o.best,n);if(clear)o.clears++;r[k]=o;try{localStorage.setItem('sd-run',JSON.stringify(r))}catch(e){}return o}
 function runStart(hero){RUN={hero,queue:shuffle(ROSTER.map((_,i)=>i).filter(i=>i!==hero)).slice(0,RUN_N),idx:0,picks:[],offer:null,sel:null}} // stage 1 starts after the starting card (renderRoute, runPicked)
-/* ---------- ตัวเลือก: [ชื่อ, หายาก, ใช้เวท, ได้, เสีย, ผลต่อค่า] (docs/design.md: ชุดเริ่มต้น 23 แบบ ไม่ใช้ความเร็วเดิน) ---------- */
+/* ---------- ตัวเลือก: [ชื่อ, หายาก, ใช้เวท, ได้, เสีย (ว่าง: ผู้ใช้ 12 ธ.ค. ตัดข้อเสียออก การ์ดเป็นอัปเกรดล้วน), ผลต่อค่า] (docs/design.md: ชุดเริ่มต้น 23 แบบ ไม่ใช้ความเร็วเดิน) ---------- */
 const RUN_OPTS=[
-  ['คมดาบเหี้ยม',0,0,'พลังโจมตี +10%','HP สูงสุด −5',m=>{m.cut*=1.1;m.hpB-=5}],
-  ['กายเหล็ก',0,0,'HP สูงสุด +10','พลังโจมตี −4%',m=>{m.hpB+=10;m.cut*=.96}],
-  ['มือไว',0,0,'ความเร็วโจมตี +8%','อัตราปัดป้อง −3%',m=>{m.rate*=1.08;m.parry-=.03}],
-  ['ตาเหยี่ยว',0,0,'อัตราคริติคอล +4%','พลังโจมตี −3%',m=>{m.critP+=.04;m.cut*=.97}],
-  ['ฟันลึก',0,0,'ดาเมจคริติคอล +15%','อัตราคริติคอล −2%',m=>{m.critD*=1.15;m.critP-=.02}],
-  ['ใจนิ่ง',0,0,'อัตราปัดป้อง +5%','อัตราคริติคอล −2%',m=>{m.parry+=.05;m.critP-=.02}],
-  ['ตัวเบา',0,0,'อัตราหลบหลีก +5%','HP สูงสุด −4',m=>{m.dodge+=.05;m.hpB-=4}],
-  ['หนังหนา',0,0,'ต้านทานดาเมจ 6%','ความเร็วโจมตี −4%',m=>{m.taken*=.94;m.rate*=.96}],
-  ['ดาบกระหายเลือด',0,0,'ดูดเลือด 3% จากการโจมตี','HP สูงสุด −5',m=>{m.steal+=.03;m.hpB-=5}],
-  ['ลมหายใจเวท',0,1,'ฟื้นฟูมานา +10%','พลังโจมตี −4%',m=>{m.mana*=1.1;m.cut*=.96}],
-  ['คาถาแหลม',0,1,'ดาเมจสกิลและอัลติ +10%','ฟื้นฟูมานา −5%',m=>{m.skill*=1.1;m.ult*=1.1;m.mana*=.95}], // the ultimate counts as a skill (ผู้ใช้ 9 ธ.ค.)
-  ['สมาธิเร็ว',0,1,'ลดคูลดาวน์อัลติ 8%','HP สูงสุด −4',m=>{m.ultCd*=.92;m.hpB-=4}],
-  ['ปลดปล่อยเต็มแรง',0,1,'ดาเมจอัลติ +10%','คูลดาวน์อัลติ +5%',m=>{m.ult*=1.1;m.ultCd*=1.05}],
-  ['เวทสมดุล',0,1,'ดาเมจสกิลและอัลติ +6%','พลังโจมตี −4%',m=>{m.skill*=1.06;m.ult*=1.06;m.cut*=.96}],
-  ['พร้อมรบ',0,1,'มานาเริ่มต้น +15','HP สูงสุด −5',m=>{m.mana0+=15;m.hpB-=5}],
-  ['ดาบโลหิต',1,0,'พลังโจมตี +25%','HP สูงสุด −12',m=>{m.cut*=1.25;m.hpB-=12}],
-  ['ป้อมปราการ',1,0,'HP สูงสุด +25','ความเร็วโจมตี −10%',m=>{m.hpB+=25;m.rate*=.9}],
-  ['นักฆ่า',1,0,'อัตราคริติคอล +10%','อัตราปัดป้อง −6%',m=>{m.critP+=.1;m.parry-=.06}],
-  ['พายุดาบ',1,0,'ความเร็วโจมตี +18%','HP สูงสุด −10',m=>{m.rate*=1.18;m.hpB-=10}],
-  ['เกราะศิลา',1,0,'ต้านทานดาเมจ 15%','พลังโจมตี −8%',m=>{m.taken*=.85;m.cut*=.92}],
-  ['เดิมพันชีวิต',1,0,'ดาเมจทั้งหมด +20%','รับดาเมจเพิ่ม 10%',m=>{m.all*=1.2;m.taken*=1.1}],
-  ['ไม้ตายต่อเนื่อง',1,1,'ลดคูลดาวน์อัลติ 20%','ดาเมจสกิล −10%',m=>{m.ultCd*=.8;m.skill*=.9}],
-  ['ธารมานา',1,1,'ฟื้นฟูมานา +25%','ดาเมจอัลติ −12%',m=>{m.mana*=1.25;m.ult*=.88}],
+  ['คมดาบเหี้ยม',0,0,'พลังโจมตี +10%','',m=>{m.cut*=1.1}],
+  ['กายเหล็ก',0,0,'HP สูงสุด +10','',m=>{m.hpB+=10}],
+  ['มือไว',0,0,'ความเร็วโจมตี +8%','',m=>{m.rate*=1.08}],
+  ['ตาเหยี่ยว',0,0,'อัตราคริติคอล +4%','',m=>{m.critP+=.04}],
+  ['ฟันลึก',0,0,'ดาเมจคริติคอล +15%','',m=>{m.critD*=1.15}],
+  ['ใจนิ่ง',0,0,'อัตราปัดป้อง +5%','',m=>{m.parry+=.05}],
+  ['ตัวเบา',0,0,'อัตราหลบหลีก +5%','',m=>{m.dodge+=.05}],
+  ['หนังหนา',0,0,'ต้านทานดาเมจ 6%','',m=>{m.taken*=.94}],
+  ['ดาบกระหายเลือด',0,0,'ดูดเลือด 3% จากการโจมตี','',m=>{m.steal+=.03}],
+  ['ลมหายใจเวท',0,1,'ฟื้นฟูมานา +10%','',m=>{m.mana*=1.1}],
+  ['คาถาแหลม',0,1,'ดาเมจสกิลและอัลติ +10%','',m=>{m.skill*=1.1;m.ult*=1.1}], // the ultimate counts as a skill (ผู้ใช้ 9 ธ.ค.)
+  ['สมาธิเร็ว',0,1,'ลดคูลดาวน์อัลติ 8%','',m=>{m.ultCd*=.92}],
+  ['ปลดปล่อยเต็มแรง',0,1,'ดาเมจอัลติ +10%','',m=>{m.ult*=1.1}],
+  ['เวทสมดุล',0,1,'ดาเมจสกิลและอัลติ +6%','',m=>{m.skill*=1.06;m.ult*=1.06}],
+  ['พร้อมรบ',0,1,'มานาเริ่มต้น +15','',m=>{m.mana0+=15}],
+  ['ดาบโลหิต',1,0,'พลังโจมตี +25%','',m=>{m.cut*=1.25}],
+  ['ป้อมปราการ',1,0,'HP สูงสุด +25','',m=>{m.hpB+=25}],
+  ['นักฆ่า',1,0,'อัตราคริติคอล +10%','',m=>{m.critP+=.1}],
+  ['พายุดาบ',1,0,'ความเร็วโจมตี +18%','',m=>{m.rate*=1.18}],
+  ['เกราะศิลา',1,0,'ต้านทานดาเมจ 15%','',m=>{m.taken*=.85}],
+  ['เดิมพันชีวิต',1,0,'ดาเมจทั้งหมด +20%','',m=>{m.all*=1.2}],
+  ['ไม้ตายต่อเนื่อง',1,1,'ลดคูลดาวน์อัลติ 20%','',m=>{m.ultCd*=.8}],
+  ['ธารมานา',1,1,'ฟื้นฟูมานา +25%','',m=>{m.mana*=1.25}],
 ];
 // one icon per option, same order as RUN_OPTS (SVG path in a 24×24 box, lines only)
 const RUN_ICON=[
@@ -5187,7 +5187,7 @@ function renderRoute(){
   const dots=byId('rwDots');dots.setAttribute('aria-label',`ความคืบหน้า ผ่านแล้ว ${RUN.idx} จาก ${RUN_N} ด่าน`);
   dots.innerHTML=Array.from({length:RUN_N},(_,i)=>`<span class="${[i<RUN.idx?'done':'',i===RUN.idx?'next':'',runBoss(i)?'boss':''].join(' ').trim()}"></span>`).join('');
   byId('rwCards').innerHTML=RUN.offer.map((i,k)=>{const [t,rare,,gain,cost]=RUN_OPTS[i],on=RUN.sel===k;
-    return `<button class="rwCard${rare?' rare':''}${on?' on':''}" data-opt="${k}" aria-pressed="${on}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b><i class="ci">${runIcon(i)}</i>${t}</b><span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span></button>`}).join('');
+    return `<button class="rwCard${rare?' rare':''}${on?' on':''}" data-opt="${k}" aria-pressed="${on}"><span class="rr">${rare?'หายาก':'ธรรมดา'}</span><b><i class="ci">${runIcon(i)}</i>${t}</b><span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}</button>`}).join('');
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
   const go=byId('rwGo');go.disabled=RUN.sel==null;go.textContent=RUN.sel==null?'เลือก 1 อย่างก่อน':`ยืนยัน · ไปด่าน ${RUN.idx+1}`;
@@ -7185,7 +7185,7 @@ function fadeMods(){const op=G.ult?0:Math.max(0,1-Math.min(1,(G.dark||0)*1.5)),q
   if(q===mdOp)return;mdOp=q;for(const el of [byId('md0'),byId('md1'),byId('hb0'),byId('hb1')]){el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
 function hideTip(){if(tipAt)tipAt.classList.remove('on','hon');tipAt=null;mtip.hidden=true;clearTimeout(tipT)}
 function showTip(b){const i=+b.dataset.i,c=+b.dataset.c,[t,rare,,gain,cost]=RUN_OPTS[i];hideTip();tipAt=b;b.classList.add('on');
-  const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span><span class="c">▼ ${cost}</span>`;
+  const lines=c>1?runNet(i,c).sort((a,b)=>b[1]-a[1]).map(([s,good])=>`<span class="${good?'g':'c'}">${good?'▲':'▼'} ${s}</span>`).join(''):`<span class="g">▲ ${gain}</span>${cost?`<span class="c">▼ ${cost}</span>`:''}`;
   mtip.className=rare?'rare':'';
   mtip.innerHTML=`<b>${t}<small>${rare?'หายาก':'ธรรมดา'}${c>1?` · ${c} ใบ`:''}</small></b>${lines}${c>1?'<span class="n">รวมผลของทั้ง '+c+' ใบแล้ว</span>':''}`;
   placeTip(b,5000)}
