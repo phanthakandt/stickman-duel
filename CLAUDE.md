@@ -39,7 +39,7 @@ js/engine/ai.js          DODGE incoming tryDodge brain
 js/engine/physics.js     update() ของนักดาบต่อเฟรม step() ของทั้งสนาม เริ่ม/จบยก เวลาช้า (timeWarp)
 js/engine/draw.js        drawFighter (วาดเป็นชั้น) HUD ป้ายท่าไม้ตาย render()
 js/engine/tournament.js  โหมดไล่ล้มทุกตัวและทัวร์นาเมนต์
-js/engine/run.js         เส้นทางนักดาบ (โหมดหลัก): `RUN` 12 ด่าน บอสทุก 4 ด่าน แพ้แล้วจบรอบ หน้าระหว่างด่าน (`#rw`, renderRoute) ร้านไอเทม (`RUN_ITEMS` ได้ทองเมื่อชนะ สุ่ม 2 ชิ้นต่อด่าน ถือได้ 3 ขายคืนครึ่งราคา ผลอยู่ใน `f.mods` + hook `onCut` 400 · สถานะ `hexT` กลายเป็นไก่: AI หยุดคิด วาดเป็นไก่) สถิติใน localStorage `sd-run`
+js/engine/run.js         เส้นทางนักดาบ (โหมดหลัก): `RUN` 12 ด่าน บอสทุก 4 ด่าน แพ้แล้วจบรอบ หน้าระหว่างด่าน (`#rw`, renderRoute) ร้านไอเทม (`RUN_ITEMS` ได้ทองเมื่อชนะ สุ่ม 2 ชิ้นต่อด่าน ถือได้ 3 ขายคืนครึ่งราคา ศัตรูได้ไอเทมเท่าที่ผู้เล่นถือ (บอส +1) ผลอยู่ใน `f.mods` + hook `onCut` 400 · สถานะ `hexT` กลายเป็นไก่: AI หยุดคิด วาดเป็นไก่) สถิติใน localStorage `sd-run`
 js/fighters/<key>.js     หนึ่งตัวละครหนึ่งไฟล์ ชื่อไฟล์ = key ของท่าไม้ตาย โหลดตามลำดับ id
 js/engine/ui.js          หน้าจอทั้งหมด (หน้าแรก เลือกนักดาบ ต่อสู้ เมนูหยุด ตั้งค่า ตารางทัวร์) คำอธิบายสกิล ระดับเสียง เต็มจอ อัดคลิป game loop
 js/main.js               ตรวจว่า ROSTER ครบทุก id เริ่มเกม และห่อ strike/skillHit/ultHit ให้รู้ผู้ตี (HITBY) — ต้องโหลดเป็นไฟล์สุดท้าย
@@ -97,7 +97,7 @@ tools/perf.js            วัดเวลาวาดต่อเฟรมร�
 | `heavy(f)` | true = ฟันทะลวงการ์ด | roar |
 | `sureCrit(f)` | true = คริแน่นอน (ทุกตัวถูกเรียก) | roar |
 | `dmgText(o,dd,crit)` | ข้อความตัวเลขดาเมจ คืน string หรือ null | breath |
-| `onCut(f,o)` | หลังฟันโดน | 100 breath · 200 glacier · 300 chrono · 400 run ไอเทม (คริ ไก่ ดูดเลือด สายฟ้า พิษ — มีผลเฉพาะเส้นทางนักดาบ) |
+| `onCut(f,o)` | หลังฟันโดน | 100 breath · 200 glacier · 300 chrono · 400 run ไอเทมของทั้งสองฝั่ง (คริ ไก่ ดูดเลือด สายฟ้า พิษ — มีผลเฉพาะเส้นทางนักดาบ) |
 | `unseen(f,o)` | true = AI ของ f มองไม่เห็นท่าของ o | mist |
 | `timeWarp()` | คืน `{f, div}` = f เร็ว 2 เท่า คู่ต่อสู้ขยับ 1 ใน div เฟรม | chrono |
 | `afterMove()` | หลังทั้งสองฝั่งขยับในเฟรม | chrono |

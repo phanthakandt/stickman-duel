@@ -160,16 +160,16 @@ goBtn.addEventListener('click',goPress);
 let mdKey='',tipAt=null,tipT=0; // the card tooltip shows only on a tap/click (ผู้ใช้ 9 ธ.ค.), never on hover
 const runPicksOf=k=>!(G.run&&RUN)?[]:k?(RUN.foe?RUN.foe.picks:[]):RUN.picks; // k 0 = the player, 1 = this stage's foe
 const countPicks=l=>{const n=new Map();l.forEach(i=>n.set(i,(n.get(i)||0)+1));return n}; // same card twice → one icon with ×2
-const runItemsOf=k=>!(G.run&&RUN)||k?[]:RUN.items; // the foe has no items
-function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-')+picks.join()+'|'+runItemsOf(0).join();if(key===mdKey)return;mdKey=key;hideTip();
+const runItemsOf=k=>!(G.run&&RUN)?[]:k?(RUN.foe&&RUN.foe.items||[]):RUN.items; // k 1 = this stage's foe
+function syncMods(){const L=[runPicksOf(0),runPicksOf(1)],key=L.map(l=>l.join(',')).join('|')+(G.run&&RUN?'':'-')+picks.join()+'|'+runItemsOf(0).join()+'|'+runItemsOf(1).join();if(key===mdKey)return;mdKey=key;hideTip();
   F.forEach((f,k)=>{const b=byId('hb'+k);b.style.setProperty('--c',f.col);b.style.setProperty('--d',f.dark)});
-  L.forEach((l,k)=>{const el=byId('md'+k),it=runItemsOf(k);el.hidden=!l.length&&!it.length;
+  L.forEach((l,k)=>{const el=byId('md'+k),ib=byId('it'+k),it=runItemsOf(k);el.hidden=!l.length;ib.hidden=!it.length;
     el.innerHTML=[...countPicks(l)].map(([i,c])=>{const [t,rare]=RUN_OPTS[i];
-      return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('')
-      +it.map(key=>{const [,nm]=runItem(key);return `<button class="item" data-k="${k}" data-item="${key}" aria-label="ไอเทม ${nm}" title="${nm}">${runItemIcon(key)}</button>`}).join('')})}
+      return `<button class="${rare?'rare':''}" data-k="${k}" data-i="${i}" data-c="${c}" aria-label="${t}${c>1?` ×${c}`:''}" title="${t}">${runIcon(i)}${c>1?`<b>${c}</b>`:''}</button>`}).join('');
+    ib.innerHTML=it.map(key=>{const [,nm]=runItem(key);return `<button class="item" data-k="${k}" data-item="${key}" aria-label="ไอเทม ${nm}" title="${nm}">${runItemIcon(key)}</button>`}).join('')})}
 const mtip=byId('mtip');let mdOp=1;
 function fadeMods(){const op=G.ult?0:Math.max(0,1-Math.min(1,(G.dark||0)*1.5)),q=Math.round(op*50)/50; // same fade as the HUD drawn in the canvas
-  if(q===mdOp)return;mdOp=q;for(const el of [byId('md0'),byId('md1'),byId('hb0'),byId('hb1')]){el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
+  if(q===mdOp)return;mdOp=q;for(const el of [byId('md0'),byId('md1'),byId('it0'),byId('it1'),byId('hb0'),byId('hb1')]){el.style.opacity=q;el.style.visibility=q<.05?'hidden':''}if(q<.9&&tipAt)hideTip()}
 function hideTip(){if(tipAt)tipAt.classList.remove('on','hon');tipAt=null;mtip.hidden=true;clearTimeout(tipT)}
 function showTip(b){if(b.dataset.item){const [,nm,pr,ds]=runItem(b.dataset.item);hideTip();tipAt=b;b.classList.add('on');mtip.className='item';
     mtip.innerHTML=`<b>${nm}<small>ไอเทม · ขายได้ ${runSellPrice(b.dataset.item)} ทอง</small></b><span class="g">▲ ${ds}</span>`;placeTip(b,5000);return}
@@ -178,7 +178,9 @@ function showTip(b){if(b.dataset.item){const [,nm,pr,ds]=runItem(b.dataset.item)
   mtip.className=rare?'rare':'';
   mtip.innerHTML=`<b>${t}<small>${rare?'หายาก':'ธรรมดา'}${c>1?` · ${c} ใบ`:''}</small></b>${lines}${c>1?'<span class="n">รวมผลของทั้ง '+c+' ใบแล้ว</span>':''}`;
   placeTip(b,5000)}
-function placeTip(b,ms){mtip.hidden=false;const A=b.closest('.arena').getBoundingClientRect(),B=b.getBoundingClientRect(),w=mtip.offsetWidth;
+function placeTip(b,ms){mtip.hidden=false;const A=b.closest('.arena').getBoundingClientRect(),B=b.getBoundingClientRect(),w=mtip.offsetWidth,h=mtip.offsetHeight;
+  if(b.closest('.items')){const r=b.closest('#it1'),x=r?B.left-A.left-w-8:B.right-A.left+8; // the item columns at the screen's edges: the tip beside the item
+    mtip.style.left=Math.max(6,Math.min(A.width-w-6,x))+'px';mtip.style.top=Math.max(6,Math.min(A.height-h-6,B.top-A.top+B.height/2-h/2))+'px';tipT=setTimeout(hideTip,ms);return}
   const x=Math.max(6,Math.min(A.width-w-6,B.left-A.left+B.width/2-w/2));mtip.style.left=x+'px';mtip.style.top=(B.bottom-A.top+8)+'px';
   tipT=setTimeout(hideTip,ms)}
 // the hilt: a fighter's basic stats, base and with the cards (เส้นทางนักดาบ; elsewhere the base only)
@@ -189,7 +191,7 @@ function showStats(k,b){hideTip();tipAt=b;b.classList.add('hon');const f=F[k],ru
   mtip.className='st';mtip.innerHTML=`<b style="color:${f.col}">${f.name}<small>${k?'ศัตรู':'ผู้เล่น'}${run?` · การ์ด ${l.length} ใบ${runItemsOf(k).length?` · ไอเทม ${runItemsOf(k).length}`:''}`:''}</small></b><table><tr><th>ค่าพลัง</th><th>พื้นฐาน</th>${run?'<th>อัปเกรด</th><th>รวม</th>':''}</tr>${body}</table>${notes.map(n=>`<span class="n">${n}</span>`).join('')}`;
   placeTip(b,8000)}
 [0,1].forEach(k=>byId('hb'+k).addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(tipAt===b)hideTip();else showStats(k,b)}));
-[0,1].forEach(k=>{const el=byId('md'+k);
+['md0','md1','it0','it1'].forEach(id=>{const el=byId(id);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-i],[data-item]');if(!b)return;e.stopPropagation();if(tipAt===b)hideTip();else showTip(b)});});
 document.addEventListener('click',()=>{if(tipAt)hideTip()});
 /* ---------- เส้นทางนักดาบ: หน้าระหว่างด่าน ---------- */
@@ -299,7 +301,7 @@ function recPaint(){
     const e=svgImage(svg,cs.color,{'--c':cs.getPropertyValue('--c').trim()||'#fff','--d':cs.getPropertyValue('--d').trim()||'#000'});if(!e.im.complete||!e.im.naturalWidth)continue;
     const [x,y,w,h]=at(svg.getBoundingClientRect()),sx=w/e.vb.width,sy=h/e.vb.height;
     RCX.globalAlpha=+(el.style.opacity||1);RCX.drawImage(e.im,x+(e.bb.x-e.vb.x)*sx,y+(e.bb.y-e.vb.y)*sy,e.bb.width*sx,e.bb.height*sy)}
-  for(const id of ['md0','md1']){const box=byId(id);if(!seen(box))continue;RCX.globalAlpha=+(box.style.opacity||1);
+  for(const id of ['md0','md1','it0','it1']){const box=byId(id);if(!seen(box))continue;RCX.globalAlpha=+(box.style.opacity||1);
     for(const b of box.querySelectorAll('button')){const [x,y,w,h]=at(b.getBoundingClientRect()),cs=getComputedStyle(b),rr=w*.22,ring=b.classList.contains('on')?'#ffc94a':b.classList.contains('rare')?'#3fbcff':b.classList.contains('item')?'#c99a2e':'#5a4434';
       rrect(x,y,w,h,rr);RCX.fillStyle='#120a07cc';RCX.fill();RCX.lineWidth=1.5*k;RCX.strokeStyle=ring;RCX.stroke();
       const svg=b.querySelector('svg');if(svg){const e=svgImage(svg,cs.color,{});if(e.im.complete&&e.im.naturalWidth){const [ix,iy,iw,ih]=at(svg.getBoundingClientRect());RCX.drawImage(e.im,ix,iy,iw,ih)}}

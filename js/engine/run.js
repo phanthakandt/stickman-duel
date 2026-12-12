@@ -105,7 +105,9 @@ function runShopRoll(id){const pool=RUN_ITEMS.filter(t=>(runMagic(id)||!t[4])&&!
 function runBuy(n){const it=RUN&&RUN.shop&&RUN.shop[n];if(!it||it.sold)return false;const price=runItem(it.k)[2];
   if(RUN.gold<price||RUN.items.length>=RUN_SLOTS)return false;RUN.gold-=price;RUN.items.push(it.k);it.sold=true;return true}
 function runSell(n){const k=RUN&&RUN.items[n];if(!k)return false;RUN.gold+=runSellPrice(k);RUN.items.splice(n,1);return true}
-// what an item does when a cut lands (the hero's only: the foe has no items)
+// the foe buys as many items as the hero holds (a boss one more, up to the slots), drawn at random from what suits it
+function runFoeItems(id,n){const pool=RUN_ITEMS.filter(t=>runMagic(id)||!t[4]).map(t=>t[0]),out=[];while(out.length<n&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);return out}
+// what an item does when a cut lands (either side's: the foe has items too)
 function runOnHit(f,o){const m=f.mods;if(!m||o.st==='ko')return;
   if(m.hexP&&!(f.hexCd>G.f)&&!(o.hexT>0)&&Math.random()<m.hexP){o.hexT=HEX_T;f.hexCd=G.f+HEX_CD;o.blockAt=0;sfx('cluck');pop(o.x,o.y-150,'กลายเป็นไก่!','#fff3c2',1);
     for(let i=0;i<24;i++){const a=R(0,TAU),v=R(1.5,5);parts.push({x:o.x,y:o.y-70,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:RI(20,36),col:i%4?'#ffffff':'#ffd24a',r:R(2,3.5)})}fxs.push({ty:'ring',x:o.x,y:o.y-70,col:'#fff3c2',t:0,life:22})}
@@ -170,8 +172,8 @@ function runMods(list,boss,adj,items){
 function runArm(f,list,boss,adj,items){const m=runMods(list,boss,adj,items);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
 // a stage: the hero with every pick so far; the foe with as many (it gets a starting card too, ผู้ใช้ 9 ธ.ค.), a boss with one more and +30% life
 function runStage(){const i=RUN.idx,boss=runBoss(i),foe=RUN.queue[i],np=RUN.picks.length;
-  if(!RUN.foe||RUN.foe.i!==i)RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};
-  picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false,null,RUN.items);runArm(F[1],RUN.foe.picks,boss,runAdj(i));RUN.offer=null;RUN.sel=null}
+  if(!RUN.foe||RUN.foe.i!==i){RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};RUN.foe.items=runFoeItems(foe,Math.min(RUN_SLOTS,RUN.items.length+(boss?1:0)))}
+  picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false,null,RUN.items);runArm(F[1],RUN.foe.picks,boss,runAdj(i),RUN.foe.items);RUN.offer=null;RUN.sel=null}
 const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<RUN_N&&runBoss(RUN.idx)?' · บอส':''}`;
 function runResult(w){
   const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
