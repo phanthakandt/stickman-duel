@@ -91,6 +91,8 @@ function drawFighter(f){
   const charge=f.st==='special'&&f.t<22,pulse=.75+Math.sin(G.f*.15+f.id)*.25;
   const bb=charge?12+f.t*1.2:active(f)?28:16*pulse;
   const q0=at(7),q1=at(52,4*s),bl=(c,hw)=>bladeShape(c,q0[0],q0[1],q1[0],q1[1],tip[0],tip[1],hw,12);
+  if(hooks('bladeHide').some(h=>h.fn(f)))layer('drawBlade',{f,s,g,tip,at,q0,q1}); // a kit can turn the steel into something else (sand): it draws the blade itself
+  else{
   if(IMG_ON){const lw=charge?8:6,q=Math.round(bb/2)*2,cd=(7+BLADE)/2; // the blade's glow: a picture in the sword's own frame (along, across)
     IMG.putM(bladeTex(lw,q,f.col),dv[0],dv[1],s*nv[0],s*nv[1],g[0]+dv[0]*cd,g[1]+dv[1]*cd,1)}
   else{ctx.shadowColor=f.col;ctx.shadowBlur=bb;ctx.fillStyle=f.col;bl(ctx,charge?4:3);ctx.fill()}
@@ -101,6 +103,7 @@ function drawFighter(f){
     for(let k=0;k<3;k++){const u=(T*.028+k/3)%1,q=at(7+u*(BLADE-7)),rr=10+8*Math.sin(u*Math.PI);
       const gr=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);gr.addColorStop(0,'#fff');gr.addColorStop(.35,f.col);gr.addColorStop(1,f.col+'00');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q[0],q[1],rr,0,7);ctx.fill()}
     ctx.restore()}
+  }
   line([sh,e1,h1],6);
   // head
   ctx.fillStyle=rim;ctx.beginPath();ctx.arc(hx,hy,14,0,7);ctx.fill();
