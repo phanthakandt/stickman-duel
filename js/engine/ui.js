@@ -269,8 +269,37 @@ function recLabel(){
   else if(on){const sec=Math.floor((performance.now()-REC.t0)/1000);recT.textContent=`● ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`}
 }
 function recArm(){REC={armed:true};recLabel()} // armed: recording begins when เริ่มสู้ is pressed
+/* the clip is recorded from a canvas of its own: each frame the game canvas, then the parts of the HUD that are HTML on top of it
+   (the round sword badges at the ends of the life bars and the card icons under the names) painted in where they sit on screen.
+   The record and pause buttons are left out on purpose (ผู้ใช้ 12 ธ.ค.: คลิปไม่ได้อัดทั้งจอ) */
+const RECC=document.createElement('canvas'),RCX=RECC.getContext('2d'),SVGIMG=new Map();
+RECC.setAttribute('aria-hidden','true');RECC.style.cssText='position:fixed;left:-100000px;top:0;width:1px;height:1px;pointer-events:none';document.body.appendChild(RECC); // in the page (some Safari versions only stream a canvas that is), but out of sight
+const rrect=(x,y,w,h,r)=>{RCX.beginPath();if(RCX.roundRect)RCX.roundRect(x,y,w,h,r);else RCX.rect(x,y,w,h)};
+function svgImage(svg,col,vars){ // an <svg> as an image, its CSS colours written in; the box grown to take in anything drawn outside the viewBox (the badge's long hilt)
+  const vb=svg.viewBox.baseVal;let bb={x:vb.x,y:vb.y,width:vb.width,height:vb.height};try{const g=svg.getBBox();const x0=Math.min(vb.x,g.x-2),y0=Math.min(vb.y,g.y-2),x1=Math.max(vb.x+vb.width,g.x+g.width+2),y1=Math.max(vb.y+vb.height,g.y+g.height+2);bb={x:x0,y:y0,width:x1-x0,height:y1-y0}}catch(e){}
+  let src=svg.outerHTML;for(const [k,v] of Object.entries(vars))src=src.split(`var(${k})`).join(v);src=src.split('currentColor').join(col);
+  const key=src+bb.x+','+bb.y;let e=SVGIMG.get(key);if(e)return e;
+  src=src.replace(/<svg[^>]*?viewBox="[^"]*"/,m=>m.replace(/viewBox="[^"]*"/,`viewBox="${bb.x} ${bb.y} ${bb.width} ${bb.height}"`)).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(bb.width*8)+'" height="'+Math.round(bb.height*8)+'"');
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src);e={im,bb,vb:{x:vb.x,y:vb.y,width:vb.width,height:vb.height}};if(SVGIMG.size>200)SVGIMG.clear();SVGIMG.set(key,e);return e}
+function recPaint(){
+  if(!REC||REC.armed||!REC.mr)return;
+  if(RECC.width!==cv.width||RECC.height!==cv.height){RECC.width=cv.width;RECC.height=cv.height}
+  RCX.setTransform(1,0,0,1,0,0);RCX.globalAlpha=1;RCX.drawImage(cv,0,0);
+  const cr=cv.getBoundingClientRect(),k=cv.width/cr.width,at=r=>[(r.left-cr.left)*k,(r.top-cr.top)*k,r.width*k,r.height*k];
+  const seen=el=>el&&!el.hidden&&el.offsetParent!==null&&getComputedStyle(el).visibility!=='hidden';
+  for(const id of ['hb0','hb1']){const el=byId(id);if(!seen(el))continue;const svg=el.querySelector('svg');if(!svg)continue;const cs=getComputedStyle(el);
+    const e=svgImage(svg,cs.color,{'--c':cs.getPropertyValue('--c').trim()||'#fff','--d':cs.getPropertyValue('--d').trim()||'#000'});if(!e.im.complete||!e.im.naturalWidth)continue;
+    const [x,y,w,h]=at(svg.getBoundingClientRect()),sx=w/e.vb.width,sy=h/e.vb.height;
+    RCX.globalAlpha=+(el.style.opacity||1);RCX.drawImage(e.im,x+(e.bb.x-e.vb.x)*sx,y+(e.bb.y-e.vb.y)*sy,e.bb.width*sx,e.bb.height*sy)}
+  for(const id of ['md0','md1']){const box=byId(id);if(!seen(box))continue;RCX.globalAlpha=+(box.style.opacity||1);
+    for(const b of box.querySelectorAll('button')){const [x,y,w,h]=at(b.getBoundingClientRect()),cs=getComputedStyle(b),rr=w*.22,ring=b.classList.contains('on')?'#ffc94a':b.classList.contains('rare')?'#3fbcff':'#5a4434';
+      rrect(x,y,w,h,rr);RCX.fillStyle='#120a07cc';RCX.fill();RCX.lineWidth=1.5*k;RCX.strokeStyle=ring;RCX.stroke();
+      const svg=b.querySelector('svg');if(svg){const e=svgImage(svg,cs.color,{});if(e.im.complete&&e.im.naturalWidth){const [ix,iy,iw,ih]=at(svg.getBoundingClientRect());RCX.drawImage(e.im,ix,iy,iw,ih)}}
+      const n=b.querySelector('b');if(n&&n.textContent){const [bx,by,bw,bh]=at(n.getBoundingClientRect());rrect(bx,by,bw,bh,bh/2);RCX.fillStyle='#ffc94a';RCX.fill();
+        RCX.fillStyle='#1a120c';RCX.font=`bold ${Math.round(bh*.68)}px sans-serif`;RCX.textAlign='center';RCX.textBaseline='middle';RCX.fillText(n.textContent,bx+bw/2,by+bh/2+bh*.04)}}}
+  RCX.globalAlpha=1}
 function recStart(){
-  initAudio();const st=cv.captureStream(60);let dest=null;
+  initAudio();RECC.width=cv.width;RECC.height=cv.height;RCX.drawImage(cv,0,0);const st=RECC.captureStream(60);let dest=null;
   if(AC&&OUT){try{dest=AC.createMediaStreamDestination();OUT.connect(dest);dest.stream.getAudioTracks().forEach(t=>st.addTrack(t))}catch(e){dest=null}}
   let mr=null;try{mr=recMime?new MediaRecorder(st,{mimeType:recMime,videoBitsPerSecond:6e6}):new MediaRecorder(st)}catch(e){try{mr=new MediaRecorder(st)}catch(e2){}}
   if(!mr){st.getTracks().forEach(t=>t.stop());REC=null;recBtn.hidden=true;recLabel();return}
@@ -302,6 +331,6 @@ function loop(now){
   syncAct();
   if(selecting){G.f++;if(SCR==='sel')drawPortraits();requestAnimationFrame(loop);return}
   if(!paused){acc+=dt*speed*(G.slowT>0?.3:1);let n=0;while(acc>=FPS&&n<10){step();acc-=FPS;n++}if(n>=10)acc=0}
-  render();fadeMods();requestAnimationFrame(loop);
+  render();fadeMods();recPaint();requestAnimationFrame(loop);
   if(SCR==='fight'&&G.phase==='runnext'&&RUN&&!paused)goPress(); // เส้นทางนักดาบ: a win goes straight to the card pick (ผู้ใช้ 9 ธ.ค.)
 }
