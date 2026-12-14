@@ -29,7 +29,7 @@ const RUN_OPTS=[
   ['ดาบกระหายเลือด',0,0,'ดูดเลือด 3% จากการโจมตี','',m=>{m.steal+=.03}],
   ['ลมหายใจเวท',0,1,'ฟื้นฟูมานา +10%','',m=>{m.mana*=1.1}],
   ['คาถาแหลม',0,1,'ดาเมจสกิล +10%','',m=>{m.skill*=1.1;m.ult*=1.1}], // the ultimate counts as a skill (ผู้ใช้ 9 ธ.ค.)
-  ['สมาธิเร็ว',0,1,'ลดคูลดาวน์สกิล 8%','',m=>{m.ultCd*=.92}],
+  ['สมาธิเร็ว',0,1,'ลดคูลดาวน์อัลติ 8%','',m=>{m.ultCd*=.92}],
   ['ปลดปล่อยเต็มแรง',1,1,'ดาเมจสกิล +25%','',m=>{m.skill*=1.25;m.ult*=1.25}], // อัลตินับเป็นสกิล (ผู้ใช้ 14 ธ.ค.: ไม่แยกดาเมจอัลติ) · หายาก คู่กับดาบโลหิต
   ['เวทกระหายเลือด',0,1,'ดูดเลือด 5% จากสกิล','',m=>{m.sSteal+=.05}], // แทนเวทสมดุล (+6% ซ้ำกับคาถาแหลม +10% ผู้ใช้ 14 ธ.ค.)
   ['พร้อมรบ',0,1,'มานาเริ่มต้น +15','',m=>{m.mana0+=15}],
@@ -39,7 +39,7 @@ const RUN_OPTS=[
   ['พายุดาบ',1,0,'ความเร็วโจมตี +18%','',m=>{m.rate*=1.18}],
   ['เกราะศิลา',1,0,'ต้านทานดาเมจ 15%','',m=>{m.taken*=.85}],
   ['เดิมพันชีวิต',1,0,'ดาเมจทั้งหมด +20%','',m=>{m.all*=1.2}],
-  ['สกิลต่อเนื่อง',1,1,'ลดคูลดาวน์สกิล 20%','',m=>{m.ultCd*=.8}],
+  ['ไม้ตายต่อเนื่อง',1,1,'ลดคูลดาวน์อัลติ 20%','',m=>{m.ultCd*=.8}],
   ['ธารมานา',1,1,'ฟื้นฟูมานา +25%','',m=>{m.mana*=1.25}],
 ];
 // one icon per option, same order as RUN_OPTS (SVG path in a 24×24 box, lines only)
@@ -65,7 +65,7 @@ const RUN_ICON=[
   'M3 4h18M5 8h14M7 12h11M9 16h7M11 20h3', // พายุดาบ
   'M7 3h10l5 6-10 12L2 9zM2 9h20M9 3l3 6 3-6M12 9v12', // เกราะศิลา
   'M12 3a8 8 0 0 0-5 14v4h10v-4a8 8 0 0 0-5-14zM10 21v-3M14 21v-3M7.4 11a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M13.4 11a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0', // เดิมพันชีวิต
-  'M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5M12 8v4l2.5 1.5', // สกิลต่อเนื่อง
+  'M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5M12 8v4l2.5 1.5', // ไม้ตายต่อเนื่อง
   'M3 7c3-3 6 3 9 0s6 3 9 0M3 12c3-3 6 3 9 0s6 3 9 0M3 17c3-3 6 3 9 0s6 3 9 0', // ธารมานา
 ];
 const runIcon=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${RUN_ICON[i]}"/></svg>`;
@@ -74,7 +74,7 @@ const runIcon=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 // a field lower-is-better gets two labels (kind 'inv'): when it went down, the gain ('ต้านทานดาเมจ 6%'); when it went up, the cost ('รับดาเมจเพิ่ม 10%')
 const RUN_NET=[['all','ดาเมจทั้งหมด','x'],['cut','พลังโจมตี','x'],['skill','ดาเมจสกิล','x'],['critP','อัตราคริติคอล','%'],['critD','ดาเมจคริติคอล','x'],
   ['rate','ความเร็วโจมตี','x'],['parry','อัตราปัดป้อง','%'],['dodge','อัตราหลบหลีก','%'],['hpB','HP สูงสุด','n'],['taken',['ต้านทานดาเมจ','รับดาเมจเพิ่ม'],'inv'],['steal','ดูดเลือด','%',0,' จากการโจมตี'],['sSteal','ดูดเลือด','%',0,' จากสกิล'],
-  ['mana','ฟื้นฟูมานา','x'],['mana0','มานาเริ่มต้น','n'],['ultCd',['ลดคูลดาวน์สกิล','คูลดาวน์สกิลนานขึ้น'],'inv']];
+  ['mana','ฟื้นฟูมานา','x'],['mana0','มานาเริ่มต้น','n'],['ultCd',['ลดคูลดาวน์อัลติ','คูลดาวน์อัลตินานขึ้น'],'inv']];
 function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,regen:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   for(let k=0;k<c;k++)RUN_OPTS[i][5](m);
   const num=v=>{const s=(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');return (v>0?'+':'−')+s.replace('-','')};
@@ -158,7 +158,7 @@ function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={
     ['ต้านทานดาเมจ',0,100-P(Math.max(m.taken,.5)),'%'],
     ['ดูดเลือด',0,P(m.steal),'%']];
   rows.push(['ฟื้นฟู HP',P(HP_REGEN),P(HP_REGEN+m.regen),'%/วิ']);
-  if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดูดเลือดจากสกิล',0,P(m.sSteal),'%'],['คูลดาวน์สกิล',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['ฟื้นฟูมานา',100,P(m.mana),'%'],['มานาเริ่มต้น',0,Math.min(m.mana0,60),'']);
+  if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดูดเลือดจากสกิล',0,P(m.sSteal),'%'],['คูลดาวน์อัลติ',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['ฟื้นฟูมานา',100,P(m.mana),'%'],['มานาเริ่มต้น',0,Math.min(m.mana0,60),'']);
   const notes=[];if(boss)notes.push('บอส: HP +30%');if(adj)notes.push(`${adj===RUN_EASY?'ด่านแรก':'ศัตรู'}: ดาเมจ −${Math.round((1-adj.hit)*100)}% · รับดาเมจเพิ่ม ${Math.round((adj.taken-1)*100)}%`);
   return {rows,notes}}
 const RUN_RARE=.2; // a card comes up rare about 1 time in 5
