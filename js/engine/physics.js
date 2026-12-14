@@ -109,7 +109,7 @@ function step(){
     if(G.pt===2&&F[0].st!=='ko')set(F[0],'win');
   }
   if(G.phase==='gtend'&&G.pt===2){const w=GT.clear?F[0]:F[1];if(w.st!=='ko')set(w,'win')}
-  if((G.phase==='tnnext'||G.phase==='tnend')&&G.pt===2&&G.win.f.st!=='ko')set(G.win.f,'win');
+  if((G.phase==='tnnext'||G.phase==='tnend'||G.phase==='runnext'||G.phase==='runend')&&G.pt===2&&G.win.f.st!=='ko')set(G.win.f,'win');
   if(G.phase==='over'){
     if(G.pt===2){const w=F.find(f=>f.wins>=2);if(w.st!=='ko')set(w,'win')}
   }

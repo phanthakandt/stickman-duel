@@ -181,10 +181,10 @@ function runResult(w){
   const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
   if(w===h){const boss=runBoss(RUN.idx),sweep=!(o.wins>0),g=(sweep?RUN_GOLD.sweep:RUN_GOLD.win)+(boss?RUN_GOLD.boss:0);RUN.gold+=g;RUN.lastGold={g,sweep,boss};RUN.idx++;
     if(RUN.idx>=RUN_N){G.phase='runend';RUN.clear=true;const rec=runSave(RUN.idx,true);
-      G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`};
+      G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`,gold:{...RUN.lastGold,total:RUN.gold}};
       addLog(`🏆 <b style="color:${h.col}">${h.name}</b> พิชิตเส้นทางนักดาบ! (พิชิตมาแล้ว ${rec.clears} ครั้ง)`);setReady('','เล่นอีกรอบ')}
     else{G.phase='runnext';const n=RUN.queue[RUN.idx];
-      G.win={f:h,title:`ผ่านด่าน ${RUN.idx}/${RUN_N}`,sub:`ด่านต่อไป: ${ROSTER[n].name}${runBoss(RUN.idx)?' · บอส':''}`};setReady('','ไปต่อ');
+      G.win={f:h,title:`ผ่านด่าน ${RUN.idx}/${RUN_N}`,sub:`ด่านต่อไป: ${ROSTER[n].name}${runBoss(RUN.idx)?' · บอส':''}`,gold:{...RUN.lastGold,total:RUN.gold}};setReady('','ไปต่อ');
       addLog(`ด่าน ${RUN.idx}/${RUN_N} — <b style="color:${h.col}">${h.name}</b> ล้ม <b style="color:${o.col}">${o.name}</b> ได้`)}
   }else{G.phase='runend';const rec=runSave(RUN.idx,false);
     G.win={f:o,title:'ผู้ชนะ',sub:`${h.name} ไปได้ ${RUN.idx} จาก ${RUN_N} ด่าน · สถิติดีสุด ${rec.best}`};
@@ -207,8 +207,8 @@ function renderRoute(){
     const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];if(!k)return `<span class="rwSlot" aria-label="ช่องว่าง"></span>`;const [,nm,,ds]=runItem(k),arm=RUN.sellArm===n;
       return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" aria-expanded="${arm}" aria-label="${nm} · แตะเพื่อดูรายละเอียดและขาย">${runItemIcon(k)}</button>`}).join('');
     const ak=RUN.sellArm!=null&&RUN.items[RUN.sellArm],pop=ak?(()=>{const [,nm,pr,ds]=runItem(ak),sp=runSellPrice(ak); // the tapped item: what it does, and selling it
-      return `<div class="rwPop" role="dialog" aria-label="${nm}"><b><span class="ic">${runItemIcon(ak)}</span>${nm}</b><span class="d">▲ ${ds}</span><span class="p">ซื้อมา ${pr} ทอง · ขายได้ <em>${sp} ทอง</em></span><div class="bt"><button data-close>เก็บไว้</button><button class="sell" data-sellok="${RUN.sellArm}">ขาย +${sp} ทอง</button></div></div>`})():'';
-    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>${pop}`}
+      return `<div class="rwPop" role="dialog" aria-label="${nm}"><b><span class="ic">${runItemIcon(ak)}</span>${nm}</b><span class="d">▲ ${ds}</span><span class="p">ซื้อมา ${pr} ทอง · ขายได้ <em>${sp} ทอง</em></span><div class="bt"><button data-close>ปิด</button><button class="sell" data-sellok="${RUN.sellArm}">ขาย +${sp} ทอง</button></div></div>`})():'';
+    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}${pop}</div>`}
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
   renderShop();

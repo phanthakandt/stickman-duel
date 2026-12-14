@@ -269,11 +269,11 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 .shBag{flex:none;display:flex;flex-direction:column;gap:6px}.shBag small{font-size:12px;color:#b9c4cf}.shBag div{display:flex;gap:8px}
 .shSlot{width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:8px;background:#0006;box-shadow:inset 0 0 0 1px #ffffff1f;color:#f0d78a;display:grid;place-items:center}.shSlot svg{width:58%;height:58%}.shSlot.on{box-shadow:inset 0 0 0 2px var(--gold)}
 @media(max-height:500px){.shop{gap:6px;padding-top:max(8px,var(--st));padding-bottom:max(8px,var(--sb))}.shTop{padding-bottom:4px}.shTop h2{font-size:18px}.shX{width:34px;height:34px}.shCol{padding:7px;gap:5px}.shGrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.shCard{padding:10px;gap:5px}.shHd i{width:40px;height:40px}.shHd b{font-size:16px}.shCard .d{font-size:12.5px}.shBuy{min-height:38px;font-size:14px}.shSlot{width:42px;height:42px}.shMain{gap:10px}.shShelves{gap:8px}}
-#rw .rwBag{display:flex;gap:8px;align-items:center;flex:none}
+#rw .rwBag{position:relative;display:flex;gap:8px;align-items:center;flex:none} /* the item's details open to the bag's right, clear of the cards */
 #rw .rwSlot{position:relative;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:12px;background:#120a07;box-shadow:0 0 0 1.5px #5a4434 inset;display:grid;place-items:center;color:var(--gold)}
 #rw .rwSlot svg{width:58%;height:58%}
 #rw .rwSlot.arm{box-shadow:0 0 0 2px var(--gold)}
-#rw .rwPop{position:absolute;right:0;bottom:calc(100% + 10px);z-index:5;width:min(300px,90vw);box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#1a120ccc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1.5px #c99a2e,0 8px 24px #000a;display:flex;flex-direction:column;gap:5px;text-align:left} /* the tapped item in the bag: details + sell */
+#rw .rwPop{position:absolute;left:calc(100% + 10px);top:0;z-index:5;width:260px;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#1a120ccc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1.5px #c99a2e,0 8px 24px #000a;display:flex;flex-direction:column;gap:5px;text-align:left} /* the tapped item in the bag: details + sell */
 #rw .rwPop b{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:15px}#rw .rwPop .ic{display:inline-flex;width:20px;height:20px}#rw .rwPop .ic svg{width:100%;height:100%}
 #rw .rwPop .d{color:#7dffa8;font-size:12.5px;line-height:1.35}#rw .rwPop .p{color:#d8c8b4;font-size:12px}#rw .rwPop .p em{font-style:normal;color:var(--gold);font-weight:700}
 #rw .rwPop .bt{display:flex;gap:8px;margin-top:3px}#rw .rwPop .bt button{flex:1;min-height:34px;padding:4px 8px;border-radius:9px;font-size:13px;background:#2a1d14;color:#f6eadb;border:1px solid #5a4434}
@@ -286,7 +286,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 #rw .foot{display:flex;gap:12px;justify-content:center;flex:none}
 #rw .foot .big{padding:0 40px}
 #rw .foot .row{min-height:56px;padding:0 22px;border-radius:14px;background:#221a15;box-shadow:0 0 0 2px #3d2d22;font-size:17px}
-@media(max-height:500px){#rw .rwDoor{padding:4px 12px}#rw .rwDoor svg{width:22px;height:22px}#rw .rwDoor b{font-size:15px}#rw .rwGold{min-width:74px;padding:4px 8px}#rw .rwGold b{font-size:18px}#rw .rwSlot{width:40px;height:40px}#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .foot .big,#rw .foot .row{min-height:46px}}
+@media(max-height:500px){#rw .rwDoor{padding:4px 12px}#rw .rwDoor svg{width:22px;height:22px}#rw .rwDoor b{font-size:15px}#rw .rwGold{min-width:74px;padding:4px 8px}#rw .rwGold b{font-size:18px}#rw .rwSlot{width:40px;height:40px}#rw{gap:8px}#rw .rwV{font-size:28px}#rw #rwSub{font-size:15px}#rw .rwTip{display:none}#rw .rwCard{padding:10px 12px;gap:6px}#rw .rwCard b{font-size:17px}#rw .rwCard .g,#rw .rwCard .c{padding:5px 10px;font-size:14px}#rw .rwHero{display:none}#rw .rwPop{width:190px;padding:8px 10px;gap:3px}#rw .rwPop .bt button{min-height:30px;font-size:12px;padding:2px 4px;white-space:nowrap}#rw .foot .big,#rw .foot .row{min-height:46px}}
 #bk .bracket{flex:1;min-height:0}
 #bk .foot{display:flex;justify-content:center;flex:none}
 #bk .foot .big{padding:0 48px}
@@ -4694,7 +4694,7 @@ function step(){
     if(G.pt===2&&F[0].st!=='ko')set(F[0],'win');
   }
   if(G.phase==='gtend'&&G.pt===2){const w=GT.clear?F[0]:F[1];if(w.st!=='ko')set(w,'win')}
-  if((G.phase==='tnnext'||G.phase==='tnend')&&G.pt===2&&G.win.f.st!=='ko')set(G.win.f,'win');
+  if((G.phase==='tnnext'||G.phase==='tnend'||G.phase==='runnext'||G.phase==='runend')&&G.pt===2&&G.win.f.st!=='ko')set(G.win.f,'win');
   if(G.phase==='over'){
     if(G.pt===2){const w=F.find(f=>f.wins>=2);if(w.st!=='ko')set(w,'win')}
   }
@@ -4931,14 +4931,26 @@ function drawWin(){
   const w=G.win;if(!w)return;const t=G.pt,a=Math.min(1,t/24),k=ease(Math.max(0,(t-6)/30));
   ctx.save();ctx.fillStyle=`rgba(8,4,2,${.62*a})`;ctx.fillRect(0,0,W,H);
   const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,360);g.addColorStop(0,w.f.col+'44');g.addColorStop(1,w.f.col+'00');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  drawKatana(W/2-146,H/2+66,560,0,w.f.col,w.f.dark,k);
+  const gd=w.gold,oy=gd?-60:0; // เส้นทางนักดาบ: room under the sword for the gold won (ผู้ใช้ 14 ธ.ค.)
+  drawKatana(W/2-146,H/2+66+oy,560,0,w.f.col,w.f.dark,k);
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='600 26px Kanit, sans-serif';ctx.fillStyle='#ffc94a';ctx.fillText(w.title,W/2,H/2-112);
-  const nm=w.f.name,sz=nm.length>12?60:72;ctx.font=`700 ${sz}px Kanit, sans-serif`;ctx.lineWidth=10;ctx.strokeStyle='#120a07';ctx.strokeText(nm,W/2,H/2-48);
-  ctx.shadowColor=w.f.col;ctx.shadowBlur=30;ctx.fillStyle=w.f.col;ctx.fillText(nm,W/2,H/2-48);ctx.shadowBlur=0;
-  ctx.font='600 20px Kanit, sans-serif';ctx.fillStyle='#b9a796';ctx.fillText(w.f.style,W/2,H/2+8);
-  if(w.sub){ctx.font='600 22px Kanit, sans-serif';ctx.fillStyle='#f6eadb';ctx.fillText(w.sub,W/2,H/2+118)}
+  ctx.font='600 26px Kanit, sans-serif';ctx.fillStyle='#ffc94a';ctx.fillText(w.title,W/2,H/2-112+oy);
+  const nm=w.f.name,sz=nm.length>12?60:72;ctx.font=`700 ${sz}px Kanit, sans-serif`;ctx.lineWidth=10;ctx.strokeStyle='#120a07';ctx.strokeText(nm,W/2,H/2-48+oy);
+  ctx.shadowColor=w.f.col;ctx.shadowBlur=30;ctx.fillStyle=w.f.col;ctx.fillText(nm,W/2,H/2-48+oy);ctx.shadowBlur=0;
+  ctx.font='600 20px Kanit, sans-serif';ctx.fillStyle='#b9a796';ctx.fillText(w.f.style,W/2,H/2+8+oy);
+  if(gd)drawGoldWon(gd,t,H/2+62);
+  if(w.sub){ctx.font=`600 ${gd?19:22}px Kanit, sans-serif`;ctx.fillStyle='#f6eadb';ctx.fillText(w.sub,W/2,gd?H/2+124:H/2+118)}
   ctx.restore()}
+// the gold a run stage paid: a coin, the amount counting up, then where it came from and the purse
+function drawGoldWon(gd,t,y){const u=Math.max(0,Math.min(1,(t-30)/34)),n=Math.round(gd.g*ease(u)),a=Math.min(1,Math.max(0,(t-24)/10));if(a<=0)return;
+  if(u>0&&!gd.rang){gd.rang=1;sfx('coin')}if(u>=1&&!gd.rang2){gd.rang2=1;sfx('coin')}
+  ctx.save();ctx.globalAlpha*=a;const txt=`+${n} ทอง`;ctx.font='700 38px Kanit, sans-serif';const tw=ctx.measureText(txt).width,x0=W/2-(tw+44)/2;
+  const pw=Math.max(tw+90,330),ph=72;ctx.fillStyle='rgba(18,10,6,.78)';ctx.strokeStyle='#c99a2e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(W/2-pw/2,y-30,pw,ph,14):ctx.rect(W/2-pw/2,y-30,pw,ph);ctx.fill();ctx.stroke();
+  const cx=x0+16,cy=y-2,pulse=u<1?1+.12*Math.sin(t*.6):1;ctx.save();ctx.translate(cx,cy);ctx.scale(pulse,pulse);
+  ctx.fillStyle='#ffc94a';ctx.strokeStyle='#8a5a12';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='#b9821c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.stroke();ctx.restore();
+  ctx.textAlign='left';ctx.shadowColor='#ffc94a';ctx.shadowBlur=16;ctx.fillStyle='#ffd76a';ctx.fillText(txt,x0+44,y-2);ctx.shadowBlur=0;ctx.textAlign='center';
+  const parts=[(gd.sweep?'ชนะรวด 2-0':'ชนะ 2-1')+` +${gd.g-(gd.boss?RUN_GOLD.boss:0)}`];if(gd.boss)parts.push(`ล้มบอส +${RUN_GOLD.boss}`);parts.push(`ทองทั้งหมด ${gd.total-gd.g+n}`);
+  ctx.font='600 15px Kanit, sans-serif';ctx.fillStyle='#d8c8b4';ctx.fillText(parts.join('  ·  '),W/2,y+28);ctx.restore()}
 function drawMsg(){
   const m=G.msg;if(!m||m.t>m.dur)return;
   const a=Math.min(1,m.t/6),sc=calm?1:1+Math.max(0,(8-m.t)/8)*.6;
@@ -4996,7 +5008,7 @@ function render(){
   if(G.dark>.01){const b=58*G.dark;ctx.fillStyle='#000';ctx.fillRect(0,0,W,b);ctx.fillRect(0,H-b,W,b)}
   if(G.white>.02){ctx.fillStyle=`rgba(255,255,255,${G.white})`;ctx.fillRect(0,0,W,H);G.white*=.88}
   if(G.ult)ultTitle();else{ctx.globalAlpha=1-Math.min(1,G.dark*1.5);hud();ctx.globalAlpha=1}
-  if(['over','gtnext','gtend','tnnext','tnend'].includes(G.phase))drawWin();
+  if(['over','gtnext','gtend','tnnext','tnend','runnext','runend'].includes(G.phase))drawWin(); // เส้นทางนักดาบ too: the sword is the win screen (ผู้ใช้ 14 ธ.ค.)
   drawMsg();
   if(paused){ctx.fillStyle='#0008';ctx.fillRect(0,0,W,H);ctx.font='700 40px Kanit, sans-serif';ctx.fillStyle='#f6eadb';ctx.textAlign='center';ctx.fillText('หยุดชั่วคราว',W/2,H/2)}
 }
@@ -5282,10 +5294,10 @@ function runResult(w){
   const h=F[0],o=F[1];G.pt=0;G.msg=null;sfx('gong');
   if(w===h){const boss=runBoss(RUN.idx),sweep=!(o.wins>0),g=(sweep?RUN_GOLD.sweep:RUN_GOLD.win)+(boss?RUN_GOLD.boss:0);RUN.gold+=g;RUN.lastGold={g,sweep,boss};RUN.idx++;
     if(RUN.idx>=RUN_N){G.phase='runend';RUN.clear=true;const rec=runSave(RUN.idx,true);
-      G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`};
+      G.win={f:h,title:'พิชิตเส้นทาง!',sub:`ล้มครบ ${RUN_N} ด่าน · พิชิตมาแล้ว ${rec.clears} ครั้ง`,gold:{...RUN.lastGold,total:RUN.gold}};
       addLog(`🏆 <b style="color:${h.col}">${h.name}</b> พิชิตเส้นทางนักดาบ! (พิชิตมาแล้ว ${rec.clears} ครั้ง)`);setReady('','เล่นอีกรอบ')}
     else{G.phase='runnext';const n=RUN.queue[RUN.idx];
-      G.win={f:h,title:`ผ่านด่าน ${RUN.idx}/${RUN_N}`,sub:`ด่านต่อไป: ${ROSTER[n].name}${runBoss(RUN.idx)?' · บอส':''}`};setReady('','ไปต่อ');
+      G.win={f:h,title:`ผ่านด่าน ${RUN.idx}/${RUN_N}`,sub:`ด่านต่อไป: ${ROSTER[n].name}${runBoss(RUN.idx)?' · บอส':''}`,gold:{...RUN.lastGold,total:RUN.gold}};setReady('','ไปต่อ');
       addLog(`ด่าน ${RUN.idx}/${RUN_N} — <b style="color:${h.col}">${h.name}</b> ล้ม <b style="color:${o.col}">${o.name}</b> ได้`)}
   }else{G.phase='runend';const rec=runSave(RUN.idx,false);
     G.win={f:o,title:'ผู้ชนะ',sub:`${h.name} ไปได้ ${RUN.idx} จาก ${RUN_N} ด่าน · สถิติดีสุด ${rec.best}`};
@@ -5308,8 +5320,8 @@ function renderRoute(){
     const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];if(!k)return `<span class="rwSlot" aria-label="ช่องว่าง"></span>`;const [,nm,,ds]=runItem(k),arm=RUN.sellArm===n;
       return `<button class="rwSlot${arm?' arm':''}" data-sell="${n}" aria-expanded="${arm}" aria-label="${nm} · แตะเพื่อดูรายละเอียดและขาย">${runItemIcon(k)}</button>`}).join('');
     const ak=RUN.sellArm!=null&&RUN.items[RUN.sellArm],pop=ak?(()=>{const [,nm,pr,ds]=runItem(ak),sp=runSellPrice(ak); // the tapped item: what it does, and selling it
-      return `<div class="rwPop" role="dialog" aria-label="${nm}"><b><span class="ic">${runItemIcon(ak)}</span>${nm}</b><span class="d">▲ ${ds}</span><span class="p">ซื้อมา ${pr} ทอง · ขายได้ <em>${sp} ทอง</em></span><div class="bt"><button data-close>เก็บไว้</button><button class="sell" data-sellok="${RUN.sellArm}">ขาย +${sp} ทอง</button></div></div>`})():'';
-    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}</div>${pop}`}
+      return `<div class="rwPop" role="dialog" aria-label="${nm}"><b><span class="ic">${runItemIcon(ak)}</span>${nm}</b><span class="d">▲ ${ds}</span><span class="p">ซื้อมา ${pr} ทอง · ขายได้ <em>${sp} ทอง</em></span><div class="bt"><button data-close>ปิด</button><button class="sell" data-sellok="${RUN.sellArm}">ขาย +${sp} ทอง</button></div></div>`})():'';
+    sh.innerHTML=`<div class="rwGold"><small>ทอง</small><b>${RUN.gold}</b>${lg}</div>${shop}<div class="rwBag" role="group" aria-label="ไอเทมที่ถือ ${RUN.items.length} จาก ${RUN_SLOTS}">${bag}${pop}</div>`}
   byId('rwNext').innerHTML=`ด่าน ${RUN.idx+1}${boss?' · <span class="bossTag">บอส</span>':''} · <b style="color:${n.col}">${n.name}</b> <span>${n.style}</span>`;
   byId('rwHero').innerHTML=`<b style="color:${h.col}">${h.name}</b> สะสมแล้ว ${RUN.picks.length} อย่าง`;
   renderShop();
@@ -7505,7 +7517,6 @@ function loop(now){
   if(selecting){G.f++;if(SCR==='sel')drawPortraits();requestAnimationFrame(loop);return}
   if(!paused){acc+=dt*speed*(G.slowT>0?.3:1);let n=0;while(acc>=FPS&&n<10){step();acc-=FPS;n++}if(n>=10)acc=0}
   render();fadeMods();recPaint();requestAnimationFrame(loop);
-  if(SCR==='fight'&&G.phase==='runnext'&&RUN&&!paused)goPress(); // เส้นทางนักดาบ: a win goes straight to the card pick (ผู้ใช้ 9 ธ.ค.)
 }
 </script>
 <script>/* js/main.js */

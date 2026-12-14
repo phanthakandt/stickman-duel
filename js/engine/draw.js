@@ -228,14 +228,26 @@ function drawWin(){
   const w=G.win;if(!w)return;const t=G.pt,a=Math.min(1,t/24),k=ease(Math.max(0,(t-6)/30));
   ctx.save();ctx.fillStyle=`rgba(8,4,2,${.62*a})`;ctx.fillRect(0,0,W,H);
   const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,360);g.addColorStop(0,w.f.col+'44');g.addColorStop(1,w.f.col+'00');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  drawKatana(W/2-146,H/2+66,560,0,w.f.col,w.f.dark,k);
+  const gd=w.gold,oy=gd?-60:0; // เส้นทางนักดาบ: room under the sword for the gold won (ผู้ใช้ 14 ธ.ค.)
+  drawKatana(W/2-146,H/2+66+oy,560,0,w.f.col,w.f.dark,k);
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='600 26px Kanit, sans-serif';ctx.fillStyle='#ffc94a';ctx.fillText(w.title,W/2,H/2-112);
-  const nm=w.f.name,sz=nm.length>12?60:72;ctx.font=`700 ${sz}px Kanit, sans-serif`;ctx.lineWidth=10;ctx.strokeStyle='#120a07';ctx.strokeText(nm,W/2,H/2-48);
-  ctx.shadowColor=w.f.col;ctx.shadowBlur=30;ctx.fillStyle=w.f.col;ctx.fillText(nm,W/2,H/2-48);ctx.shadowBlur=0;
-  ctx.font='600 20px Kanit, sans-serif';ctx.fillStyle='#b9a796';ctx.fillText(w.f.style,W/2,H/2+8);
-  if(w.sub){ctx.font='600 22px Kanit, sans-serif';ctx.fillStyle='#f6eadb';ctx.fillText(w.sub,W/2,H/2+118)}
+  ctx.font='600 26px Kanit, sans-serif';ctx.fillStyle='#ffc94a';ctx.fillText(w.title,W/2,H/2-112+oy);
+  const nm=w.f.name,sz=nm.length>12?60:72;ctx.font=`700 ${sz}px Kanit, sans-serif`;ctx.lineWidth=10;ctx.strokeStyle='#120a07';ctx.strokeText(nm,W/2,H/2-48+oy);
+  ctx.shadowColor=w.f.col;ctx.shadowBlur=30;ctx.fillStyle=w.f.col;ctx.fillText(nm,W/2,H/2-48+oy);ctx.shadowBlur=0;
+  ctx.font='600 20px Kanit, sans-serif';ctx.fillStyle='#b9a796';ctx.fillText(w.f.style,W/2,H/2+8+oy);
+  if(gd)drawGoldWon(gd,t,H/2+62);
+  if(w.sub){ctx.font=`600 ${gd?19:22}px Kanit, sans-serif`;ctx.fillStyle='#f6eadb';ctx.fillText(w.sub,W/2,gd?H/2+124:H/2+118)}
   ctx.restore()}
+// the gold a run stage paid: a coin, the amount counting up, then where it came from and the purse
+function drawGoldWon(gd,t,y){const u=Math.max(0,Math.min(1,(t-30)/34)),n=Math.round(gd.g*ease(u)),a=Math.min(1,Math.max(0,(t-24)/10));if(a<=0)return;
+  if(u>0&&!gd.rang){gd.rang=1;sfx('coin')}if(u>=1&&!gd.rang2){gd.rang2=1;sfx('coin')}
+  ctx.save();ctx.globalAlpha*=a;const txt=`+${n} ทอง`;ctx.font='700 38px Kanit, sans-serif';const tw=ctx.measureText(txt).width,x0=W/2-(tw+44)/2;
+  const pw=Math.max(tw+90,330),ph=72;ctx.fillStyle='rgba(18,10,6,.78)';ctx.strokeStyle='#c99a2e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(W/2-pw/2,y-30,pw,ph,14):ctx.rect(W/2-pw/2,y-30,pw,ph);ctx.fill();ctx.stroke();
+  const cx=x0+16,cy=y-2,pulse=u<1?1+.12*Math.sin(t*.6):1;ctx.save();ctx.translate(cx,cy);ctx.scale(pulse,pulse);
+  ctx.fillStyle='#ffc94a';ctx.strokeStyle='#8a5a12';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='#b9821c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.stroke();ctx.restore();
+  ctx.textAlign='left';ctx.shadowColor='#ffc94a';ctx.shadowBlur=16;ctx.fillStyle='#ffd76a';ctx.fillText(txt,x0+44,y-2);ctx.shadowBlur=0;ctx.textAlign='center';
+  const parts=[(gd.sweep?'ชนะรวด 2-0':'ชนะ 2-1')+` +${gd.g-(gd.boss?RUN_GOLD.boss:0)}`];if(gd.boss)parts.push(`ล้มบอส +${RUN_GOLD.boss}`);parts.push(`ทองทั้งหมด ${gd.total-gd.g+n}`);
+  ctx.font='600 15px Kanit, sans-serif';ctx.fillStyle='#d8c8b4';ctx.fillText(parts.join('  ·  '),W/2,y+28);ctx.restore()}
 function drawMsg(){
   const m=G.msg;if(!m||m.t>m.dur)return;
   const a=Math.min(1,m.t/6),sc=calm?1:1+Math.max(0,(8-m.t)/8)*.6;
@@ -293,7 +305,7 @@ function render(){
   if(G.dark>.01){const b=58*G.dark;ctx.fillStyle='#000';ctx.fillRect(0,0,W,b);ctx.fillRect(0,H-b,W,b)}
   if(G.white>.02){ctx.fillStyle=`rgba(255,255,255,${G.white})`;ctx.fillRect(0,0,W,H);G.white*=.88}
   if(G.ult)ultTitle();else{ctx.globalAlpha=1-Math.min(1,G.dark*1.5);hud();ctx.globalAlpha=1}
-  if(['over','gtnext','gtend','tnnext','tnend'].includes(G.phase))drawWin();
+  if(['over','gtnext','gtend','tnnext','tnend','runnext','runend'].includes(G.phase))drawWin(); // เส้นทางนักดาบ too: the sword is the win screen (ผู้ใช้ 14 ธ.ค.)
   drawMsg();
   if(paused){ctx.fillStyle='#0008';ctx.fillRect(0,0,W,H);ctx.font='700 40px Kanit, sans-serif';ctx.fillStyle='#f6eadb';ctx.textAlign='center';ctx.fillText('หยุดชั่วคราว',W/2,H/2)}
 }

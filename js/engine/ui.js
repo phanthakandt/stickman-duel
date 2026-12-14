@@ -353,5 +353,4 @@ function loop(now){
   if(selecting){G.f++;if(SCR==='sel')drawPortraits();requestAnimationFrame(loop);return}
   if(!paused){acc+=dt*speed*(G.slowT>0?.3:1);let n=0;while(acc>=FPS&&n<10){step();acc-=FPS;n++}if(n>=10)acc=0}
   render();fadeMods();recPaint();requestAnimationFrame(loop);
-  if(SCR==='fight'&&G.phase==='runnext'&&RUN&&!paused)goPress(); // เส้นทางนักดาบ: a win goes straight to the card pick (ผู้ใช้ 9 ธ.ค.)
 }
