@@ -87,23 +87,23 @@ function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0
 const RUN_GOLD={sweep:100,win:60,boss:50}; // 2-0 / 2-1 / extra for beating a boss
 const RUN_SLOTS=3,HEX_T=120,HEX_CD=480,SHOCK_D=5;
 const RUN_ITEMS=[
-  ['crescent','ดาบเสี้ยวจันทร์',120,'ฟันโดนมีโอกาสติดคริติคอลเพิ่ม 15%',0,m=>{m.critP+=.15},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
-  ['hexstaff','ไม้เท้าแปลงร่าง',160,'ฟันโดนมีโอกาส 12% สาปศัตรูกลายเป็นไก่ 2 วินาที (โจมตีไม่ได้) ใช้ได้ทุก 8 วินาที',0,m=>{m.hexP=Math.max(m.hexP||0,.12)},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
-  ['ghoul','ดาบผีดิบ',120,'ดูดเลือด 12% จากการโจมตี',0,m=>{m.steal+=.12},'M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11zM10 14l2 2l2-2'],
-  ['tome','คัมภีร์ขยายเวท',140,'Spell Amp +25% (ดาเมจสกิลและอัลติ)',1,m=>{m.skill*=1.25;m.ult*=1.25},'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7M20 5v13h-7M15 9l2-2l2 2'],
-  ['thunder','ค้อนสายฟ้า',100,'ฟันโดนมีโอกาส 25% ฟ้าผ่าซ้ำ 5 ดาเมจเวท',0,m=>{m.shockP=Math.min(.6,(m.shockP||0)+.25)},'M13 2L5 13h6l-2 9l9-12h-6z'],
-  ['venom','มีดอาบพิษ',80,'ฟันโดนมีโอกาส 30% ติดพิษ 1 วินาที (ศัตรูช้าลง ดาเมจลดลง 30%)',0,m=>{m.venomP=Math.min(.8,(m.venomP||0)+.3)},'M4 20L14 10M14 10l4-6l2 2l-6 4M8 6c0 2-2 2-2 4M18 16c0 2-2 2-2 4'],
-  ['giant','หัวใจยักษ์',100,'HP สูงสุด +30',0,m=>{m.hpB+=30},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
-  ['boots','รองเท้าเงาลม',80,'อัตราหลบหลีก +10%',0,m=>{m.dodge+=.1},'M5 4v11l-2 3h11l5-3c1-1 0-3-2-3h-5l-1-8zM17 6h4M18 9h3'],
-  ['crystal','คริสตัลมานา',80,'ฟื้นฟูมานา +30% และมานาเริ่มต้น +20',1,m=>{m.mana*=1.3;m.mana0+=20},'M12 2l6 7l-6 13l-6-13zM6 9h12M12 2v20'],
+  ['crescent','ดาบเสี้ยวจันทร์',220,'ฟันโดนมีโอกาสติดคริติคอลเพิ่ม 15%',0,m=>{m.critP+=.15},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
+  ['hexstaff','ไม้เท้าแปลงร่าง',280,'ฟันโดนมีโอกาส 12% สาปศัตรูกลายเป็นไก่ 2 วินาที (โจมตีไม่ได้) ใช้ได้ทุก 8 วินาที',0,m=>{m.hexP=Math.min(.36,(m.hexP||0)+.12)},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
+  ['ghoul','ดาบผีดิบ',200,'ดูดเลือด 12% จากการโจมตี',0,m=>{m.steal+=.12},'M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11zM10 14l2 2l2-2'],
+  ['tome','คัมภีร์ขยายเวท',220,'Spell Amp +25% (ดาเมจสกิลและอัลติ)',1,m=>{m.skill*=1.25;m.ult*=1.25},'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7M20 5v13h-7M15 9l2-2l2 2'],
+  ['thunder','ค้อนสายฟ้า',150,'ฟันโดนมีโอกาส 25% ฟ้าผ่าซ้ำ 5 ดาเมจเวท',0,m=>{m.shockP=Math.min(.6,(m.shockP||0)+.25)},'M13 2L5 13h6l-2 9l9-12h-6z'],
+  ['venom','มีดอาบพิษ',120,'ฟันโดนมีโอกาส 30% ติดพิษ 1 วินาที (ศัตรูช้าลง ดาเมจลดลง 30%)',0,m=>{m.venomP=Math.min(.8,(m.venomP||0)+.3)},'M4 20L14 10M14 10l4-6l2 2l-6 4M8 6c0 2-2 2-2 4M18 16c0 2-2 2-2 4'],
+  ['giant','หัวใจยักษ์',180,'HP สูงสุด +30',0,m=>{m.hpB+=30},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
+  ['boots','รองเท้าเงาลม',160,'อัตราหลบหลีก +10%',0,m=>{m.dodge+=.1},'M5 4v11l-2 3h11l5-3c1-1 0-3-2-3h-5l-1-8zM17 6h4M18 9h3'],
+  ['crystal','คริสตัลมานา',180,'ฟื้นฟูมานา +30% และมานาเริ่มต้น +20',1,m=>{m.mana*=1.3;m.mana0+=20},'M12 2l6 7l-6 13l-6-13zM6 9h12M12 2v20'],
 ];
 const runItem=k=>RUN_ITEMS.find(t=>t[0]===k);
 const runItemIcon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runItem(k)[6]}"/></svg>`;
 const runSellPrice=k=>Math.floor(runItem(k)[2]/2);
-// the shop (ผู้ใช้ 13 ธ.ค.: ซื้อได้อิสระทุกชิ้น เก็บทองไว้ซื้อทีหลังได้ หน้าตาคล้ายร้านของ Dota 2): three shelves
+// the shop (ผู้ใช้ 14 ธ.ค.: ซื้อซ้ำได้ ไอเทมแพงขึ้น โดยเฉพาะชิ้นที่ซ้อนแล้วแรง · ผู้ใช้ 13 ธ.ค.: ซื้อได้อิสระทุกชิ้น เก็บทองไว้ซื้อทีหลังได้ หน้าตาคล้ายร้านของ Dota 2): three shelves
 const RUN_SHELF=[['โจมตี','#ff6a5a',['crescent','ghoul','thunder','venom']],['ป้องกัน','#6fdc8c',['giant','boots']],['เวทมนตร์','#5ab8ff',['tome','crystal','hexstaff']]];
 // why an item cannot be bought now ('' = it can)
-function runCantBuy(k){const t=runItem(k);if(!t)return'?';if(t[4]&&!runMagic(RUN.hero))return'ใช้ไม่ได้กับนักดาบไร้เวท';if(RUN.items.includes(k))return'มีแล้ว';
+function runCantBuy(k){const t=runItem(k);if(!t)return'?';if(t[4]&&!runMagic(RUN.hero))return'ใช้ไม่ได้กับนักดาบไร้เวท';
   if(RUN.items.length>=RUN_SLOTS)return'กระเป๋าเต็ม ขายของก่อน';if(RUN.gold<t[2])return`ทองไม่พอ ขาดอีก ${t[2]-RUN.gold}`;return''}
 function runBuy(k){if(!RUN||runCantBuy(k))return false;RUN.gold-=runItem(k)[2];RUN.items.push(k);return true}
 function runSell(n){const k=RUN&&RUN.items[n];if(!k)return false;RUN.gold+=runSellPrice(k);RUN.items.splice(n,1);return true}
@@ -219,13 +219,13 @@ function runPicked(){if(!RUN||RUN.sel==null)return false;RUN.picks.push(RUN.offe
 // the shop screen: the shelves (left), the chosen item and the bag (right)
 const coinSvg='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffc94a" stroke="#8a5a12" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#b9821c" stroke-width="1.3"/></svg>';
 function renderShop(){const el=byId('shop');if(!el)return;el.hidden=!(RUN&&RUN.shopOpen);if(el.hidden)return;
-  const sel=RUN.shopSel||RUN_SHELF[0][2][0],own=RUN.items.includes(sel),t=runItem(sel),why=runCantBuy(sel),cat=RUN_SHELF.find(s=>s[2].includes(sel));
-  const shelves=RUN_SHELF.map(([nm,col,ks])=>`<div class="shCol" style="--cc:${col}"><h3>${nm}</h3><div class="shGrid">${ks.map(k=>{const [,n,pr,,mg]=runItem(k),lock=mg&&!runMagic(RUN.hero),has=RUN.items.includes(k),poor=RUN.gold<pr;
-    return `<button class="shIt${k===sel?' on':''}${lock?' lock':''}${has?' has':''}${poor&&!has?' poor':''}" data-pick="${k}" aria-pressed="${k===sel}" aria-label="${n} ${pr} ทอง${has?' (มีแล้ว)':lock?' (ใช้ไม่ได้)':''}"><i>${runItemIcon(k)}</i><span class="pr">${has?'✓':pr}</span></button>`}).join('')}</div></div>`).join('');
+  const sel=RUN.shopSel||RUN_SHELF[0][2][0],own=RUN.items.filter(k=>k===sel).length,t=runItem(sel),why=runCantBuy(sel),cat=RUN_SHELF.find(s=>s[2].includes(sel));
+  const shelves=RUN_SHELF.map(([nm,col,ks])=>`<div class="shCol" style="--cc:${col}"><h3>${nm}</h3><div class="shGrid">${ks.map(k=>{const [,n,pr,,mg]=runItem(k),lock=mg&&!runMagic(RUN.hero),has=RUN.items.filter(x=>x===k).length,poor=RUN.gold<pr;
+    return `<button class="shIt${k===sel?' on':''}${lock?' lock':''}${poor?' poor':''}" data-pick="${k}" aria-pressed="${k===sel}" aria-label="${n} ${pr} ทอง${has?` (มี ${has} ชิ้น)`:lock?' (ใช้ไม่ได้)':''}"><i>${runItemIcon(k)}</i>${has?`<b class="n">×${has}</b>`:''}<span class="pr">${pr}</span></button>`}).join('')}</div></div>`).join('');
   const bag=Array.from({length:RUN_SLOTS},(_,n)=>{const k=RUN.items[n];return k?`<button class="shSlot${k===sel?' on':''}" data-pick="${k}" aria-label="${runItem(k)[1]} (ในกระเป๋า)">${runItemIcon(k)}</button>`:'<span class="shSlot" aria-label="ช่องว่าง"></span>'}).join('');
-  const act=own?`<button class="shBuy sell" data-sellk="${sel}">ขาย +${runSellPrice(sel)} ทอง</button>`:`<button class="shBuy" data-buyk="${sel}" ${why?'disabled':''}>${coinSvg}ซื้อ ${t[2]} ทอง</button>`;
+  const act=`<button class="shBuy" data-buyk="${sel}" ${why?'disabled':''}>${coinSvg}ซื้อ${own?'เพิ่ม':''} ${t[2]} ทอง</button>`+(own?`<button class="shBuy sell" data-sellk="${sel}">ขาย 1 ชิ้น +${runSellPrice(sel)} ทอง</button>`:'');
   el.innerHTML=`<div class="shTop"><h2 id="shopH">ร้านค้า</h2><span class="shGold">${coinSvg}<b>${RUN.gold}</b></span><button class="shX" data-closeshop aria-label="ปิดร้านค้า">✕</button></div>
 <div class="shMain"><div class="shShelves">${shelves}</div>
 <div class="shSide"><div class="shCard" style="--cc:${cat[1]}"><div class="shHd"><i>${runItemIcon(sel)}</i><span><b>${t[1]}</b><small>${cat[0]}${t[4]?' · ใช้มานา':''}</small></span></div>
-<p class="d">${t[3]}</p><p class="p">${own?`ซื้อมา ${t[2]} ทอง · ขายคืนได้ครึ่งราคา`:`ราคา ${coinSvg}<b>${t[2]}</b>`}</p>${!own&&why?`<p class="why">${why}</p>`:''}${act}</div>
+<p class="d">${t[3]}</p><p class="p">ราคา ${coinSvg}<b>${t[2]}</b>${own?` · มีอยู่ ${own} ชิ้น (ซื้อซ้ำได้ ผลซ้อนกัน)`:''}</p>${why?`<p class="why">${why}</p>`:''}${act}</div>
 <div class="shBag"><small>กระเป๋า ${RUN.items.length}/${RUN_SLOTS}</small><div>${bag}</div></div></div></div>`}
