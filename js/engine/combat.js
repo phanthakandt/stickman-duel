@@ -94,7 +94,7 @@ function runUlt(){
 function resist(o,d,x,y){ // magic damage meets the target's own wards: the first 'resist' hook that answers decides
   for(const h of hooks('resist')){const r=h.fn(o,d,x,y);if(r!==undefined)return r}return d}
 function ultHit(f,o,d,fin,x,y){sfx(fin?'boom':'hit',0);
-  x=x??o.x;y=y??o.y-90;d=Math.max(1,Math.round(d*1.6*weak(f)*(f.mods?f.mods.ult:1)));d=resist(o,d,x,y);hurtHp(o,d,1);o.fl=5;
+  x=x??o.x;y=y??o.y-90;d=Math.max(1,Math.round(d*1.6*weak(f)*(f.mods?f.mods.ult:1)));d=resist(o,d,x,y);hurtHp(o,d,1);if(f.mods&&f.mods.sSteal)healHp(f,d*f.mods.sSteal);o.fl=5; // เส้นทางนักดาบ: ดูดเลือดจากสกิล (อัลตินับเป็นสกิล)
   sparks(x,y,fin?60:14,fin?12:6);burst(x,y,f.col,fin?34:10,fin?8:4);
   pop(x+R(-22,22),y-24+R(-16,16),''+d,f.col,fin?2:1);
   G.shake=Math.max(G.shake,fin?20:6);G.hitstop=fin?16:2;
@@ -127,7 +127,7 @@ function skillHit(f,o,d,x,y,kb,from){
     const c=Math.max(1,Math.round(d*.15));hurtHp(o,c);o.vx=dir*3;
     sfx('block');sparks(x,y,24,6);pop(x,y-18,'ปัด','#fff3c2');G.hitstop=5;if(o.hp<=0)ko(f,o);return 'block';
   }
-  d=Math.max(1,Math.round(d*skillPow(f)*weak(f)));d=resist(o,d,x,y);hurtHp(o,d,1);set(o,'hurt');o.vx=dir*(kb||6);o.vy=-4;
+  d=Math.max(1,Math.round(d*skillPow(f)*weak(f)));d=resist(o,d,x,y);hurtHp(o,d,1);if(f.mods&&f.mods.sSteal)healHp(f,d*f.mods.sSteal);set(o,'hurt');o.vx=dir*(kb||6);o.vy=-4;
   burst(x,y,'#fff',10,5);burst(x,y,f.col,14,4);pop(x+R(-10,10),y-16,'-'+d,'#fff');
   sfx('hit',0);G.hitstop=6;G.shake=6;o.en=Math.min(100,o.en+d*2);
   if(o.hp<=0)ko(f,o);return 'hit';

@@ -4468,7 +4468,7 @@ function runUlt(){
 function resist(o,d,x,y){ // magic damage meets the target's own wards: the first 'resist' hook that answers decides
   for(const h of hooks('resist')){const r=h.fn(o,d,x,y);if(r!==undefined)return r}return d}
 function ultHit(f,o,d,fin,x,y){sfx(fin?'boom':'hit',0);
-  x=x??o.x;y=y??o.y-90;d=Math.max(1,Math.round(d*1.6*weak(f)*(f.mods?f.mods.ult:1)));d=resist(o,d,x,y);hurtHp(o,d,1);o.fl=5;
+  x=x??o.x;y=y??o.y-90;d=Math.max(1,Math.round(d*1.6*weak(f)*(f.mods?f.mods.ult:1)));d=resist(o,d,x,y);hurtHp(o,d,1);if(f.mods&&f.mods.sSteal)healHp(f,d*f.mods.sSteal);o.fl=5; // เส้นทางนักดาบ: ดูดเลือดจากสกิล (อัลตินับเป็นสกิล)
   sparks(x,y,fin?60:14,fin?12:6);burst(x,y,f.col,fin?34:10,fin?8:4);
   pop(x+R(-22,22),y-24+R(-16,16),''+d,f.col,fin?2:1);
   G.shake=Math.max(G.shake,fin?20:6);G.hitstop=fin?16:2;
@@ -4501,7 +4501,7 @@ function skillHit(f,o,d,x,y,kb,from){
     const c=Math.max(1,Math.round(d*.15));hurtHp(o,c);o.vx=dir*3;
     sfx('block');sparks(x,y,24,6);pop(x,y-18,'ปัด','#fff3c2');G.hitstop=5;if(o.hp<=0)ko(f,o);return 'block';
   }
-  d=Math.max(1,Math.round(d*skillPow(f)*weak(f)));d=resist(o,d,x,y);hurtHp(o,d,1);set(o,'hurt');o.vx=dir*(kb||6);o.vy=-4;
+  d=Math.max(1,Math.round(d*skillPow(f)*weak(f)));d=resist(o,d,x,y);hurtHp(o,d,1);if(f.mods&&f.mods.sSteal)healHp(f,d*f.mods.sSteal);set(o,'hurt');o.vx=dir*(kb||6);o.vy=-4;
   burst(x,y,'#fff',10,5);burst(x,y,f.col,14,4);pop(x+R(-10,10),y-16,'-'+d,'#fff');
   sfx('hit',0);G.hitstop=6;G.shake=6;o.en=Math.min(100,o.en+d*2);
   if(o.hp<=0)ko(f,o);return 'hit';
@@ -5141,10 +5141,10 @@ const RUN_OPTS=[
   ['หนังหนา',0,0,'ต้านทานดาเมจ 6%','',m=>{m.taken*=.94}],
   ['ดาบกระหายเลือด',0,0,'ดูดเลือด 3% จากการโจมตี','',m=>{m.steal+=.03}],
   ['ลมหายใจเวท',0,1,'ฟื้นฟูมานา +10%','',m=>{m.mana*=1.1}],
-  ['คาถาแหลม',0,1,'ดาเมจสกิลและอัลติ +10%','',m=>{m.skill*=1.1;m.ult*=1.1}], // the ultimate counts as a skill (ผู้ใช้ 9 ธ.ค.)
+  ['คาถาแหลม',0,1,'ดาเมจสกิล +10%','',m=>{m.skill*=1.1;m.ult*=1.1}], // the ultimate counts as a skill (ผู้ใช้ 9 ธ.ค.)
   ['สมาธิเร็ว',0,1,'ลดคูลดาวน์อัลติ 8%','',m=>{m.ultCd*=.92}],
-  ['ปลดปล่อยเต็มแรง',0,1,'ดาเมจอัลติ +10%','',m=>{m.ult*=1.1}],
-  ['เวทสมดุล',0,1,'ดาเมจสกิลและอัลติ +6%','',m=>{m.skill*=1.06;m.ult*=1.06}],
+  ['ปลดปล่อยเต็มแรง',1,1,'ดาเมจสกิล +25%','',m=>{m.skill*=1.25;m.ult*=1.25}], // อัลตินับเป็นสกิล (ผู้ใช้ 14 ธ.ค.: ไม่แยกดาเมจอัลติ) · หายาก คู่กับดาบโลหิต
+  ['เวทกระหายเลือด',0,1,'ดูดเลือด 5% จากสกิล','',m=>{m.sSteal+=.05}], // แทนเวทสมดุล (+6% ซ้ำกับคาถาแหลม +10% ผู้ใช้ 14 ธ.ค.)
   ['พร้อมรบ',0,1,'มานาเริ่มต้น +15','',m=>{m.mana0+=15}],
   ['ดาบโลหิต',1,0,'พลังโจมตี +25%','',m=>{m.cut*=1.25}],
   ['ป้อมปราการ',1,0,'HP สูงสุด +25','',m=>{m.hpB+=25}],
@@ -5170,7 +5170,7 @@ const RUN_ICON=[
   'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', // คาถาแหลม
   'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v5l3 2', // สมาธิเร็ว
   'M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-5 6 2z', // ปลดปล่อยเต็มแรง
-  'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9', // เวทสมดุล
+  'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11zM12 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1z', // เวทกระหายเลือด
   'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9', // พร้อมรบ
   'M4 4l11 11M20 4 9 15M13 17l4-4M11 17l-4-4M17 15l3 3M7 15l-3 3', // ดาบโลหิต
   'M4 21V8h3v3h3V8h4v3h3V8h3v13zM10 21v-4a2 2 0 0 1 4 0v4', // ป้อมปราการ
@@ -5185,10 +5185,10 @@ const runIcon=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 // the net effect of one card held c times, as lines [text, good?]: multipliers compound (+10% twice = +21%), flat values add
 // [field, label, kind ('x' multiplier / '%' added fraction / 'n' added number), lower is better?, suffix]
 // a field lower-is-better gets two labels (kind 'inv'): when it went down, the gain ('ต้านทานดาเมจ 6%'); when it went up, the cost ('รับดาเมจเพิ่ม 10%')
-const RUN_NET=[['all','ดาเมจทั้งหมด','x'],['cut','พลังโจมตี','x'],['skill','ดาเมจสกิล','x'],['ult','ดาเมจอัลติ','x'],['critP','อัตราคริติคอล','%'],['critD','ดาเมจคริติคอล','x'],
-  ['rate','ความเร็วโจมตี','x'],['parry','อัตราปัดป้อง','%'],['dodge','อัตราหลบหลีก','%'],['hpB','HP สูงสุด','n'],['taken',['ต้านทานดาเมจ','รับดาเมจเพิ่ม'],'inv'],['steal','ดูดเลือด','%',0,' จากการโจมตี'],
+const RUN_NET=[['all','ดาเมจทั้งหมด','x'],['cut','พลังโจมตี','x'],['skill','ดาเมจสกิล','x'],['critP','อัตราคริติคอล','%'],['critD','ดาเมจคริติคอล','x'],
+  ['rate','ความเร็วโจมตี','x'],['parry','อัตราปัดป้อง','%'],['dodge','อัตราหลบหลีก','%'],['hpB','HP สูงสุด','n'],['taken',['ต้านทานดาเมจ','รับดาเมจเพิ่ม'],'inv'],['steal','ดูดเลือด','%',0,' จากการโจมตี'],['sSteal','ดูดเลือด','%',0,' จากสกิล'],
   ['mana','ฟื้นฟูมานา','x'],['mana0','มานาเริ่มต้น','n'],['ultCd',['ลดคูลดาวน์อัลติ','คูลดาวน์อัลตินานขึ้น'],'inv']];
-function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   for(let k=0;k<c;k++)RUN_OPTS[i][5](m);
   const num=v=>{const s=(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');return (v>0?'+':'−')+s.replace('-','')};
   const abs=v=>(Math.round(Math.abs(v)*10)/10).toFixed(1).replace(/\.0$/,'');
@@ -5203,7 +5203,8 @@ const RUN_ITEMS=[
   ['crescent','ดาบเสี้ยวจันทร์',220,'ฟันโดนมีโอกาสติดคริติคอลเพิ่ม 15%',0,m=>{m.critP+=.15},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
   ['hexstaff','ไม้เท้าแปลงร่าง',280,'ฟันโดนมีโอกาส 12% สาปศัตรูกลายเป็นไก่ 2 วินาที (โจมตีไม่ได้) ใช้ได้ทุก 8 วินาที',0,m=>{m.hexP=Math.min(.36,(m.hexP||0)+.12)},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
   ['ghoul','ดาบผีดิบ',200,'ดูดเลือด 12% จากการโจมตี',0,m=>{m.steal+=.12},'M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11zM10 14l2 2l2-2'],
-  ['tome','คัมภีร์ขยายเวท',220,'Spell Amp +25% (ดาเมจสกิลและอัลติ)',1,m=>{m.skill*=1.25;m.ult*=1.25},'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7M20 5v13h-7M15 9l2-2l2 2'],
+  ['tome','คัมภีร์ขยายเวท',220,'Spell Amp +25% (ดาเมจสกิล)',1,m=>{m.skill*=1.25;m.ult*=1.25},'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7M20 5v13h-7M15 9l2-2l2 2'],
+  ['chalice','จอกโลหิตเวท',200,'ดูดเลือด 15% จากดาเมจสกิล (Spell Lifesteal)',1,m=>{m.sSteal+=.15},'M6 4h12l-1 6a5 5 0 0 1-10 0zM12 15v5M8 20h8M10 7c0 2 4 2 4 0'],
   ['thunder','ค้อนสายฟ้า',150,'ฟันโดนมีโอกาส 25% ฟ้าผ่าซ้ำ 5 ดาเมจเวท',0,m=>{m.shockP=Math.min(.6,(m.shockP||0)+.25)},'M13 2L5 13h6l-2 9l9-12h-6z'],
   ['venom','มีดอาบพิษ',120,'ฟันโดนมีโอกาส 30% ติดพิษ 1 วินาที (ศัตรูช้าลง ดาเมจลดลง 30%)',0,m=>{m.venomP=Math.min(.8,(m.venomP||0)+.3)},'M4 20L14 10M14 10l4-6l2 2l-6 4M8 6c0 2-2 2-2 4M18 16c0 2-2 2-2 4'],
   ['giant','หัวใจยักษ์',180,'HP สูงสุด +30',0,m=>{m.hpB+=30},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
@@ -5214,7 +5215,7 @@ const runItem=k=>RUN_ITEMS.find(t=>t[0]===k);
 const runItemIcon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runItem(k)[6]}"/></svg>`;
 const runSellPrice=k=>Math.floor(runItem(k)[2]/2);
 // the shop (ผู้ใช้ 14 ธ.ค.: ซื้อซ้ำได้ ไอเทมแพงขึ้น โดยเฉพาะชิ้นที่ซ้อนแล้วแรง · ผู้ใช้ 13 ธ.ค.: ซื้อได้อิสระทุกชิ้น เก็บทองไว้ซื้อทีหลังได้ หน้าตาคล้ายร้านของ Dota 2): three shelves
-const RUN_SHELF=[['โจมตี','#ff6a5a',['crescent','ghoul','thunder','venom']],['ป้องกัน','#6fdc8c',['giant','boots']],['เวทมนตร์','#5ab8ff',['tome','crystal','hexstaff']]];
+const RUN_SHELF=[['โจมตี','#ff6a5a',['crescent','ghoul','thunder','venom']],['ป้องกัน','#6fdc8c',['giant','boots']],['เวทมนตร์','#5ab8ff',['tome','chalice','crystal','hexstaff']]];
 // why an item cannot be bought now ('' = it can)
 function runCantBuy(k){const t=runItem(k);if(!t)return'?';if(t[4]&&!runMagic(RUN.hero))return'ใช้ไม่ได้กับนักดาบไร้เวท';
   if(RUN.items.length>=RUN_SLOTS)return'กระเป๋าเต็ม ขายของก่อน';if(RUN.gold<t[2])return`ทองไม่พอ ขาดอีก ${t[2]-RUN.gold}`;return''}
@@ -5255,7 +5256,7 @@ Object.assign(SFX,{
 });
 // a fighter's basic stats: the base from ROSTER, and the total after the cards (same caps as runMods; max HP shown as HP,
 // not folded into damage taken). Rows [label, base, total, unit, lower is better?]; boss life and the stage 1 handicap as notes.
-function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   list.forEach(i=>RUN_OPTS[i][5](m));(items||[]).forEach(k=>runItem(k)[5](m));
   const P=v=>v*100,cd=ULT_CD/60,rows=[
     ['HP',100,Math.max(50,100+m.hpB),''],
@@ -5267,7 +5268,7 @@ function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={
     ['ดาเมจคริติคอล',250,250*m.critD,'%'],
     ['ต้านทานดาเมจ',0,100-P(Math.max(m.taken,.5)),'%'],
     ['ดูดเลือด',0,P(m.steal),'%']];
-  if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดาเมจอัลติ',100,P(m.ult*m.all),'%'],['คูลดาวน์อัลติ',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['ฟื้นฟูมานา',100,P(m.mana),'%'],['มานาเริ่มต้น',0,Math.min(m.mana0,60),'']);
+  if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดูดเลือดจากสกิล',0,P(m.sSteal),'%'],['คูลดาวน์อัลติ',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['ฟื้นฟูมานา',100,P(m.mana),'%'],['มานาเริ่มต้น',0,Math.min(m.mana0,60),'']);
   const notes=[];if(boss)notes.push('บอส: HP +30%');if(adj)notes.push(`${adj===RUN_EASY?'ด่านแรก':'ศัตรู'}: ดาเมจ −${Math.round((1-adj.hit)*100)}% · รับดาเมจเพิ่ม ${Math.round((adj.taken-1)*100)}%`);
   return {rows,notes}}
 const RUN_RARE=.2; // a card comes up rare about 1 time in 5
@@ -5279,7 +5280,7 @@ function runDraw(id,n){ // n different options for this fighter (no magic ones f
 // every pick folded into one set of numbers, with the caps from the design: crit ≤ 50%, parry and dodge +30% at most each,
 // damage taken cut by half at most, ultimate cooldown no shorter than 40%. Max HP works as how much of each wound is felt.
 function runMods(list,boss,adj,items){
-  const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+  const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   list.forEach(i=>RUN_OPTS[i][5](m));(items||[]).forEach(k=>runItem(k)[5](m));
   m.parry=Math.min(m.parry,.3);m.dodge=Math.min(m.dodge,.3);m.taken=Math.max(m.taken,.5);m.ultCd=Math.max(m.ultCd,.4);
   m.critP=Math.max(0,Math.min(.5,.12+m.critP));m.cut*=m.all;m.skill*=m.all;m.ult*=m.all;
