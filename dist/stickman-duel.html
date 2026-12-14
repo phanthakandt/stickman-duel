@@ -262,6 +262,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var
 .shHd{display:flex;align-items:center;gap:10px}.shHd i{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:10px;background:linear-gradient(160deg,#2a3440,#141a21);box-shadow:inset 0 0 0 1px #ffffff26;color:#f0d78a}.shHd i svg{width:62%;height:62%}
 .shHd span{display:flex;flex-direction:column}.shHd b{font-size:18px;color:#f6eadb}.shHd small{font-size:12px;color:var(--cc)}
 .shCard .d{margin:0;font-size:14px;line-height:1.45;color:#7dffa8}.shCard .p{margin:0;font-size:13px;color:#b9c4cf}.shCard .p b{color:var(--gold);font-size:16px}
+.shCard .stk{margin:0;align-self:flex-start;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#1f4a2a;color:#9fffb8}.shCard .stk.no{background:#4a1f26;color:#ffb0bb}
 .shCard .why{margin:0;font-size:12.5px;color:#ff8a8a}
 .shBuy{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:10px;background:linear-gradient(#3e7a2e,#25501a);box-shadow:inset 0 0 0 1px #8fe07a66;color:#f0ffe8;font-size:16px;font-weight:700}
 .shBuy:disabled{background:#2a3138;box-shadow:inset 0 0 0 1px #ffffff1a;color:#7d8790}
@@ -5188,7 +5189,7 @@ const runIcon=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const RUN_NET=[['all','ดาเมจทั้งหมด','x'],['cut','พลังโจมตี','x'],['skill','ดาเมจสกิล','x'],['critP','อัตราคริติคอล','%'],['critD','ดาเมจคริติคอล','x'],
   ['rate','ความเร็วโจมตี','x'],['parry','อัตราปัดป้อง','%'],['dodge','อัตราหลบหลีก','%'],['hpB','HP สูงสุด','n'],['taken',['ต้านทานดาเมจ','รับดาเมจเพิ่ม'],'inv'],['steal','ดูดเลือด','%',0,' จากการโจมตี'],['sSteal','ดูดเลือด','%',0,' จากสกิล'],
   ['mana','ฟื้นฟูมานา','x'],['mana0','มานาเริ่มต้น','n'],['ultCd',['ลดคูลดาวน์อัลติ','คูลดาวน์อัลตินานขึ้น'],'inv']];
-function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,regen:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   for(let k=0;k<c;k++)RUN_OPTS[i][5](m);
   const num=v=>{const s=(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');return (v>0?'+':'−')+s.replace('-','')};
   const abs=v=>(Math.round(Math.abs(v)*10)/10).toFixed(1).replace(/\.0$/,'');
@@ -5200,29 +5201,31 @@ function runNet(i,c){const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0
 const RUN_GOLD={sweep:100,win:60,boss:50}; // 2-0 / 2-1 / extra for beating a boss
 const RUN_SLOTS=3,HEX_T=120,HEX_CD=480,SHOCK_D=5;
 const RUN_ITEMS=[
-  ['crescent','ดาบเสี้ยวจันทร์',220,'ฟันโดนมีโอกาสติดคริติคอลเพิ่ม 15%',0,m=>{m.critP+=.15},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
-  ['hexstaff','ไม้เท้าแปลงร่าง',280,'ฟันโดนมีโอกาส 12% สาปศัตรูกลายเป็นไก่ 2 วินาที (โจมตีไม่ได้) ใช้ได้ทุก 8 วินาที',0,m=>{m.hexP=Math.min(.36,(m.hexP||0)+.12)},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
+  ['crescent','ดาบเสี้ยวจันทร์',220,'โอกาสติดคริติคอล +5%',0,m=>{m.critP+=.05},'M5 19C3 12 8 4 17 3c-5 3-7 9-4 16zM14 14l6 6'],
+  ['hexstaff','ไม้เท้าต้องสาป',280,'โอกาส 12% สาปศัตรู 2 วินาที (cooldown 8 วินาที)',0,m=>{m.hexP=.12},'M6 21L15 8M13 4a3 3 0 1 0 6 2a3 3 0 1 0-6-2zM17 11l2 2M20 8h2'],
   ['ghoul','ดาบผีดิบ',200,'ดูดเลือด 12% จากการโจมตี',0,m=>{m.steal+=.12},'M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11zM10 14l2 2l2-2'],
-  ['tome','คัมภีร์ขยายเวท',220,'Spell Amp +25% (ดาเมจสกิล)',1,m=>{m.skill*=1.25;m.ult*=1.25},'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7M20 5v13h-7M15 9l2-2l2 2'],
-  ['chalice','จอกโลหิตเวท',200,'ดูดเลือด 15% จากดาเมจสกิล (Spell Lifesteal)',1,m=>{m.sSteal+=.15},'M6 4h12l-1 6a5 5 0 0 1-10 0zM12 15v5M8 20h8M10 7c0 2 4 2 4 0'],
-  ['thunder','ค้อนสายฟ้า',150,'ฟันโดนมีโอกาส 25% ฟ้าผ่าซ้ำ 5 ดาเมจเวท',0,m=>{m.shockP=Math.min(.6,(m.shockP||0)+.25)},'M13 2L5 13h6l-2 9l9-12h-6z'],
-  ['venom','มีดอาบพิษ',120,'ฟันโดนมีโอกาส 30% ติดพิษ 1 วินาที (ศัตรูช้าลง ดาเมจลดลง 30%)',0,m=>{m.venomP=Math.min(.8,(m.venomP||0)+.3)},'M4 20L14 10M14 10l4-6l2 2l-6 4M8 6c0 2-2 2-2 4M18 16c0 2-2 2-2 4'],
-  ['giant','หัวใจยักษ์',180,'HP สูงสุด +30',0,m=>{m.hpB+=30},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
+  ['tome','คัมภีร์ขยายเวท',220,'ดาเมจสกิล +8% (Spell Amp)',1,m=>{m.skill*=1.08;m.ult*=1.08},'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7M20 5v13h-7M15 9l2-2l2 2'],
+  ['chalice','จอกโลหิตเวท',200,'ดูดเลือด +8% จากดาเมจสกิล (Spell Lifesteal)',1,m=>{m.sSteal+=.08},'M6 4h12l-1 6a5 5 0 0 1-10 0zM12 15v5M8 20h8M10 7c0 2 4 2 4 0'],
+  ['thunder','ค้อนสายฟ้า',150,'มีโอกาส 25% ฟ้าผ่าซ้ำจากการฟัน (5 ดาเมจเวท)',0,m=>{m.shockP=.25},'M13 2L5 13h6l-2 9l9-12h-6z'],
+  ['venom','มีดอาบพิษ',120,'มีโอกาส 30% ติดพิษ 1 วินาทีจากการฟัน (ศัตรูช้าลง ดาเมจลดลง 30%)',0,m=>{m.venomP=.3},'M4 20L14 10M14 10l4-6l2 2l-6 4M8 6c0 2-2 2-2 4M18 16c0 2-2 2-2 4'],
+  ['giant','หัวใจยักษ์',580,'HP สูงสุด +200% · ฟื้นฟู HP 1% ของ HP สูงสุดต่อวินาที',0,m=>{m.hpB+=200;m.regen+=.01},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
   ['boots','รองเท้าเงาลม',160,'อัตราหลบหลีก +10%',0,m=>{m.dodge+=.1},'M5 4v11l-2 3h11l5-3c1-1 0-3-2-3h-5l-1-8zM17 6h4M18 9h3'],
-  ['crystal','คริสตัลมานา',180,'ฟื้นฟูมานา +30% และมานาเริ่มต้น +20',1,m=>{m.mana*=1.3;m.mana0+=20},'M12 2l6 7l-6 13l-6-13zM6 9h12M12 2v20'],
+  ['crystal','คริสตัลมานา',180,'ฟื้นฟูมานา +30% และมานาเริ่มต้น +20 หน่วย',1,m=>{m.mana*=1.3;m.mana0+=20},'M12 2l6 7l-6 13l-6-13zM6 9h12M12 2v20'],
 ];
 const runItem=k=>RUN_ITEMS.find(t=>t[0]===k);
+// items that do not stack: one of each at most (ผู้ใช้ 14 ธ.ค. ดาบเสี้ยวจันทร์ย้ายเป็นทับซ้อนได้) — the rest stack
+const RUN_UNIQUE=['hexstaff','thunder','venom','boots'],runStacks=k=>!RUN_UNIQUE.includes(k);
 const runItemIcon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runItem(k)[6]}"/></svg>`;
 const runSellPrice=k=>Math.floor(runItem(k)[2]/2);
 // the shop (ผู้ใช้ 14 ธ.ค.: ซื้อซ้ำได้ ไอเทมแพงขึ้น โดยเฉพาะชิ้นที่ซ้อนแล้วแรง · ผู้ใช้ 13 ธ.ค.: ซื้อได้อิสระทุกชิ้น เก็บทองไว้ซื้อทีหลังได้ หน้าตาคล้ายร้านของ Dota 2): three shelves
 const RUN_SHELF=[['โจมตี','#ff6a5a',['crescent','ghoul','thunder','venom']],['ป้องกัน','#6fdc8c',['giant','boots']],['เวทมนตร์','#5ab8ff',['tome','chalice','crystal','hexstaff']]];
 // why an item cannot be bought now ('' = it can)
 function runCantBuy(k){const t=runItem(k);if(!t)return'?';if(t[4]&&!runMagic(RUN.hero))return'ใช้ไม่ได้กับนักดาบไร้เวท';
-  if(RUN.items.length>=RUN_SLOTS)return'กระเป๋าเต็ม ขายของก่อน';if(RUN.gold<t[2])return`ทองไม่พอ ขาดอีก ${t[2]-RUN.gold}`;return''}
+  if(!runStacks(k)&&RUN.items.includes(k))return'มีแล้ว';if(RUN.items.length>=RUN_SLOTS)return'กระเป๋าเต็ม ขายของก่อน';if(RUN.gold<t[2])return`ทองไม่พอ ขาดอีก ${t[2]-RUN.gold}`;return''}
 function runBuy(k){if(!RUN||runCantBuy(k))return false;RUN.gold-=runItem(k)[2];RUN.items.push(k);return true}
 function runSell(n){const k=RUN&&RUN.items[n];if(!k)return false;RUN.gold+=runSellPrice(k);RUN.items.splice(n,1);return true}
-// the foe buys as many items as the hero holds (a boss one more, up to the slots), drawn at random from what suits it
-function runFoeItems(id,n){const pool=RUN_ITEMS.filter(t=>runMagic(id)||!t[4]).map(t=>t[0]),out=[];while(out.length<n&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);return out}
+function runFoeItems(id,budget){const pool=RUN_ITEMS.filter(t=>runMagic(id)||!t[4]).map(t=>t[0]),out=[]; // the foe shops with as much gold as the hero's items cost (ผู้ใช้ 14 ธ.ค.: ราคาต่างกันมาก นับเป็นทองแทนนับชิ้น)
+  while(out.length<RUN_SLOTS){const ok=pool.filter(k=>runItem(k)[2]<=budget);if(!ok.length)break;const k=ok[RI(0,ok.length-1)];out.push(k);budget-=runItem(k)[2];pool.splice(pool.indexOf(k),1)}return out}
 // what an item does when a cut lands (either side's: the foe has items too)
 function runOnHit(f,o){const m=f.mods;if(!m||o.st==='ko')return;
   if(m.hexP&&!(f.hexCd>G.f)&&!(o.hexT>0)&&Math.random()<m.hexP){o.hexT=HEX_T;f.hexCd=G.f+HEX_CD;o.blockAt=0;sfx('cluck');pop(o.x,o.y-150,'กลายเป็นไก่!','#fff3c2',1);
@@ -5233,7 +5236,8 @@ function runOnHit(f,o){const m=f.mods;if(!m||o.st==='ko')return;
 addHook('onCut',[400,runOnHit],'run');
 // a hexed fighter is a chicken: it cannot attack, block or cast (ai.js), it is drawn as a chicken (draw.js), and it comes back in a puff of feathers
 defineState({hexT:0,hexCd:0});
-addHook('tick',[1050,f=>{if(!(f.hexT>0))return;if(f.st==='ko'){f.hexT=0;return}f.hexT--;if(f.hexT===0){sfx('cluck');for(let i=0;i<14;i++)parts.push({x:f.x+R(-20,20),y:f.y-R(20,90),vx:R(-2,2),vy:-R(.5,2.5),life:RI(16,28),col:'#ffffff',r:R(2,3)})}}],'run');
+addHook('tick',[1050,f=>{if(f.mods&&f.mods.regen&&G.phase==='fight'&&f.st!=='ko'&&f.hp<100)healHp(f,f.mods.regen*100*HPM/60); // หัวใจยักษ์: HP regen, a share of max HP each second
+  if(!(f.hexT>0))return;if(f.st==='ko'){f.hexT=0;return}f.hexT--;if(f.hexT===0){sfx('cluck');for(let i=0;i<14;i++)parts.push({x:f.x+R(-20,20),y:f.y-R(20,90),vx:R(-2,2),vy:-R(.5,2.5),life:RI(16,28),col:'#ffffff',r:R(2,3)})}}],'run');
 function drawChicken(f){const s=f.s,x=f.x,y=f.y,b=Math.abs(Math.sin(G.f*.25))*3,hit=f.st==='hurt'?Math.sin(G.f*1.7)*3:0; // a plump white chicken, bobbing and pecking about
   ctx.save();ctx.fillStyle='rgba(10,4,2,.45)';ctx.beginPath();ctx.ellipse(x,GY+3,26,6,0,0,7);ctx.fill();ctx.translate(x+hit,y-b);ctx.scale(1.5,1.5);ctx.lineJoin=ctx.lineCap='round';
   ctx.strokeStyle='#e8952a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-4,-10);ctx.lineTo(-5,0);ctx.lineTo(-9,0);ctx.moveTo(5,-10);ctx.lineTo(4,0);ctx.lineTo(8,0);ctx.stroke(); // legs
@@ -5256,7 +5260,7 @@ Object.assign(SFX,{
 });
 // a fighter's basic stats: the base from ROSTER, and the total after the cards (same caps as runMods; max HP shown as HP,
 // not folded into damage taken). Rows [label, base, total, unit, lower is better?]; boss life and the stage 1 handicap as notes.
-function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,regen:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   list.forEach(i=>RUN_OPTS[i][5](m));(items||[]).forEach(k=>runItem(k)[5](m));
   const P=v=>v*100,cd=ULT_CD/60,rows=[
     ['HP',100,Math.max(50,100+m.hpB),''],
@@ -5268,6 +5272,7 @@ function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={
     ['ดาเมจคริติคอล',250,250*m.critD,'%'],
     ['ต้านทานดาเมจ',0,100-P(Math.max(m.taken,.5)),'%'],
     ['ดูดเลือด',0,P(m.steal),'%']];
+  if(m.regen)rows.push(['ฟื้นฟู HP ต่อวินาที',0,P(m.regen),'%']);
   if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดูดเลือดจากสกิล',0,P(m.sSteal),'%'],['คูลดาวน์อัลติ',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['ฟื้นฟูมานา',100,P(m.mana),'%'],['มานาเริ่มต้น',0,Math.min(m.mana0,60),'']);
   const notes=[];if(boss)notes.push('บอส: HP +30%');if(adj)notes.push(`${adj===RUN_EASY?'ด่านแรก':'ศัตรู'}: ดาเมจ −${Math.round((1-adj.hit)*100)}% · รับดาเมจเพิ่ม ${Math.round((adj.taken-1)*100)}%`);
   return {rows,notes}}
@@ -5280,7 +5285,7 @@ function runDraw(id,n){ // n different options for this fighter (no magic ones f
 // every pick folded into one set of numbers, with the caps from the design: crit ≤ 50%, parry and dodge +30% at most each,
 // damage taken cut by half at most, ultimate cooldown no shorter than 40%. Max HP works as how much of each wound is felt.
 function runMods(list,boss,adj,items){
-  const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
+  const m={cut:1,hpB:0,rate:1,critP:0,critD:1,parry:0,dodge:0,taken:1,steal:0,sSteal:0,regen:0,mana:1,skill:1,ult:1,ultCd:1,mana0:0,all:1};
   list.forEach(i=>RUN_OPTS[i][5](m));(items||[]).forEach(k=>runItem(k)[5](m));
   m.parry=Math.min(m.parry,.3);m.dodge=Math.min(m.dodge,.3);m.taken=Math.max(m.taken,.5);m.ultCd=Math.max(m.ultCd,.4);
   m.critP=Math.max(0,Math.min(.5,.12+m.critP));m.cut*=m.all;m.skill*=m.all;m.ult*=m.all;
@@ -5288,7 +5293,7 @@ function runMods(list,boss,adj,items){
 function runArm(f,list,boss,adj,items){const m=runMods(list,boss,adj,items);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
 // a stage: the hero with every pick so far; the foe with as many (it gets a starting card too, ผู้ใช้ 9 ธ.ค.), a boss with one more and +30% life
 function runStage(){const i=RUN.idx,boss=runBoss(i),foe=RUN.queue[i],np=RUN.picks.length;
-  if(!RUN.foe||RUN.foe.i!==i){RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};RUN.foe.items=runFoeItems(foe,Math.min(RUN_SLOTS,RUN.items.length+(boss?1:0)))}
+  if(!RUN.foe||RUN.foe.i!==i){RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};RUN.foe.items=runFoeItems(foe,RUN.items.reduce((g,k)=>g+runItem(k)[2],0)*(boss?1.3:1))}
   picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false,null,RUN.items);runArm(F[1],RUN.foe.picks,boss,runAdj(i),RUN.foe.items);RUN.offer=null;RUN.sel=null}
 const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<RUN_N&&runBoss(RUN.idx)?' · บอส':''}`;
 function runResult(w){
@@ -5341,7 +5346,7 @@ function renderShop(){const el=byId('shop');if(!el)return;el.hidden=!(RUN&&RUN.s
   el.innerHTML=`<div class="shTop"><h2 id="shopH">ร้านค้า</h2><span class="shGold">${coinSvg}<b>${RUN.gold}</b></span><button class="shX" data-closeshop aria-label="ปิดร้านค้า">✕</button></div>
 <div class="shMain"><div class="shShelves">${shelves}</div>
 <div class="shSide"><div class="shCard" style="--cc:${cat[1]}"><div class="shHd"><i>${runItemIcon(sel)}</i><span><b>${t[1]}</b><small>${cat[0]}${t[4]?' · ใช้มานา':''}</small></span></div>
-<p class="d">${t[3]}</p><p class="p">ราคา ${coinSvg}<b>${t[2]}</b>${own?` · มีอยู่ ${own} ชิ้น (ซื้อซ้ำได้ ผลซ้อนกัน)`:''}</p>${why?`<p class="why">${why}</p>`:''}${act}</div>
+<p class="d">${t[3]}</p><p class="p">ราคา ${coinSvg}<b>${t[2]}</b>${own?` · มีอยู่ ${own} ชิ้น`:''}</p><p class="stk${runStacks(sel)?'':' no'}">${runStacks(sel)?'ทับซ้อนได้':'ทับซ้อนไม่ได้'}</p>${why?`<p class="why">${why}</p>`:''}${act}</div>
 <div class="shBag"><small>กระเป๋า ${RUN.items.length}/${RUN_SLOTS}</small><div>${bag}</div></div></div></div>`}
 </script>
 <script>/* js/fighters/dash.js */
