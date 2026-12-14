@@ -94,7 +94,7 @@ const RUN_ITEMS=[
   ['chalice','จอกโลหิตเวท',200,'ดูดเลือด +8% จากดาเมจสกิล (Spell Lifesteal)',1,m=>{m.sSteal+=.08},'M6 4h12l-1 6a5 5 0 0 1-10 0zM12 15v5M8 20h8M10 7c0 2 4 2 4 0'],
   ['thunder','ค้อนสายฟ้า',150,'มีโอกาส 25% ฟ้าผ่าซ้ำจากการฟัน (5 ดาเมจเวท)',0,m=>{m.shockP=.25},'M13 2L5 13h6l-2 9l9-12h-6z'],
   ['venom','มีดอาบพิษ',120,'มีโอกาส 30% ติดพิษ 1 วินาทีจากการฟัน (ศัตรูช้าลง ดาเมจลดลง 30%)',0,m=>{m.venomP=.3},'M4 20L14 10M14 10l4-6l2 2l-6 4M8 6c0 2-2 2-2 4M18 16c0 2-2 2-2 4'],
-  ['giant','หัวใจยักษ์',580,'HP สูงสุด +200% · ฟื้นฟู HP 1% ของ HP สูงสุดต่อวินาที',0,m=>{m.hpB+=200;m.regen+=.01},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
+  ['giant','หัวใจยักษ์',580,'HP สูงสุด +50% · ฟื้นฟู HP +0.3% ของ HP สูงสุดต่อวินาที',0,m=>{m.hpB+=50;m.regen+=.003},'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3a4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM9 10h6M12 7v6'],
   ['boots','รองเท้าเงาลม',160,'อัตราหลบหลีก +10%',0,m=>{m.dodge+=.1},'M5 4v11l-2 3h11l5-3c1-1 0-3-2-3h-5l-1-8zM17 6h4M18 9h3'],
   ['crystal','คริสตัลมานา',180,'ฟื้นฟูมานา +30% และมานาเริ่มต้น +20 หน่วย',1,m=>{m.mana*=1.3;m.mana0+=20},'M12 2l6 7l-6 13l-6-13zM6 9h12M12 2v20'],
 ];
@@ -122,8 +122,7 @@ function runOnHit(f,o){const m=f.mods;if(!m||o.st==='ko')return;
 addHook('onCut',[400,runOnHit],'run');
 // a hexed fighter is a chicken: it cannot attack, block or cast (ai.js), it is drawn as a chicken (draw.js), and it comes back in a puff of feathers
 defineState({hexT:0,hexCd:0});
-addHook('tick',[1050,f=>{if(f.mods&&f.mods.regen&&G.phase==='fight'&&f.st!=='ko'&&f.hp<100)healHp(f,f.mods.regen*100*HPM/60); // หัวใจยักษ์: HP regen, a share of max HP each second
-  if(!(f.hexT>0))return;if(f.st==='ko'){f.hexT=0;return}f.hexT--;if(f.hexT===0){sfx('cluck');for(let i=0;i<14;i++)parts.push({x:f.x+R(-20,20),y:f.y-R(20,90),vx:R(-2,2),vy:-R(.5,2.5),life:RI(16,28),col:'#ffffff',r:R(2,3)})}}],'run');
+addHook('tick',[1050,f=>{if(!(f.hexT>0))return;if(f.st==='ko'){f.hexT=0;return}f.hexT--;if(f.hexT===0){sfx('cluck');for(let i=0;i<14;i++)parts.push({x:f.x+R(-20,20),y:f.y-R(20,90),vx:R(-2,2),vy:-R(.5,2.5),life:RI(16,28),col:'#ffffff',r:R(2,3)})}}],'run');
 function drawChicken(f){const s=f.s,x=f.x,y=f.y,b=Math.abs(Math.sin(G.f*.25))*3,hit=f.st==='hurt'?Math.sin(G.f*1.7)*3:0; // a plump white chicken, bobbing and pecking about
   ctx.save();ctx.fillStyle='rgba(10,4,2,.45)';ctx.beginPath();ctx.ellipse(x,GY+3,26,6,0,0,7);ctx.fill();ctx.translate(x+hit,y-b);ctx.scale(1.5,1.5);ctx.lineJoin=ctx.lineCap='round';
   ctx.strokeStyle='#e8952a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-4,-10);ctx.lineTo(-5,0);ctx.lineTo(-9,0);ctx.moveTo(5,-10);ctx.lineTo(4,0);ctx.lineTo(8,0);ctx.stroke(); // legs
@@ -158,7 +157,7 @@ function runStats(id,list,boss,adj,items){const R=ROSTER[id],mg=runMagic(id),m={
     ['ดาเมจคริติคอล',250,250*m.critD,'%'],
     ['ต้านทานดาเมจ',0,100-P(Math.max(m.taken,.5)),'%'],
     ['ดูดเลือด',0,P(m.steal),'%']];
-  if(m.regen)rows.push(['ฟื้นฟู HP ต่อวินาที',0,P(m.regen),'%']);
+  rows.push(['ฟื้นฟู HP',P(HP_REGEN),P(HP_REGEN+m.regen),'%/วิ']);
   if(mg)rows.push(['ดาเมจสกิล',100,P(m.skill*m.all),'%'],['ดูดเลือดจากสกิล',0,P(m.sSteal),'%'],['คูลดาวน์อัลติ',cd,cd*Math.max(m.ultCd,.4),' วิ',1],['ฟื้นฟูมานา',100,P(m.mana),'%'],['มานาเริ่มต้น',0,Math.min(m.mana0,60),'']);
   const notes=[];if(boss)notes.push('บอส: HP +30%');if(adj)notes.push(`${adj===RUN_EASY?'ด่านแรก':'ศัตรู'}: ดาเมจ −${Math.round((1-adj.hit)*100)}% · รับดาเมจเพิ่ม ${Math.round((adj.taken-1)*100)}%`);
   return {rows,notes}}

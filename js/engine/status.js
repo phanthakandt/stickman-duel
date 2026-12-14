@@ -23,3 +23,7 @@ addHook('tick',[800,f=>{if(f.ifr>0)f.ifr--}],'status');
 addHook('tick',[1000,f=>{if(f.confuse>0)f.confuse--;if(f.silence>0)f.silence--;if(f.fogSlow>0)f.fogSlow--}],'status');
 addHook('tick',[1100,f=>{if(f.dashing&&f.st!=='skill'&&!(FORMS[f.st]&&FORMS[f.st].keepDash&&FORMS[f.st].keepDash(f.t)))f.dashing=0}],'status'); // a dash ends with its move
 addHook('tick',[1200,f=>{if(f.rooted>0){f.rooted--;f.vx=0}}],'status');
+
+// HP regen (ผู้ใช้ 14 ธ.ค.): every fighter heals a little of their max HP each second; หัวใจยักษ์ adds to it in เส้นทางนักดาบ
+const HP_REGEN=.001; // 0.1% of max HP a second
+addHook('tick',[1060,f=>{if(G.phase!=='fight'||f.st==='ko'||f.clone||f.hp>=100)return;healHp(f,(HP_REGEN+(f.mods&&f.mods.regen||0))*100*HPM/60)}],'status');
