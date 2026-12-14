@@ -5228,7 +5228,7 @@ function runCantBuy(k){const t=runItem(k);if(!t)return'?';if(t[4]&&!runMagic(RUN
   if(!runStacks(k)&&RUN.items.includes(k))return'มีแล้ว';if(RUN.items.length>=RUN_SLOTS)return'กระเป๋าเต็ม ขายของก่อน';if(RUN.gold<t[2])return`ทองไม่พอ ขาดอีก ${t[2]-RUN.gold}`;return''}
 function runBuy(k){if(!RUN||runCantBuy(k))return false;RUN.gold-=runItem(k)[2];RUN.items.push(k);return true}
 function runSell(n){const k=RUN&&RUN.items[n];if(!k)return false;RUN.gold+=runSellPrice(k);RUN.items.splice(n,1);return true}
-function runFoeItems(id,budget){const pool=RUN_ITEMS.filter(t=>runMagic(id)||!t[4]).map(t=>t[0]),out=[]; // the foe shops with as much gold as the hero's items cost (ผู้ใช้ 14 ธ.ค.: ราคาต่างกันมาก นับเป็นทองแทนนับชิ้น)
+function runFoeItems(id,budget){const pool=RUN_ITEMS.filter(t=>runMagic(id)||!t[4]).map(t=>t[0]),out=[]; // the foe shops with as much gold as the hero is worth: gold held plus what the items cost (ผู้ใช้ 14 ธ.ค.)
   while(out.length<RUN_SLOTS){const ok=pool.filter(k=>runItem(k)[2]<=budget);if(!ok.length)break;const k=ok[RI(0,ok.length-1)];out.push(k);budget-=runItem(k)[2];pool.splice(pool.indexOf(k),1)}return out}
 // what an item does when a cut lands (either side's: the foe has items too)
 function runOnHit(f,o){const m=f.mods;if(!m||o.st==='ko')return;
@@ -5296,7 +5296,7 @@ function runMods(list,boss,adj,items){
 function runArm(f,list,boss,adj,items){const m=runMods(list,boss,adj,items);f.mods=m;f.agg=Math.min(.95,f.agg*m.rate);f.pb=Math.max(0,Math.min(.9,f.pb+m.parry));f.agi=Math.max(0,Math.min(.6,f.agi+m.dodge));if(m.mana0)f.en=m.mana0}
 // a stage: the hero with every pick so far; the foe with as many (it gets a starting card too, ผู้ใช้ 9 ธ.ค.), a boss with one more and +30% life
 function runStage(){const i=RUN.idx,boss=runBoss(i),foe=RUN.queue[i],np=RUN.picks.length;
-  if(!RUN.foe||RUN.foe.i!==i){RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};RUN.foe.items=runFoeItems(foe,RUN.items.reduce((g,k)=>g+runItem(k)[2],0)*(boss?1.3:1))}
+  if(!RUN.foe||RUN.foe.i!==i){RUN.foe={i,picks:runDraw(foe,boss?np+1:np)};RUN.foe.items=runFoeItems(foe,(RUN.gold+RUN.items.reduce((g,k)=>g+runItem(k)[2],0))*(boss?1.3:1))/* ทองที่ถือ + ราคาไอเทม: เก็บทองหรือขายของก่อนด่านก็หนีไม่ได้ (ผู้ใช้ 14 ธ.ค.) */}
   picks=[RUN.hero,foe];newMatch();runArm(F[0],RUN.picks,false,null,RUN.items);runArm(F[1],RUN.foe.picks,boss,runAdj(i),RUN.foe.items);RUN.offer=null;RUN.sel=null}
 const runLabel=()=>`ด่าน ${Math.min(RUN.idx+1,RUN_N)}/${RUN_N}${RUN.idx<RUN_N&&runBoss(RUN.idx)?' · บอส':''}`;
 function runResult(w){
