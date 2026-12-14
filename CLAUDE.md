@@ -111,7 +111,7 @@ tools/perf.js            วัดเวลาวาดต่อเฟรมร�
 
 `D` = `{f,s,hip,neck,head,hx,hy,flash,body,rim,wv,shape}` (ตำแหน่งในพิกัดของตัว `shape(pts,fill)` วาดรูปหลายเหลี่ยมมีขอบ)
 
-ตัวช่วยที่ใช้บ่อย: `isMirror(f)`, `monoRun(on,fn)`, `hiddenFx(o)`, `foeOf(f)`, `skillHit`, `ultHit`, `cut`, `hurtHp`, `healHp`, `afflict`, `spawnClone`, `pop`, `burst`, `sparks`, `flashFx`, `slashFx`, `streak`, `marker`, `afterimages`
+ตัวช่วยที่ใช้บ่อย: `isMirror(f)`, `monoRun(on,fn)`, `hiddenFx(o)`, `foeOf(f)`, `skillHit`, `ultHit`, `cut`, `hurtHp`, `healHp`, `dotHurt(src,o,d)` (ดาเมจสกิลที่ไม่ผ่าน skillHit เช่น เผา พิษ หมอก: ใช้ตัวนี้แทน hurtHp เพื่อให้ดูดเลือดจากสกิลทำงาน), `afflict`, `spawnClone`, `pop`, `burst`, `sparks`, `flashFx`, `slashFx`, `streak`, `marker`, `afterimages`
 
 ## เพิ่มตัวละครใหม่ (ใช้ `js/fighters/chrono.js` เป็นต้นแบบ)
 - [ ] สร้าง `js/fighters/<key>.js` เรียก `defineFighter` ครบทุกฟิลด์ id ต่อจากตัวสุดท้าย

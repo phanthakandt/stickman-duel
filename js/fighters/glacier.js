@@ -5,7 +5,7 @@ function frostP(f,x,y,vx,vy,r,life){parts.push({x,y,vx,vy,r,life,max:life,fire:1
 function addFrost(f,o,n){if(o.st==='ko'||!(G.phase==='fight'))return;o.frost=(o.frost||0)+n;o.frostT=1200;o.frostSrc=f;
   if(o.frost>=FROST_MAX){o.frost=0;o.frostT=0;iceBurst(f,o)}else pop(o.x+R(-8,8),o.y-196,'น้ำแข็ง '+o.frost+'/'+FROST_MAX,f.col)}
 function iceBurst(f,o){monoRun(isMirror(f),()=>{ // a full set of stacks: the ice on the foe bursts apart
-  sfx('shatter');sfx('boom');const d=Math.round(32*f.pow);hurtHp(o,d);o.fl=6;o.frozen=0;
+  sfx('shatter');sfx('boom');const d=Math.round(32*f.pow);dotHurt(f,o,d);o.fl=6;o.frozen=0;
   pop(o.x,o.y-120,''+d,f.col,2);pop(o.x,o.y-200,'น้ำแข็งแตก!',f.col,3);flashFx(o.x,o.y-90,170);fxs.push({ty:'ring',x:o.x,y:GY,col:f.col,t:0,life:34,big:1});
   for(let i=0;i<46;i++){const a=R(0,6.28),v=R(3,11);parts.push({x:o.x+R(-14,14),y:o.y-R(30,140),vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:RI(18,36),col:Math.random()<.5?'#ffffff':f.col,r:R(1.5,3.2),sp:1})}
   G.shake=Math.max(G.shake,14);G.hitstop=Math.max(G.hitstop,10);if(o.hp<=0)ko(f,o)})}
@@ -14,7 +14,7 @@ function iceTick(f){
   if(f.frost>0&&--f.frostT<=0)f.frost=0;
   if(f.frozen>0){f.frozen--;f.vx=0;if(f.vy<0)f.vy=0;const src=f.frozenSrc||f;
     if(f.st!=='ko'&&f.st!=='hurt'&&f.st!=='stun')set(f,'stun');
-    if(f.frozen%20===0&&f.frozen>0&&!G.ult&&G.phase==='fight'&&f.st!=='ko'){hurtHp(f,2);pop(f.x+R(-12,12),f.y-130,'2',src.col);if(f.hp<=0)ko(src,f)}
+    if(f.frozen%20===0&&f.frozen>0&&!G.ult&&G.phase==='fight'&&f.st!=='ko'){dotHurt(src,f,2);pop(f.x+R(-12,12),f.y-130,'2',src.col);if(f.hp<=0)ko(src,f)}
     if(f.frozen===0&&f.st==='stun'&&!G.ult)idle(f)}
 }
 function glacier(f,o,x,life){const ks=Array.from({length:11},(_,i)=>({dx:(i-5)*13+R(-5,5),h:R(70,175)*(1-Math.abs(i-5)/8),w:R(12,20),lean:R(-.25,.25)}));

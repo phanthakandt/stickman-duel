@@ -18,7 +18,7 @@ function bug(f,o,life,dmg,gap,roam=0){let tg=o,ang=R(0,6.28);const r=R(38,70),sp
         if(this.dive===0&&!hid&&Math.abs(tg.x-this.x)<40){ // bite
           const facing=Math.sign(this.x-tg.x)===tg.s||Math.abs(this.x-tg.x)<6;
           if((tg.st==='block'||tg.st==='parry')&&facing){sparks(this.x,this.y,6,3)}
-          else{const d=dmg*f.pow*weak(f);hurtHp(tg,d);tg.fl=Math.max(tg.fl,2);pop(tg.x+R(-14,14),tg.y-120+R(-16,16),''+Math.round(d),f.col);burst(this.x,this.y,f.col,4,2);if(tg.hp<=0&&!tg.clone)ko(f,tg)}}}
+          else{const d=dmg*f.pow*weak(f);dotHurt(f,tg,d);tg.fl=Math.max(tg.fl,2);pop(tg.x+R(-14,14),tg.y-120+R(-16,16),''+Math.round(d),f.col);burst(this.x,this.y,f.col,4,2);if(tg.hp<=0&&!tg.clone)ko(f,tg)}}}
       else if(this.t>=this.next&&!hid){this.dive=9;this.next=this.t+gap+RI(0,gap>>1);if(Math.random()<.4)sfx('buzz')}
       this.x+=(tx-this.x)*(this.dive>0?.32:.12);this.y+=(ty-this.y)*(this.dive>0?.32:.12)},
     draw(){const a=this.gone?Math.max(0,1-this.gone/20):Math.min(1,this.t/8);if(a<=0)return;const fl=Math.sin(G.f*1.6+ph)*.9,dir=this.t<roam?(this.dir||1):(-Math.sin(ang)*sp>0?1:-1);

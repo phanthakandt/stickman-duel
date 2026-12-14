@@ -10,11 +10,11 @@ function fireTick(f,o){
   if(f.fireBody>0){f.fireBody--;
     if(G.f%2===0)flame(f,f.x+R(-22,22),f.y-R(10,120),R(-.5,.5),-R(.8,2.2),R(3,6),RI(18,30));
     for(let i=0;i<2;i++){const dx=R(-AURA,AURA);flame(f,f.x+dx,GY-R(0,6),R(-.3,.3),-R(.6,1.8)*(1-Math.abs(dx)/AURA*.6),R(3,6),RI(16,30))}
-    if(G.f%15===0&&!G.ult&&G.phase==='fight'&&o.st!=='ko'&&Math.abs(o.x-f.x)<AURA){hurtHp(o,1);o.auraAcc=(o.auraAcc||0)+1;
+    if(G.f%15===0&&!G.ult&&G.phase==='fight'&&o.st!=='ko'&&Math.abs(o.x-f.x)<AURA){dotHurt(f,o,1);o.auraAcc=(o.auraAcc||0)+1;
       for(let i=0;i<3;i++)flame(f,o.x+R(-16,16),o.y-R(20,110),R(-1,1),-R(1,2.5),R(3,5),RI(14,22));
       if(o.auraAcc>=4){pop(o.x+R(-10,10),o.y-120,''+o.auraAcc,f.col);o.auraAcc=0}if(o.hp<=0)ko(f,o)}}
   if(f.burn>0){f.burn--;const src=f.burnSrc||f;if(G.f%3===0)flame(src,f.x+R(-16,16),f.y-R(20,125),R(-.5,.5),-R(1,2.4),R(2.5,5),RI(14,24));
-    if(f.burn%30===0&&!G.ult&&G.phase==='fight'&&f.st!=='ko'){hurtHp(f,2);pop(f.x+R(-12,12),f.y-130,'2',src.col);if(f.hp<=0)ko(src,f)}}
+    if(f.burn%30===0&&!G.ult&&G.phase==='fight'&&f.st!=='ko'){dotHurt(src,f,2);pop(f.x+R(-12,12),f.y-130,'2',src.col);if(f.hp<=0)ko(src,f)}}
 }
 // the fire shell round the body and the three sparks on the flame crown as pictures drawn once (IMG, stamped with
 // drawImage in their own layer): both redrew a shadowBlur glow every frame, the sparks all match long.

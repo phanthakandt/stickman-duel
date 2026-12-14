@@ -12,7 +12,7 @@ defineState({tslow:false,slow:0,banished:0,vanish:0,poison:0,poisonSrc:null,root
 addHook('tick',[200,(f,o)=>{ // poison and slowness
   if(f.poison>0){f.poison--;const src=f.poisonSrc||f;
     if(G.f%4===0)monoRun(isMirror(src),()=>parts.push({x:f.x+R(-14,14),y:f.y-R(20,120),vx:R(-.3,.3),vy:-R(.6,1.4),life:RI(18,30),col:Math.random()<.5?POISON:'#6fbf2a',r:R(2,3.5),fl:1}));
-    if(f.poison%45===0&&!G.ult&&G.phase==='fight'&&f.st!=='ko'){hurtHp(f,1);pop(f.x+R(-12,12),f.y-130,'1',POISON);if(f.hp<=0)ko(src,f)}}
+    if(f.poison%45===0&&!G.ult&&G.phase==='fight'&&f.st!=='ko'){dotHurt(src,f,1);pop(f.x+R(-12,12),f.y-130,'1',POISON);if(f.hp<=0)ko(src,f)}}
   if(f.slow>0){f.slow--;if(G.f%6===0)monoRun(isMirror((f.poisonSrc||f)),()=>parts.push({x:f.x+R(-24,24),y:f.y-R(10,140),vx:0,vy:R(.2,.6),life:RI(24,36),col:'#e9b8ff',r:R(1.5,2.5),fl:1}))}
 }],'status');
 addHook('tick',[400,f=>{

@@ -18,7 +18,7 @@ function voidGate(f,o,x){let held=false,out=false,dir=1;const ry=100;
         if(o.st!=='ko'){o.banished=0;o.x=clampX(x+dir*20);o.y=GY-100;o.vx=dir*7;o.vy=-7;set(o,'hurt');o.hd=30;sfx('warp');sparks(x,GY-90,40,8); // both are flung out in opposite directions
         if(Math.random()<.5){const h=14;healHp(f,h);f.gh=Math.max(f.gh,f.hp);pop(f.x,f.y-160,'+'+h+' มิติเยียวยา','#7dffa0',1);sfx('heal');
           for(let i=0;i<14;i++)parts.push({x:o.x+R(-20,20),y:o.y-R(40,140),vx:(f.x-o.x)/26+R(-1,1),vy:R(-2,1),life:28,col:'#9dffb0',r:R(2,3.5),fl:1})}
-        else{const d=Math.round(22*f.pow);hurtHp(o,d);o.fl=6;pop(o.x,o.y-140,'-'+d,f.col,1);pop(o.x,o.y-195,'แรงบีบมิติ!',f.col,1);flashFx(o.x,o.y-80,120);G.shake=Math.max(G.shake,10);sfx('hit',1);if(o.hp<=0)ko(f,o)}}}
+        else{const d=Math.round(22*f.pow);dotHurt(f,o,d);o.fl=6;pop(o.x,o.y-140,'-'+d,f.col,1);pop(o.x,o.y-195,'แรงบีบมิติ!',f.col,1);flashFx(o.x,o.y-80,120);G.shake=Math.max(G.shake,10);sfx('hit',1);if(o.hp<=0)ko(f,o)}}}
       if(t>=(out?130:held?200:42))this.dead=1},
     draw(){const t=this.t,op=out?(t<106?1:Math.max(0,1-(t-106)/24)):held?(t<40?Math.max(0,1-(t-18)/22):t<88?0:Math.min(1,(t-88)/18)):(t<18?t/18:Math.max(0,1-(t-18)/22));
       const k=t<18?t/18:op;if(k<=0)return;const cy=GY-90,rx=48*k,yy=ry*k;ctx.save();

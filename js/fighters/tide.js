@@ -31,7 +31,7 @@ function geyser(f,o,x,delay){let juggle=false;return{t:0,upd(){this.t++;const e=
       if(e%3===0)parts.push({x:x+R(-34,34),y:GY-R(210,280)*k,vx:R(-3,3),vy:R(-2,1),life:RI(20,32),col:Math.random()<.6?'#ffffff':'#9fdcff',r:R(2,4)});
       if(e%2===0)for(let i=0;i<2;i++){const sd=Math.random()<.5?-1:1;jet(f,x+sd*R(10,30),GY-4,sd*R(2,4.5),-R(1,3),R(4,7),RI(14,22),1)}} // white foam churning at the base
     if(e>0&&e<75){
-      if(juggle&&e%12===0&&e<=36&&Math.abs(o.x-x)<60&&o.st!=='ko'&&!G.ult){hurtHp(o,3);o.vy=Math.min(o.vy,-5);o.fl=3;pop(o.x,o.y-130,'3',f.col);if(o.hp<=0)ko(f,o)}}
+      if(juggle&&e%12===0&&e<=36&&Math.abs(o.x-x)<60&&o.st!=='ko'&&!G.ult){dotHurt(f,o,3);o.vy=Math.min(o.vy,-5);o.fl=3;pop(o.x,o.y-130,'3',f.col);if(o.hp<=0)ko(f,o)}}
     if(e>=80)this.dead=1},
   draw(){const e=this.t-delay;if(e<0){const a=.4+.4*Math.sin(this.t*.8);ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,GY+2,70,14,0,0,7);ctx.stroke();ctx.restore();return}
     if(e>=70)return;const a=Math.min(1,(70-e)/16)*(.8+.2*Math.random());ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;

@@ -36,7 +36,7 @@ function vines(f,o,x){ // grass and vines that sprout around the foe and bind th
   const strands=Array.from({length:14},(_,k)=>({dx:R(-34,34),h:R(40,95),ph:R(0,6),w:R(2,3.5)}));
   return{t:0,life:PROP_LIFE,bound:0,upd(){this.t++;
       if(this.t===14){sfx('rustle');if(Math.abs(o.x-x)<62&&o.y>GY-40&&o.st!=='ko'){const r=skillHit(f,o,6,o.x,o.y-50,0,null);if(r==='hit'){o.hd=100;o.rooted=100;f.cd=0;o.vx=0;this.bound=96;pop(o.x,o.y-160,'โดนพันธนาการ!',f.col,1)}}}
-      if(this.bound>0){this.bound--;if(this.t%15===0&&o.st!=='ko'&&!G.ult){hurtHp(o,2);pop(o.x+R(-10,10),o.y-120,'2',f.col);
+      if(this.bound>0){this.bound--;if(this.t%15===0&&o.st!=='ko'&&!G.ult){dotHurt(f,o,2);pop(o.x+R(-10,10),o.y-120,'2',f.col);
           if(o.hp<=0)ko(f,o)}}
       if(this.t>=this.life)this.dead=1},
     draw(){this.paint(0)},top(){this.paint(1)}, // a few strands behind the foe, the rest over them, so they are bound in it (ผู้ใช้ 12 ธ.ค.: ไม่ใช่อยู่หลังตัว)

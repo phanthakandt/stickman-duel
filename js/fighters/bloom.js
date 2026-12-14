@@ -5,7 +5,7 @@ function drawFlower(x,y,r,n,rot,col,mid,c=ctx){if(r<=.5)return;c.save();c.transl
   c.beginPath();c.arc(0,0,r*.32,0,7);c.fillStyle=mid;c.fill();c.restore()}
 function leech(f,o){let acc=0;return{t:0,life:190,upd(){this.t++;
     if((o.st==='ko'||f.st==='ko')&&this.t<this.life-20)this.t=this.life-20;
-    if(this.t%30===0&&this.t<this.life-20&&!(o.vanish>0||o.banished>0)&&!G.ult&&G.phase==='fight'){hurtHp(o,2);healHp(f,1);f.gh=Math.max(f.gh,f.hp);acc+=1;o.fl=2;
+    if(this.t%30===0&&this.t<this.life-20&&!(o.vanish>0||o.banished>0)&&!G.ult&&G.phase==='fight'){dotHurt(f,o,2);healHp(f,1);f.gh=Math.max(f.gh,f.hp);acc+=1;o.fl=2;
       for(let i=0;i<6;i++)parts.push({x:o.x+R(-8,8),y:o.y-124,vx:(f.x-o.x)/28+R(-1,1),vy:R(-3,-1),life:28,col:Math.random()<.5?f.col:'#ff4d6d',r:R(2,3.5),fl:1});
       if(acc>=3){pop(f.x,f.y-150,'+'+acc,'#7dffa0');sfx('heal');acc=0}
       if(o.hp<=0)ko(f,o)}
@@ -19,7 +19,7 @@ function trapFlower(f,o,x,delay,grp){const rot=R(0,6),h=R(14,24);return{x,t:0,li
     if(e===1){sfx('rustle');for(let i=0;i<6;i++)parts.push({x:x+R(-6,6),y:GY-2,vx:R(-1.5,1.5),vy:-R(1,3),life:RI(12,20),col:'#6b4a2a',r:R(1.5,3)})}
     if(grp.n>=2&&!this.popd&&this.t<this.life-30)this.t=this.life-30; // after two flowers are triggered, the rest of the path wilts
     if(e>6&&!this.popd&&!(grp.n>=2)&&o.st!=='ko'&&G.f-(grp.last||-99)>40&&!G.ult&&G.phase==='fight'&&Math.abs(o.x-x)<26&&o.y>GY-50){this.popd=1;grp.n=(grp.n||0)+1;grp.last=G.f;this.t=Math.max(this.t,this.life-14);
-      sfx('bloom');afflict(f,o,90,120);hurtHp(o,3);o.fl=4;pop(o.x+R(-10,10),o.y-120,'3',POISON);
+      sfx('bloom');afflict(f,o,90,120);dotHurt(f,o,3);o.fl=4;pop(o.x+R(-10,10),o.y-120,'3',POISON);
       for(let i=0;i<16;i++){const a=R(0,6.28),v=R(1,4);parts.push({x,y:GY-h,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:RI(18,30),col:Math.random()<.5?f.col:POISON,r:R(2,3.5),fl:1})}
       if(o.hp<=0)ko(f,o)}
     if(this.t>=this.life)this.dead=1},

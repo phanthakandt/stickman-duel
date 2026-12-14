@@ -17,7 +17,7 @@ function mistCloud(f){ // fog that clings to the caster: drawn over them, so the
   const P=Array.from({length:13},(_,i)=>({dx:R(-95,95),dy:-R(10,175),r:R(55,95),ph:R(0,6),sp:R(.015,.03)}));let cx=f.x;
   return{t:0,acc:0,hacc:0,upd(){this.t++;cx+=(f.x-cx)*.12;
       if(this.t%30===0&&f.mist>0&&!hiddenFx(f)&&!G.ult&&G.phase==='fight'){const o=foeOf(f); // the fog is poisonous: whoever stands in it chokes
-        if(o&&!hiddenFx(o)&&Math.abs(o.x-cx)<MIST_RAD&&o.y>GY-160){const d=MIST_TICK*f.pow;hurtHp(o,d);o.fl=Math.max(o.fl,2);afflict(f,o,0,35);this.acc+=d;
+        if(o&&!hiddenFx(o)&&Math.abs(o.x-cx)<MIST_RAD&&o.y>GY-160){const d=MIST_TICK*f.pow;dotHurt(f,o,d);o.fl=Math.max(o.fl,2);afflict(f,o,0,35);this.acc+=d;
           for(let i=0;i<6;i++)parts.push({x:o.x+R(-14,14),y:o.y-R(30,120),vx:R(-.4,.4),vy:-R(.5,1.2),life:RI(18,28),col:Math.random()<.5?POISON:'#e6edf2',r:R(2,3.5),fl:1});
           const hl=d*MIST_DRAIN;if(f.hp>0&&f.st!=='ko'){healHp(f,hl);f.gh=Math.max(f.gh,f.hp);this.hacc+=hl} // the fog feeds on what it chokes out of the foe
           for(let i=0;i<5;i++){const u=i/5;parts.push({x:o.x+(cx-o.x)*u+R(-8,8),y:o.y-80-Math.sin(u*Math.PI)*40,vx:Math.sign(f.x-o.x)*R(1,2.4),vy:-R(.2,.6),life:RI(18,30),col:'#7dffa0',r:R(1.8,3),fl:1})}

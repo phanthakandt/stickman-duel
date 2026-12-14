@@ -67,6 +67,8 @@ let ufx=[];
 let HPM=2;try{HPM=+localStorage.getItem('sd-hpm2')||2}catch(e){}
 // every 'hurt' hook takes (o, damage, fromMagic) and returns the damage left, or null when the wound is taken away entirely; 'heal' hooks the same for healing
 const hurtHp=(o,d,m)=>{if(o.clone){if(d>0)killClone(o);return}if(o.mods)d*=o.mods.taken;for(const h of hooks('hurt')){d=h.fn(o,d,m);if(d===null)return}o.hp=Math.max(0,o.hp-d/HPM)},healHp=(o,h)=>{for(const k of hooks('heal')){h=k.fn(o,h);if(h===null)return}o.hp=Math.min(100,o.hp+h/HPM)};
+// skill damage that lands by itself (burns, poison, frost, fog, swarms...): hurt like hurtHp, and the caster's spell lifesteal (เส้นทางนักดาบ) heals from it too
+const dotHurt=(src,o,d)=>{hurtHp(o,d);if(src&&src!==o&&src.mods&&src.mods.sSteal)healHp(src,d*src.mods.sSteal)};
 const ULT_CD=2400; // 40 s between ultimates, carried across rounds
 function startUlt(f,o){sfx('ult');const KF=KITS[f.ult];if(KF.ultBegin)KF.ultBegin(f,o);
   f.ultUsed=true;f.ultCd=f.mods?Math.round(ULT_CD*f.mods.ultCd):ULT_CD;f.en=0;f.blockAt=0;f.s=o.x>f.x?1:-1;
